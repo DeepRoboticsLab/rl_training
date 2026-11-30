@@ -135,12 +135,24 @@ python scripts/reinforcement_learning/rsl_rl/play.py --task=Rough-Deeprobotics-S
 
 Deeprobotics DR02:
 
+- AMP task:
+
 ```bash
 # Train
 python scripts/reinforcement_learning/rsl_rl/train.py --task=Amp-Flat-Deeprobotics-DR02-v0 --headless
 
 # Play
 python scripts/reinforcement_learning/rsl_rl/play.py --task=Amp-Flat-Deeprobotics-DR02-v0 --num_envs=10
+```
+
+- Depth task:
+
+```bash
+# Train
+python scripts/reinforcement_learning/rsl_rl/train.py --task=Depth-Rough-Deeprobotics-DR02-v0 --headless --enable_cameras env.sim.use_fabric=false
+
+# Play
+python scripts/reinforcement_learning/rsl_rl/play.py --task Depth-Rough-Deeprobotics-DR02-Play-v0  --num_envs 1 --show_depth --rendering_mode performance env.sim.use_fabric=true env.sim.render_interval=4
 ```
 
 > [!NOTE]
@@ -261,3 +273,4 @@ rm -rf /tmp/IsaacLab/usd_*
 The project uses some code from the following open-source code repositories:
 
 - [fan-ziqi/robot_lab](https://github.com/fan-ziqi/robot_lab)
+- [Roboparty/roboparty_train](https://github.com/Roboparty/roboparty_train)

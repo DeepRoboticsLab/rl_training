@@ -13,3 +13,4 @@
 
 from .velocity import *  # noqa
 from .amp import *
+from .depth import *

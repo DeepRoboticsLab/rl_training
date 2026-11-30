@@ -38,14 +38,19 @@ parser.add_argument(
 parser.add_argument("--seed", type=int, default=None, help="Seed used for the environment")
 parser.add_argument("--real-time", action="store_true", default=False, help="Run in real-time, if possible.")
 parser.add_argument("--keyboard", action="store_true", default=False, help="Whether to use keyboard.")
+parser.add_argument(
+    "--show_depth",
+    action="store_true",
+    help="Show the first environment's processed depth image during play.",
+)
 # append RSL-RL cli arguments
 cli_args.add_rsl_rl_args(parser)
 # append AppLauncher cli args
 AppLauncher.add_app_launcher_args(parser)
 # parse the arguments
 args_cli, hydra_args = parser.parse_known_args()
-# always enable cameras to record video
-if args_cli.video:
+# Always enable cameras for video recording and Depth image visualization.
+if args_cli.video or args_cli.show_depth:
     args_cli.enable_cameras = True
 
 # clear out sys.argv for Hydra
@@ -169,6 +174,18 @@ def _phase_traj_body(
     return torch.stack([q + float(x_offset), torch.zeros_like(q), z], dim=-1)
 
 
+def _show_selected_depth(env, env_index: int):
+    """Display the latest processed depth frame from the selected environment."""
+    from rl_training.tasks.manager_based.locomotion.depth.mdp.observations.exteroception import (
+        _debug_visualize_image,
+    )
+
+    camera = env.unwrapped.scene.sensors["depth_camera"]
+    output = camera.data.output["distance_to_image_plane_noised"]
+    images = output.torch if hasattr(output, "torch") else output
+    _debug_visualize_image(images[env_index, ..., 0], scale_up_vis=24, window_name="depth_play")
+
+
 @hydra_task_config(args_cli.task, args_cli.agent)
 def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     """Play with RSL-RL agent."""
@@ -185,8 +202,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
     env_cfg.seed = agent_cfg.seed
     env_cfg.sim.device = args_cli.device if args_cli.device is not None else env_cfg.sim.device
 
-    # spawn the robot randomly in the grid (instead of their terrain levels)
-    # reduce the number of terrains to save memory
+    # Spawn the robot randomly in a smaller terrain grid for play.
     if env_cfg.scene.terrain.terrain_generator is not None:
         env_cfg.scene.terrain.terrain_generator.num_rows = 5
         env_cfg.scene.terrain.terrain_generator.num_cols = 5
@@ -268,7 +284,15 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
 
     export_model_dir = os.path.join(os.path.dirname(resume_path), "exported")
 
-    if version.parse(installed_version) >= version.parse("4.0.0"):
+    if task_name.startswith("Depth-"):
+        # Export the complete CNN + soft-MoE actor as one deployment graph.
+        from rl_training.tasks.manager_based.locomotion.depth.config.humanoid.dr02.agents.exporter import (
+            export_policy,
+        )
+
+        export_policy(ppo_runner, export_model_dir, filename="depth_policy.onnx")
+        policy_nn = None
+    elif version.parse(installed_version) >= version.parse("4.0.0"):
         # Use runner-native exporters for rsl-rl >= 4.0.0
         ppo_runner.export_policy_to_jit(path=export_model_dir, filename="policy.pt")
         ppo_runner.export_policy_to_onnx(path=export_model_dir, filename="policy.onnx")
@@ -377,6 +401,11 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
     # reset environment
     obs, _ = env.reset()
 
+    if args_cli.show_depth and "depth_camera" not in env.unwrapped.scene.sensors:
+        raise ValueError("--show_depth requires a task with a 'depth_camera' sensor.")
+    if args_cli.show_depth:
+        print("[INFO] Processed depth display enabled for environment 0.")
+
     timestep = 0
     # simulate environment
     while simulation_app.is_running():
@@ -388,6 +417,9 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
 
             # env stepping
             obs, _, _, _ = env.step(actions)
+
+        if args_cli.show_depth and env.unwrapped.common_step_counter % 2 == 0:
+            _show_selected_depth(env, 0)
 
         # ----- Draw foot trajectories -----
         if VIS_ENABLED and draw_interface and foot_ids and act_hist and cmd_hist:
