@@ -1,7 +1,9 @@
 # Copyright (c) 2025 Deep Robotics
-# SPDX-License-Identifier: BSD 3-Clause
 
-# Copyright (c) 2022-2026, The Isaac Lab and RoboLab Project Developers.
+# Copyright (c) 2025-2026, The RoboLab Project Developers.
+# Copyright (c) 2022-2025, The Isaac Lab Project Developers.
+# All rights reserved.
+#
 # SPDX-License-Identifier: BSD-3-Clause
 
 from __future__ import annotations

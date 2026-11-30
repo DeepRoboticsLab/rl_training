@@ -1,5 +1,5 @@
 # Copyright (c) 2025 Deep Robotics
-# SPDX-License-Identifier: BSD 3-Clause
+# SPDX-License-Identifier: BSD-3-Clause
 
 """Robot-agnostic scene and MDP configuration for pure-PPO depth parkour."""
 

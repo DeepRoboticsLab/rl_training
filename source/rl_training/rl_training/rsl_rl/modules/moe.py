@@ -1,7 +1,8 @@
 # Copyright (c) 2025 Deep Robotics
-# SPDX-License-Identifier: BSD 3-Clause
 
 # Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
 # SPDX-License-Identifier: BSD-3-Clause
 
 """Soft mixture-of-experts network head."""

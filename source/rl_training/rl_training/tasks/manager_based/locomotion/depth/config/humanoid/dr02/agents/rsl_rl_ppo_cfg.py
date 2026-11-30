@@ -1,5 +1,5 @@
 # Copyright (c) 2025 Deep Robotics
-# SPDX-License-Identifier: BSD 3-Clause
+# SPDX-License-Identifier: BSD-3-Clause
 
 """Pure-PPO CNN and soft-MoE configuration for DR02 depth parkour."""
 
