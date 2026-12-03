@@ -1,3 +1,6 @@
+# Copyright (c) 2025 Deep Robotics
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Symmetry functions for DR02.
 
 DR02 dof observation order (21 joints):

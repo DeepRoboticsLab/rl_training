@@ -101,7 +101,10 @@ from isaaclab_tasks.utils import get_checkpoint_path
 from isaaclab_tasks.utils.hydra import hydra_task_config
 
 import rl_training.tasks  # noqa: F401
-from rl_training.envs.amp_locomotion_env import AmpLocomotionEnv, AmpRslRlVecEnvWrapper
+from rl_training.tasks.manager_based.locomotion.amp.envs.amp_locomotion_env import (
+    AmpLocomotionEnv,
+    AmpRslRlVecEnvWrapper,
+)
 
 torch.backends.cuda.matmul.allow_tf32 = True
 torch.backends.cudnn.allow_tf32 = True
