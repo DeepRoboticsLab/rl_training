@@ -1,10 +1,13 @@
+# Copyright (c) 2025 Deep Robotics
+# SPDX-License-Identifier: BSD-3-Clause
+
 from __future__ import annotations
 
 from dataclasses import MISSING
 
 import isaaclab.sim as sim_utils
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg
-from rl_training.envs import AmpLocomotionEnvCfg
+from rl_training.tasks.manager_based.locomotion.amp.envs import AmpLocomotionEnvCfg
 from isaaclab.managers import EventTermCfg as EventTerm
 from isaaclab.managers import ObservationGroupCfg as ObsGroup
 from isaaclab.managers import ObservationTermCfg as ObsTerm

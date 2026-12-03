@@ -164,7 +164,7 @@ class SceneCfg(InteractiveSceneCfg):
                 depth_range=(0.0, 3.0), normalize=True, output_range=(0.0, 1.0)
             ),
         },
-        data_histories={"distance_to_image_plane_noised": 38},
+        data_histories={"distance_to_image_plane_noised": 17},
     )
     sky_light = AssetBaseCfg(
         prim_path="/World/skyLight",
@@ -548,22 +548,6 @@ class EventCfg:
         params={
             "asset_cfg": SceneEntityCfg("robot", body_names="^(?!.*(base_link|body)).*$"),
             "com_range": {"x": (-0.015, 0.015), "y": (-0.015, 0.015), "z": (-0.015, 0.015)},
-        },
-    )
-    scale_actuator_gains = EventTerm(
-        func=mdp.randomize_actuator_gains, mode="startup",
-        params={
-            "asset_cfg": SceneEntityCfg("robot", joint_names=[".*_joint"]),
-            "stiffness_distribution_params": (0.8, 1.2), "damping_distribution_params": (0.8, 1.2),
-            "operation": "scale",
-        },
-    )
-    scale_joint_parameters = EventTerm(
-        func=mdp.randomize_joint_parameters, mode="startup",
-        params={
-            "asset_cfg": SceneEntityCfg("robot", joint_names=[".*_joint"]),
-            "friction_distribution_params": (1.0, 1.0), "armature_distribution_params": (0.8, 1.2),
-            "operation": "scale",
         },
     )
     reset_base = EventTerm(

@@ -1,3 +1,6 @@
+# Copyright (c) 2025 Deep Robotics
+# SPDX-License-Identifier: BSD-3-Clause
+
 # AMP Locomotion Environment
 #
 # Custom ManagerBasedRLEnv subclass that integrates AmpHelperManager
@@ -30,7 +33,7 @@ from isaaclab.utils import configclass
 from isaaclab_rl.rsl_rl import RslRlVecEnvWrapper
 from tensordict import TensorDict
 
-from rl_training.managers import AmpHelperCfg, AmpHelperManager
+from rl_training.tasks.manager_based.locomotion.amp.managers import AmpHelperCfg, AmpHelperManager
 
 
 class AmpRslRlVecEnvWrapper(RslRlVecEnvWrapper):
