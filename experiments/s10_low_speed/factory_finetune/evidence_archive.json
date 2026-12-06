@@ -1,0 +1,16 @@
+{
+  "archive": "S10_Task1_FactoryFinetune_v110.zip",
+  "archive_bytes": 273331013,
+  "archive_sha256": "2969fe8f4096b726c83a37f74a865ad98d19adb7d53776da29af73ff9b452c28",
+  "model_sha256": "cd0572137bf303f977f9547190b217873726860aa72acf87a08018226dad4497",
+  "parts": [
+    {"name":"S10_Task1_FactoryFinetune_v110.zip.part01","bytes":47185920,"sha256":"bf40c7b0f5d51c3e12b4f523257bc85a076c94f7d375b830a642c0b224f3469a"},
+    {"name":"S10_Task1_FactoryFinetune_v110.zip.part02","bytes":47185920,"sha256":"b4c2d508d5dba1d4273b92b8c4d3831321133a91e13056ac664281096b228873"},
+    {"name":"S10_Task1_FactoryFinetune_v110.zip.part03","bytes":47185920,"sha256":"a7d39fd022d7ef6a57c173c9e90e6e797d8ed3375427e0db8fd170b0263dba98"},
+    {"name":"S10_Task1_FactoryFinetune_v110.zip.part04","bytes":47185920,"sha256":"c6357a6b96a3553c3a100c3a6418fa581730742b04baaed4974412eb7a529f26"},
+    {"name":"S10_Task1_FactoryFinetune_v110.zip.part05","bytes":47185920,"sha256":"2db26ed9272489e6ea5a6da05cf3fc4fa778c357d8b1ccb22e69c26e93a2e3ed"},
+    {"name":"S10_Task1_FactoryFinetune_v110.zip.part06","bytes":37401413,"sha256":"ac8ad16da5fdc79d3384ced228eeaf5f143bc9d91d0d17339281a49c8e2c1784"}
+  ],
+  "branch_url": "https://github.com/maxwelllls/rl_training/tree/evidence/s10-factory-finetune-v110",
+  "download_script": "https://raw.githubusercontent.com/maxwelllls/rl_training/evidence/s10-factory-finetune-v110/download_and_verify.py"
+}
