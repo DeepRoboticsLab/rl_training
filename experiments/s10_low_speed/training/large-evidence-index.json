@@ -1,0 +1,107 @@
+{
+  "note": "Complete unmodified files are in the immutable v59 release archive; omitted from the PR for review size.",
+  "files": [
+    {
+      "git_path": "experiments/s10_low_speed/evidence/phase_v59_x_100seed/validation.json",
+      "bytes": 668740,
+      "sha256": "8631c1c8453e7df0bf906d838c41ae0f12c1c1f1a3ccb727a5df22861b2aec65",
+      "archive_relative_path": "results/phase_v59_x_100seed/validation.json"
+    },
+    {
+      "git_path": "experiments/s10_low_speed/evidence/phase_v59_y_100seed/validation.json",
+      "bytes": 668369,
+      "sha256": "be61c7681615d492ef978d473c6946c1faf00c4e07cb26ed0f1c2127d7a2d1b5",
+      "archive_relative_path": "results/phase_v59_y_100seed/validation.json"
+    },
+    {
+      "git_path": "experiments/s10_low_speed/evidence/phase_v59_yaw_100seed/validation.json",
+      "bytes": 667538,
+      "sha256": "217fc60c341b446f483afe9e600468d6790471a6b19e9afafa3c8f988edf2180",
+      "archive_relative_path": "results/phase_v59_yaw_100seed/validation.json"
+    },
+    {
+      "git_path": "experiments/s10_low_speed/training/phase_v20_disturbance_history.json",
+      "bytes": 1126946,
+      "sha256": "4ab911c09c154caa2117cbb5c062f58c79c9587cf49baaa09f92791fbbdf3d3d",
+      "archive_relative_path": "training/phase_v20_disturbance_history.json"
+    },
+    {
+      "git_path": "experiments/s10_low_speed/training/phase_v59_selected_best.json",
+      "bytes": 169785,
+      "sha256": "e0e2e64bc4efa8bd60d95f07fcc2b09b3b17baa0526dc0ca4c4bbc174dbcf67d",
+      "archive_relative_path": "training/phase_v59_selected_best.json"
+    },
+    {
+      "git_path": "experiments/s10_low_speed/training/search_evidence/phase_v44_smooth_screen/mujoco_screen.json",
+      "bytes": 333559,
+      "sha256": "031ee85ddd9ff62f753119c46d5e02d3a1990575b9558512544cddb004d98f6e",
+      "archive_relative_path": "training/search_results/phase_v44_smooth_screen/mujoco_screen.json"
+    },
+    {
+      "git_path": "experiments/s10_low_speed/training/search_evidence/phase_v44_smooth_screen/screen.json",
+      "bytes": 863051,
+      "sha256": "a260a6ff6f36ba66a10c79bfdd3fff9c96de93421e4df9e75e92cb498ba5c1fd",
+      "archive_relative_path": "training/search_results/phase_v44_smooth_screen/screen.json"
+    },
+    {
+      "git_path": "experiments/s10_low_speed/training/search_evidence/phase_v44_smooth_screen/selection.json",
+      "bytes": 369255,
+      "sha256": "e54a052275f63f61caa5e7782a938fe919726190491d1c9ffd56c8e9ed34ff91",
+      "archive_relative_path": "training/search_results/phase_v44_smooth_screen/selection.json"
+    },
+    {
+      "git_path": "experiments/s10_low_speed/training/search_evidence/phase_v45_smooth_screen/mujoco_screen.json",
+      "bytes": 205769,
+      "sha256": "9e11433b46fa6069b026b2c6aa72c578ed20a33f5763106d729269a7b854de87",
+      "archive_relative_path": "training/search_results/phase_v45_smooth_screen/mujoco_screen.json"
+    },
+    {
+      "git_path": "experiments/s10_low_speed/training/search_evidence/phase_v45_smooth_screen/screen.json",
+      "bytes": 701055,
+      "sha256": "3c44da613ad14eebef418aee3c7cbfd892711019fbcfa295188d76eb9f8bcc03",
+      "archive_relative_path": "training/search_results/phase_v45_smooth_screen/screen.json"
+    },
+    {
+      "git_path": "experiments/s10_low_speed/training/search_evidence/phase_v45_smooth_screen/selection.json",
+      "bytes": 227715,
+      "sha256": "578043a8acd925f4f10cab5b31d226f3fa8636ae271715909a17cf2136da1eec",
+      "archive_relative_path": "training/search_results/phase_v45_smooth_screen/selection.json"
+    },
+    {
+      "git_path": "experiments/s10_low_speed/training/search_evidence/phase_v52_safe_heading/all.json",
+      "bytes": 163507,
+      "sha256": "0f6b84b8d750995e6b28458c9ca485d378cf4feb2c95f4a90d81bf100ac9b1ab",
+      "archive_relative_path": "training/search_results/phase_v52_safe_heading/all.json"
+    },
+    {
+      "git_path": "experiments/s10_low_speed/training/search_evidence/phase_v53_safe_heading_screen/screen.json",
+      "bytes": 689165,
+      "sha256": "9aacf742f134d2bd2a27beb311e694ebccee5481b890a51f0fd4d44d31717b68",
+      "archive_relative_path": "training/search_results/phase_v53_safe_heading_screen/screen.json"
+    },
+    {
+      "git_path": "experiments/s10_low_speed/training/search_evidence/phase_v55_common_feedback_screen/screen.json",
+      "bytes": 684279,
+      "sha256": "0afd7a1c5594363f3f7441f13e6bbcae87cad07b0c3a76d58d7efb8a1d1fa5bd",
+      "archive_relative_path": "training/search_results/phase_v55_common_feedback_screen/screen.json"
+    },
+    {
+      "git_path": "experiments/s10_low_speed/training/search_evidence/phase_v58_finishing_bias_screen/screen.json",
+      "bytes": 679207,
+      "sha256": "881de14e6451325311d5b106cc69e3b47e4494990a7b2f1f984223ec9fd57b9f",
+      "archive_relative_path": "training/search_results/phase_v58_finishing_bias_screen/screen.json"
+    },
+    {
+      "git_path": "experiments/s10_low_speed/training/search_evidence/phase_v59_selected/best.json",
+      "bytes": 169785,
+      "sha256": "e0e2e64bc4efa8bd60d95f07fcc2b09b3b17baa0526dc0ca4c4bbc174dbcf67d",
+      "archive_relative_path": "training/search_results/phase_v59_selected/best.json"
+    },
+    {
+      "git_path": "experiments/s10_low_speed/training/search_evidence/phase_v59_selected/selection.json",
+      "bytes": 733273,
+      "sha256": "36229910eddf04556f94ff4bd4ff1ae781d9222402c48563548f2fd42f669430",
+      "archive_relative_path": "training/search_results/phase_v59_selected/selection.json"
+    }
+  ]
+}

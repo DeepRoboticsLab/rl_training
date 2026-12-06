@@ -1,0 +1,8 @@
+{
+  "settings": {
+    "trigger_tilt": 0.18,
+    "settle_tilt": 0.06,
+    "settle_gyro": 0.4,
+    "settle_s": 0.3
+  }
+}

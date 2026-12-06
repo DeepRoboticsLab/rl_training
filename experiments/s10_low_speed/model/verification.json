@@ -1,0 +1,35 @@
+{
+  "args": {
+    "baseline": "/home/boomy/s10_low_speed/sdk_deploy/src/S10_sdk_deploy/policy/policy.onnx",
+    "phase_parameters": "/home/boomy/s10_low_speed/runs/phase_v59_selected/best.json",
+    "checkpoint": null,
+    "zero_residual_wheels": false,
+    "calibration": "/home/boomy/s10_low_speed/runs/final_branches/calibration.json",
+    "output": "/home/boomy/s10_low_speed/artifacts/phase_v59_full",
+    "yaw_gait": true,
+    "yaw_stride_scale": 1.5,
+    "recovery": "/home/boomy/s10_low_speed/runs/phase_v59_selected/best.json",
+    "preserve_heading_on_recovery": true,
+    "yaw_parameters": "/home/boomy/s10_low_speed/runs/phase_v20_snapshot_0/best.json",
+    "trajectory": null
+  },
+  "metadata": {
+    "phase_period_s": "1.4404724836349487",
+    "phase_transition_s": "2.0",
+    "control_period_s": ".02",
+    "observation_layout": "SDK57,phase,blend,relative_heading_rad,measured_joint_torque_policy_order_div50",
+    "baseline_sha256": "92db62c118c4ebad3da8bfedb89691f8caae8803966b472b4ce541e1a32f2d0d",
+    "phase_parameters_json": "[0.4368533194065094, 0.10241411626338959, -0.006, 1.4404724836349487, 0.7194550037384033, 0.035, 0.18016502261161804, 0.0, 0.02150871977210045, 1.3189103603363037, 2.7351508140563965, 4.123443773096369e-07, 0.3369418680667877, 0.7195711731910706, 0.9, 0.913223922252655, 0.014342830516397953, 0.41119563579559326, 0.33887389302253723, 0.9673028588294983, 0.0, 0.08, 0.7, -0.015, 0.5]",
+    "yaw_phase_enabled": "1",
+    "preserve_heading_on_recovery": "1",
+    "yaw_parameters_json": "[0.4368533194065094, 0.10241411626338959, -0.013749836944043636, 1.4404724836349487, 0.7194550037384033, 0.02536853216588497, 0.18016502261161804, 0.0, 0.02150871977210045, 1.3189103603363037, 2.7351508140563965, 4.123443773096369e-07, 0.3369418680667877, 0.7195711731910706, 0.6000000238418579, 0.913223922252655, 0.014342830516397953, 0.41119563579559326, 0.33887389302253723, 0.9673028588294983]",
+    "recovery_enabled": "1",
+    "recovery_trigger_tilt": "0.18",
+    "recovery_settle_tilt": "0.06",
+    "recovery_settle_gyro": "0.4",
+    "recovery_settle_s": "0.3"
+  },
+  "onnx_jit_max_abs_error": 1.4603137969970703e-06,
+  "protected_region_max_abs_error": 0.0,
+  "sha256": "dfa52f3ee526ec4905ecb6684fbc59962d74ff020763aab55e374ac05b2df7b3"
+}

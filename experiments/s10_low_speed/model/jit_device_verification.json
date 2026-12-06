@@ -1,0 +1,6 @@
+{
+  "samples": 512,
+  "cuda_batch_max_abs_error": 1.1920928955078125e-06,
+  "onnx_cpu_max_abs_error": 1.519918441772461e-06,
+  "jit_sha256": "73c89ad71ac65404bea05ec8c32235a5205574e22923f02ab909c4b9b962d504"
+}

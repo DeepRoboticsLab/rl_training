@@ -1,0 +1,7 @@
+assets/
+.venv/
+__pycache__/
+**/__pycache__/
+reproduction_result/
+regenerated_model/
+MUJOCO_LOG.TXT

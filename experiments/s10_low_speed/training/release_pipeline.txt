@@ -1,0 +1,7 @@
+Run on the existing task root after all result sets finish:
+python audit_final_results_v59.py --require_complete
+python build_final_delivery_v59.py
+python make_final_report_v59.py --root delivery_v59
+python augment_final_delivery.py --tag v59
+python delivery_v59/code/reproduce_offline.py --root delivery_v59 --axis all --duration 16 --output delivery_v59/reproduction_result
+python package_final_delivery_v59.py

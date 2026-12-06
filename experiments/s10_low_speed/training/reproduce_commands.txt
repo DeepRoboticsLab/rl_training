@@ -1,0 +1,14 @@
+Rebuild behavior-equivalent ONNX/JIT from included source and parameters:
+python code/export_phase_policy.py --baseline model/original_policy.onnx --phase_parameters model/phase_parameters.json --yaw_parameters model/yaw_phase_parameters.json --recovery model/recovery_settings.json --calibration model/calibration.json --yaw_gait --yaw_stride_scale 1.5 --preserve_heading_on_recovery --output regenerated_model
+
+Existing GPU host /home/boomy/s10_low_speed:
+bash run_v59_isaac.sh
+bash run_v59_cpu.sh
+bash run_v59_gpu_long.sh
+
+Original selected phase search:
+bash run_remote.sh /home/boomy/s10_low_speed/s10_experiment.py --mode phase_calibrate --headless --num_envs 512 --repeats 8 --physics_dt .002 --stress --sensor_noise --payload_kg 1.5 --disturbance --duration 36 --generations 24 --cross_engine --search_sigma .07 --phase_parameters /home/boomy/s10_low_speed/runs/phase_v20_seed/best.json --output /home/boomy/s10_low_speed/runs/reproduced_phase_search
+bash run_remote.sh /home/boomy/s10_low_speed/probe_recovery_stride.py
+
+Seed/configuration, all candidate outcomes and the exact selected parameters are included in training/.
+Selected parameters reproduce the shipped policy directly; stochastic search is not required for inference.

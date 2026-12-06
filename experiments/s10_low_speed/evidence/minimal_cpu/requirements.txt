@@ -1,0 +1,13 @@
+flatbuffers==25.12.19
+glfw==2.11.0
+mujoco==4.1.0
+mujoco-core==4.1.0
+mujoco-studio==4.1.0
+mujoco-studio-wasm==4.1.0
+numpy==1.26.0
+onnxruntime==1.32.0
+packaging==26.4
+protobuf==7.36.2
+PyOpenGL==3.1.10
+scipy==1.15.3
+websockets==17.4

@@ -1,0 +1,11 @@
+The final model retains the public frozen MLP and validated v28 phase gait.
+Changes: support X scale 0.7, wheel common feedforward -0.015, wheel heading gain 0.5,
+and preserve the desired heading during recovery. Yaw keeps its original separate bank.
+The final 25-parameter policy does not contain the tested encoder velocity feedback.
+That estimator failed its standalone noise/load accuracy check and was not selected.
+V43 was rejected after GPU load/push response fell to 29.5% despite good MuJoCo results.
+V46 was rejected after one 600-second eccentric-load case lost lateral response and yaw drifted.
+Selected parameters and small decision records are included here. Complete matrices and rejected results are in the immutable archive; see large-evidence-index.json for hashes and paths.
+Final release results are separate and use the exact shipped ONNX/JIT artifacts.
+Residual V33 was also rejected for cross-axis drift and inconsistent transfer.
+Torque proxies do not measure motor temperature. No physical robot or official acceptance test occurred.
