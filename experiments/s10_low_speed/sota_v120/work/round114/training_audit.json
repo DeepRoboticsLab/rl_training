@@ -1,0 +1,107 @@
+{
+  "coverage": {
+    "initial_actor_difference_across_ablations": 0.0,
+    "frozen_module_max_errors": {
+      "factory.": 0.0,
+      "forward_actor.": 0.0,
+      "eligibility.": 0.0
+    },
+    "native_old_columns_max_update": 0.004069346934556961,
+    "new_torque_columns_initial_max": 0.0,
+    "new_torque_columns_trained_max": 0.0015124337514862418,
+    "all_final_actor_parameters_finite": true,
+    "command_coverage_last_rollout": {
+      "axis_nonzero_samples": [
+        1790,
+        1954,
+        1758
+      ],
+      "standing_samples": 642,
+      "phase_blend_max": 1.0
+    },
+    "environment_sha256": "1834ebd81ae315d4ec13a309175f38a11d1114ed7a6b845bedad3b128e5a7649",
+    "initialization": {
+      "variant": "coverage",
+      "source": "/home/boomy/s10_low_speed/runs/round109_eligible/candidate.pt",
+      "old_native_weights_max_error": 0.0,
+      "new_torque_columns_max_abs": 0.0,
+      "external_observation_dimension": 76,
+      "internal_feature_dimension": 82,
+      "temperature_model_calibrated": false
+    },
+    "policy_updates": 180,
+    "critic_warmup_updates": 20,
+    "num_envs": 256,
+    "seed": 264114
+  },
+  "smooth": {
+    "initial_actor_difference_across_ablations": 0.0,
+    "frozen_module_max_errors": {
+      "factory.": 0.0,
+      "forward_actor.": 0.0,
+      "eligibility.": 0.0
+    },
+    "native_old_columns_max_update": 0.017734825611114502,
+    "new_torque_columns_initial_max": 0.0,
+    "new_torque_columns_trained_max": 0.0022142543457448483,
+    "all_final_actor_parameters_finite": true,
+    "command_coverage_last_rollout": {
+      "axis_nonzero_samples": [
+        1790,
+        1954,
+        1758
+      ],
+      "standing_samples": 642,
+      "phase_blend_max": 1.0
+    },
+    "environment_sha256": "1834ebd81ae315d4ec13a309175f38a11d1114ed7a6b845bedad3b128e5a7649",
+    "initialization": {
+      "variant": "smooth",
+      "source": "/home/boomy/s10_low_speed/runs/round109_eligible/candidate.pt",
+      "old_native_weights_max_error": 0.0,
+      "new_torque_columns_max_abs": 0.0,
+      "external_observation_dimension": 76,
+      "internal_feature_dimension": 82,
+      "temperature_model_calibrated": false
+    },
+    "policy_updates": 180,
+    "critic_warmup_updates": 20,
+    "num_envs": 256,
+    "seed": 264114
+  },
+  "combined": {
+    "initial_actor_difference_across_ablations": 0.0,
+    "frozen_module_max_errors": {
+      "factory.": 0.0,
+      "forward_actor.": 0.0,
+      "eligibility.": 0.0
+    },
+    "native_old_columns_max_update": 0.017866358160972595,
+    "new_torque_columns_initial_max": 0.0,
+    "new_torque_columns_trained_max": 0.0029082130640745163,
+    "all_final_actor_parameters_finite": true,
+    "command_coverage_last_rollout": {
+      "axis_nonzero_samples": [
+        1790,
+        1954,
+        1758
+      ],
+      "standing_samples": 642,
+      "phase_blend_max": 1.0
+    },
+    "environment_sha256": "1834ebd81ae315d4ec13a309175f38a11d1114ed7a6b845bedad3b128e5a7649",
+    "initialization": {
+      "variant": "combined",
+      "source": "/home/boomy/s10_low_speed/runs/round109_eligible/candidate.pt",
+      "old_native_weights_max_error": 0.0,
+      "new_torque_columns_max_abs": 0.0,
+      "external_observation_dimension": 76,
+      "internal_feature_dimension": 82,
+      "temperature_model_calibrated": false
+    },
+    "policy_updates": 180,
+    "critic_warmup_updates": 20,
+    "num_envs": 256,
+    "seed": 264114
+  }
+}

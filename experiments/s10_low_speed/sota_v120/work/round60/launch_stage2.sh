@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=/home/boomy/s10_low_speed
+nohup bash "$root/round60/run_round60.sh" --operation train --course mixed --flat_fraction .4 \
+ --teacher "$root/artifacts/phase_v59_full/policy_jit.pt" \
+ --budget_file "$root/round60/per_joint_reference.json" \
+ --resume "$root/runs/round60_rough_residual/model_100.pt" \
+ --mode residual_train --phase_parameters "$root/artifacts/phase_v59_full/phase_parameters.json" \
+ --terrain rough --max_difficulty .35 --num_envs 1024 --iterations 900 --physics_dt .002 \
+ --seed 16062 --headless --output "$root/runs/round62_mixed_finetune" \
+ > "$root/round62_train.log" 2>&1 < /dev/null &
+echo "TRAIN_PID=$!"

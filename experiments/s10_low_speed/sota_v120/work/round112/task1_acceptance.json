@@ -1,0 +1,46 @@
+{
+  "source": "https://developer.deeprobotics.cn/community/t/1-20-000-s10/336",
+  "checked_date_local": "2026-12-06",
+  "source_verified": "Read complete official post in authenticated browser; author percypeng5221; published2026-11-28; no requirement-change reply observed.",
+  "primary_comparison": "Official unmodified factory policy and SDK under the same physical conditions. v59 and v110 are supplementary development comparisons.",
+  "official_requirements": [
+    {
+      "id": "low_speed_response",
+      "input_commands": [[0.05,0,0],[0,0.05,0],[0,0,0.05]],
+      "units": ["m/s","m/s","rad/s"],
+      "criterion": "Each command is sent alone, other two components zero; the physical robot must actually move in the corresponding positive direction.",
+      "numeric_tracking_tolerance_in_post": null,
+      "evidence": "Three separate raw command/velocity/displacement traces and physical robot verification. An internal >0.01 response screen is not an official acceptance tolerance."
+    },
+    {
+      "id": "obstacle_capability",
+      "criterion": "Overall obstacle capability is not worse than before optimization with identical obstacles and test conditions.",
+      "evidence": "Official terrain generators; paired factory comparison with equal initial physical hashes; completion/crossing/failure data; physical obstacle verification pending."
+    },
+    {
+      "id": "gait",
+      "criterion": "Gait smoothness and visual appearance are not worse under the same conditions.",
+      "evidence": "Paired raw action/velocity records plus rendered gait review; physical gait review pending. P99 alone does not establish visual gait acceptance."
+    },
+    {
+      "id": "joint_heating",
+      "criterion": "Compare recorded joint temperatures under identical conditions; heating is not worse than before optimization.",
+      "evidence": "Per-motor physical torque integrals and power are supplementary proxies only. Physical joint temperature records remain mandatory for official acceptance."
+    }
+  ],
+  "submission_requirements": [
+    "Open-source training code, testing code and policy weights after acceptance.",
+    "Record environment and configuration with complete build, run and reproduction instructions.",
+    "Simulation materials may be submitted first with pending physical verification items listed.",
+    "No need to own a robot or supply a real-robot video; the official team can assist with physical tests after reviewing simulation results."
+  ],
+  "development_priorities": [
+    "Satisfy all four official requirements, using factory as the primary baseline.",
+    "Preserve already working X/yaw and ordinary-speed behavior while improving Y.",
+    "Use load, COM offsets, noise and disturbances as robustness regression tests; do not substitute optional extreme-stress scores for official acceptance.",
+    "Never declare complete official acceptance from simulation or torque RMS alone."
+  ],
+  "publication_hold": true,
+  "official_acceptance_performed": false,
+  "physical_temperature_measured": false
+}

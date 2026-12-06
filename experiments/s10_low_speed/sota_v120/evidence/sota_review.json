@@ -1,0 +1,170 @@
+{
+  "checked_date": "2026-12-06",
+  "task_source": "https://developer.deeprobotics.cn/community/t/1-20-000-s10/336",
+  "scope": "Research leading methods, then test S10-specific adaptations against the official factory under identical conditions. Cross-platform papers do not establish an S10/0.05 performance ranking.",
+  "official_objectives": [
+    "Three separate positive0.05 commands produce real corresponding-direction motion",
+    "Obstacle capability not worse",
+    "Gait smoothness and appearance not worse",
+    "Recorded real joint temperatures not worse"
+  ],
+  "sources": [
+    {
+      "title": "Redesigning Regularization for Effective Policy Smoothing",
+      "year": 2026,
+      "status": "RA-L accepted; arXiv v2 revised2026-10-13",
+      "url": "https://arxiv.org/abs/2606.13169",
+      "method": "Local policy regularization with non-saturating divergence and LogSumExp emphasis on high-loss samples.",
+      "s10_adaptation": "Sensor-scale local probes, analytic Gaussian mean KL with detached variance, bounded dimension-corrected weights and LogMeanExp. Command and phase channels are excluded from sensor perturbations.",
+      "implementation": "sota_phase_rl.py:preserve_and_regularize",
+      "limits": "Independent engineering adaptation; not a reproduction of the paper's hardware results."
+    },
+    {
+      "title": "Gradient-based Regularization for Action Smoothness in Robotic Control with Reinforcement Learning",
+      "year": 2024,
+      "status": "IROS2024",
+      "url": "https://arxiv.org/abs/2407.04315",
+      "method": "Penalize changes in action derivatives, with displacement normalization to avoid suppressing useful motion.",
+      "s10_adaptation": "Physical-unit action curvature on consecutive valid rollout observations; same-command, no-reset and calm-state masks. This avoids applying a blanket output rate limiter.",
+      "implementation": "sota_phase_rl.py:preserve_and_regularize"
+    },
+    {
+      "title": "From Temperature-Limited to Battery-Limited Legged Locomotion",
+      "year": 2026,
+      "status": "Preprint submitted2026-11-17",
+      "url": "https://arxiv.org/abs/2611.22231",
+      "method": "Identify a coupled thermal network and optimize the hottest predicted steady states using gait-averaged inputs.",
+      "s10_adaptation": "One-second EMA and p20 concentration on normalized per-motor squared-torque risk, instead of total torque alone.",
+      "implementation": "sota_phase_rl.py:motor_load",
+      "limits": "S10 thermal/electrical identification data are unavailable. The implemented quantity is a dimensionless load proxy; no temperature prediction or temperature-pass claim. Go2 RC parameters are not transferred."
+    },
+    {
+      "title": "RMA: Rapid Motor Adaptation for Legged Robots",
+      "year": 2021,
+      "status": "RSS2021; author project and linked code verified",
+      "url": "https://ashish-kmr.github.io/rma-legged-robots/",
+      "method": "Proprioceptive adaptation for changing dynamics with a privileged-training base policy.",
+      "s10_adaptation": "Measured proprioceptive history10x57, command channels masked, independently supervised body-frame vx/vy estimator. Existing native policy and factory-derived weights are retained.",
+      "limits": "Only a history-based estimation/adaptation component is adopted; no full RMA latent teacher/student replication."
+    },
+    {
+      "title": "DreamWaQ / DreamWaQ++",
+      "year": "2023 / 2026",
+      "status": "ICRA2023 / T-RO2026; author project pages verified",
+      "url": "https://sites.google.com/view/dreamwaq",
+      "newer_project": "https://dreamwaqpp.github.io/",
+      "method": "Context/state estimation from proprioceptive history; newer work additionally fuses exteroception.",
+      "s10_decision": "Implemented command-masked ten-frame velocity estimation, compared with one frame on held-out robot groups and complete MuJoCo episodes, then tested closed-loop feedback. No camera/height sensor inputs added.",
+      "limits": "This is a velocity-estimation component, not a reproduction of CENet/VAE or DreamWaQ++ multisensor architecture. Estimation RMSE alone does not establish control improvements."
+    },
+    {
+      "title": "Long-distance real-world navigation of the legged-wheeled robot Go2-W using deep reinforcement learning",
+      "year": 2026,
+      "status": "ROBOMECH Journal; published2026-12-02",
+      "url": "https://link.springer.com/article/10.1186/s40648-026-00363-4",
+      "method": "Wheel-legged gait design spreads hip-joint load; hardware temperature and torque records are used to validate the issue.",
+      "s10_decision": "Inspect individual joint loads and retain real-temperature verification; do not use total load reduction as proof that every joint heats less."
+    },
+    {
+      "title": "Responsive Safety in Reinforcement Learning by PID Lagrangian Methods",
+      "year": 2020,
+      "status": "ICML2020",
+      "url": "https://arxiv.org/abs/2007.03964",
+      "method": "Proportional and derivative terms augment integral multiplier updates to reduce constraint oscillation and overshoot.",
+      "s10_adaptation": "One multiplier per motor on gait-averaged squared-torque excess relative to original-factory budgets. Projected integral and positive P/D terms; cost remains active during recovery.",
+      "implementation": "round121/joint_constraints_rl.py:motor_load",
+      "limits": "Engineering adaptation with capped multipliers; constraints were not achieved. It is not a hard safety constraint or measured-temperature guarantee."
+    }
+  ],
+  "implementation_design": {
+    "parent": "Frozen v110 factory-derived native policy; first66 weight columns and all existing layers copied exactly",
+    "new_features": "16 existing measured torques, scaled Nm/10; additional first-layer columns all zero at initialization",
+    "external_interface": "SDK76 unchanged",
+    "internal_actor_features": 82,
+    "deployment_sensors_added": false,
+    "command_coverage_fix": "X, Y and yaw sampled with equal probability;0.05 emphasized; standing and axis switches included",
+    "clock_fix": "Train yaw clock as well as lateral clock; write explicit matching deployment period/reset/recovery metadata",
+    "ablations": [
+      "coverage: three-axis and torque-feature baseline",
+      "smooth: baseline plus policy smoothness",
+      "combined: smooth plus gait-averaged hotspot proxy"
+    ],
+    "controls": "Same initial actor, critic parent, seed, physical dt2ms, policy dt20ms, official terrain mixture, loads/COM/noise/pushes and training budget",
+    "publication_hold": true
+  },
+  "current_regressions_to_retest": [
+    "Long repeated mixed pushes",
+    "All known axis-switch failures",
+    "Yaw seed307020, shared failure of v110 and lateral-only prototype",
+    "Official300 same-physics matrix",
+    "Nominal/load three single-axis response and gait",
+    "Individual motor RMS and measured-temperature status"
+  ],
+  "official_acceptance": false,
+  "physical_temperature_measured": false,
+  "followup_implementation": {
+    "parent": "Factory-derived v110 native weights; existing weights copied exactly, not random initialization. History adapters first train only new first-layer columns. Later load-constraint experiments fine-tune Y weights while protecting non-Y modes.",
+    "velocity_estimator": "10 frames of measured SDK57; commands masked; no true velocity/contact/terrain input at deployment",
+    "external_interface": "589 = nine previous SDK57 plus current SDK76; explicit metadata; history repeats first frame on reset",
+    "clock": "Axis-specific raw recovery plus continuous raw/filtered tilt blend; no uniform rate cap",
+    "physical_dt_s": 0.002,
+    "policy_dt_s": 0.02,
+    "publication_hold": true
+  },
+  "experiment_ledger": [
+    {
+      "round": 114,
+      "method": "Controlled coverage / local KL and Grad-CAPS / gait-averaged hotspot proxy",
+      "outcome": "Smoothing model199 improves exposed stability, but one of202 fresh cases falls below internal0.01 screen and Y wave is significantly worse versusv110. Rejected as all-goal winner.",
+      "evidence": "results/round114_final/audit.json"
+    },
+    {
+      "round": 115,
+      "method": "Direct body velocity ripple and cross-axis objectives",
+      "outcome": "Fresh202 no falls; fails one of13 exposed switches264008. Rejected.",
+      "evidence": "results/round115_screen/; results/round115_final/"
+    },
+    {
+      "round": 116,
+      "method": "History10 vs history1 velocity estimator and frozen-native adapters",
+      "outcome": "Independent low-Y RMSE reduces0.019107 to0.011608m/s in Isaac and0.021557 to0.013635m/s in MuJoCo. Feedback adapters alone do not uniformly improve wave/drift/load.",
+      "evidence": "round116/estimator_ablation.json; results/round116_screen/"
+    },
+    {
+      "round": 117,
+      "method": "Velocity-error-only native first-layer adapter",
+      "outcome": "Existing82 columns and hidden/output layers frozen; mixed closed-loop results.",
+      "evidence": "results/round116_screen/"
+    },
+    {
+      "round": 118,
+      "method": "Feedback gain calibration, frozen-native Y-only feedback",
+      "outcome": "Passes development and13 exposed switches; freshY377048 andyaw387005 fall. Rejected as final.",
+      "evidence": "results/round118_final/audit.json"
+    },
+    {
+      "round": 119,
+      "method": "Full native Y fine-tuning with original-factory per-motor budgets",
+      "outcome": "Four checkpoints show drift/wave/load tradeoffs; later versions lose weak-condition response. No uniform winner.",
+      "evidence": "results/round119_screen/"
+    },
+    {
+      "round": 120,
+      "method": "Continuous recovery fade, axis-specific thresholds; same frozen118 network",
+      "outcome": "202 fresh cases respond and do not fall; all7 dynamic regressions no fall; official300 retains every factory crossing and adds no factory-relative failure. No significant wave/drift/total-load improvement vs110; some individual motors exceed factory. Stable unpublished research candidate, not official all-goal acceptance.",
+      "evidence": "results/round120_final/audit.json"
+    },
+    {
+      "round": 121,
+      "method": "Per-motor projected PI/D load penalties",
+      "outcome": "Training completed320updates including20warmup; multipliers saturate on two high-excess motors. All25development cases no fall, but50/250/319 lose internal weak-Y response;150 improves drift but raises wave and max individual load vsstable120. Rejected as uniform winner.",
+      "evidence": "results/round121_screen/; runs/round121_joint_constraints/"
+    },
+    {
+      "round": 122,
+      "method": "Small gravity-aligned sagittal posture load redistribution, then joint velocity-feedback calibration",
+      "outcome": "Official analyticalFK checked against400 configurations: error2.22e-16m. Eight posture gains: all25development cases no fall, one weak-response regression at largest combined gain. FR-only gain0.6 lowers pooledFRhipy1.86 to1.62Nm and total load, but increases drift. Four feedback variants do not remove the tradeoff; one falls. Two unmodified posture candidates pass all13 exposed switches. No uniform winner, not promoted or independently qualified.",
+      "evidence": "round122/geometry_verification.json; results/round122_screen/; results/round122_refine/; results/round122_stress/"
+    }
+  ]
+}

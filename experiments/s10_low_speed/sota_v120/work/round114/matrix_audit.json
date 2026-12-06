@@ -1,0 +1,76 @@
+{
+  "primary_baseline": {
+    "crossed": 73,
+    "finished": 73,
+    "failed": 1
+  },
+  "official_acceptance": false,
+  "models": {
+    "round114_initial": {
+      "n": 300,
+      "same_physical_hashes": true,
+      "crossed": 146,
+      "finished": 142,
+      "failed": 1,
+      "lost_factory_crossings": [],
+      "lost_v110_crossings": [
+        150
+      ],
+      "new_failures_vs_factory": [],
+      "new_failures_vs_v110": []
+    },
+    "round114_smooth199": {
+      "n": 300,
+      "same_physical_hashes": true,
+      "crossed": 147,
+      "finished": 141,
+      "failed": 1,
+      "lost_factory_crossings": [],
+      "lost_v110_crossings": [
+        150
+      ],
+      "new_failures_vs_factory": [],
+      "new_failures_vs_v110": []
+    },
+    "round115_motion319": {
+      "n": 300,
+      "same_physical_hashes": true,
+      "crossed": 146,
+      "finished": 143,
+      "failed": 1,
+      "lost_factory_crossings": [],
+      "lost_v110_crossings": [
+        150
+      ],
+      "new_failures_vs_factory": [],
+      "new_failures_vs_v110": []
+    },
+    "round118_selected": {
+      "n": 300,
+      "same_physical_hashes": true,
+      "crossed": 146,
+      "finished": 142,
+      "failed": 1,
+      "lost_factory_crossings": [],
+      "lost_v110_crossings": [
+        150
+      ],
+      "new_failures_vs_factory": [],
+      "new_failures_vs_v110": []
+    },
+    "round120_selected": {
+      "n": 300,
+      "same_physical_hashes": true,
+      "crossed": 145,
+      "finished": 142,
+      "failed": 1,
+      "lost_factory_crossings": [],
+      "lost_v110_crossings": [
+        149,
+        150
+      ],
+      "new_failures_vs_factory": [],
+      "new_failures_vs_v110": []
+    }
+  }
+}

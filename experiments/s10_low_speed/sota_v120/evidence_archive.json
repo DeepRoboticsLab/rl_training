@@ -1,0 +1,48 @@
+{
+  "version": "v120",
+  "archive": "S10_Task1_v120_simulation_submission.zip",
+  "archive_bytes": 273433784,
+  "archive_sha256": "e2832178ddbed06203a0ba9bc65a5ad615b1fb3c4271ef6797c16f94eef177dc",
+  "model_sha256": "0c5f2eb25c6e7e6e8480d72fc963753df125641ad02fc9da91bf0725ddd4b0bd",
+  "parts": [
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part01",
+      "bytes": 47185920,
+      "sha256": "4534406fa526b4e9a79fc3284640fa4da27390c243a8bc8f38b6b5ba7835d0fb"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part02",
+      "bytes": 47185920,
+      "sha256": "86a62fcb36912c01f6a27c8db4df2d168c2ac680f4900c4a15a95593d4a348d7"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part03",
+      "bytes": 47185920,
+      "sha256": "08570a3633a373168305095fef1300b7822b9ac73b3d37bc2ca91bd292ea99c4"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part04",
+      "bytes": 47185920,
+      "sha256": "6fbc6debe8c66b05077216c9de646d856a813e521e7c5e9ffaec2e921692fc90"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part05",
+      "bytes": 47185920,
+      "sha256": "42165a5608c26b43c6883d7c39f070228611f55e1496f7d839f2dd2a0b3ff991"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part06",
+      "bytes": 37504184,
+      "sha256": "50ccbba15c592aa9d4c68f3d1678aed06061e746bc9dab72023576bcc274e06f"
+    }
+  ],
+  "scope": "selected model weights, source/configuration, synthetic simulation output results only",
+  "excluded": [
+    "full training observation datasets",
+    "BC pools",
+    "history-estimator training label collections",
+    "rejected full-data Git commit/history"
+  ],
+  "official_acceptance": false,
+  "physical_temperature_measured": false
+}
