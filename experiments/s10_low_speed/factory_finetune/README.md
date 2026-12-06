@@ -22,7 +22,7 @@ python3.11 -m venv .venv
 .venv/bin/pip install -r requirements-cpu.txt
 .venv/bin/python code/reproduce.py --xml /path/to/rl_training/deep_robotics_model/S10/mjcf/S10.xml --axis all --duration 60
 .venv/bin/python code/reproduce.py --xml /path/to/S10.xml --axis y --duration 60 --seed 76062 --payload_kg 3 --com_y .02 --noise
-.venv/bin/python code/reproduce.py --xml /path/to/S10.xml --axis y --conditions_path results/final_y/conditions.json --scenario unseen_87001
+.venv/bin/python code/reproduce.py --xml /path/to/S10.xml --axis y --conditions_path evidence/y_conditions.json --scenario unseen_87001
 ```
 
 `--timestep .001` checks a smaller physics step; `--record` needs FFmpeg and working EGL/OpenGL. The model/PD scales and physical-substep torque integration match the recorded evaluation. Full training/physics source snapshots are in `source_code/`; historical training paths are marked `<WORKSPACE>`. They are provenance snapshots, not the portable entry point. Initial and final PPO checkpoints/configs are in `training/`, and the exact inference checkpoint is `model/candidate.pt`.
