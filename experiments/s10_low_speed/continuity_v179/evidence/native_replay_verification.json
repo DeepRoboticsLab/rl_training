@@ -1,0 +1,9 @@
+{
+  "tag": "round179_yaw_priority",
+  "input_dimension": 589,
+  "samples": 12200,
+  "state_max_abs_error": 2.9802322387695312e-08,
+  "target_max_abs_error": 4.816662588780218e-07,
+  "pass": true,
+  "robot_connected": false
+}

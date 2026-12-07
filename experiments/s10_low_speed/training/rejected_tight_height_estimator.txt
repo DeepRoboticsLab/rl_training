@@ -1,0 +1,7 @@
+{"physics": null, "rmse_mps": 0.023909966022253988, "bias_mps": 0.0032037508325058564, "correlation": 0.8570947007630609, "mean_true_x": -0.013464268972114318, "mean_estimated_x": -0.010260518139608458}
+{"physics": {"seed": 9098, "payload_kg": 3.0, "com_offset": [0.0, 0.02, 0.0], "noise": true}, "rmse_mps": 0.051372233878398156, "bias_mps": 0.00793033487982494, "correlation": 0.7164018589229793, "mean_true_x": -0.02540226088321131, "mean_estimated_x": -0.017471926003386373}
+Traceback (most recent call last):
+  File "/home/boomy/s10_low_speed/validate_forward_estimate.py", line 26, in <module>
+    assert abs(row['bias_mps'])<.007 and row['rmse_mps']<.04,row
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'physics': {'seed': 9098, 'payload_kg': 3.0, 'com_offset': [0.0, 0.02, 0.0], 'noise': True}, 'rmse_mps': 0.051372233878398156, 'bias_mps': 0.00793033487982494, 'correlation': 0.7164018589229793, 'mean_true_x': -0.02540226088321131, 'mean_estimated_x': -0.017471926003386373}

@@ -1,0 +1,11 @@
+{
+  "model_sha256": "5a1b90ca26f2fe2375aada66a3bd566ebcb145c5a34d0ae1ba02f164e0adf48b",
+  "synthetic_frames": 12200,
+  "Python": "3.11.15",
+  "NumPy": "1.26.0",
+  "ONNXRuntime": "1.32.0",
+  "state_max_abs_error": 2.9802322387695312e-08,
+  "target_max_abs_error": 4.816662588780218e-07,
+  "pass": true,
+  "robot_connected": false
+}

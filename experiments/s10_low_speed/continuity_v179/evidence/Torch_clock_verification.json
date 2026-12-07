@@ -1,0 +1,8 @@
+{
+  "tag": "round179_yaw_priority",
+  "samples": 12200,
+  "phase_blend_heading_max_error": 2.9802322387695312e-08,
+  "recovery_frames": 4072,
+  "partial_blend_frames": 713,
+  "pass": true
+}

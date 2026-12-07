@@ -1,0 +1,16 @@
+{
+  "case": "loaded/y_+0.0750",
+  "packaged_simulator_and_adapter_used": true,
+  "trace_max_abs_differences": {
+    "body": 0.0,
+    "controls": 0.0
+  },
+  "bitexact_same_environment": true,
+  "fall_detected": false,
+  "initial_physical_sha256": "8c52e3c54cd93a5f22859e4dc64150566925c12195582543ab517cb964a97745",
+  "steady_mean": [
+    0.005593112526146695,
+    0.07825596128713876,
+    0.0002109666602507028
+  ]
+}

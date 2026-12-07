@@ -1,0 +1,1060 @@
+{
+  "environment": {
+    "python": "3.11.15",
+    "platform": "Linux-7.0.0-28-generic-x86_64-with-glibc2.39",
+    "mujoco": "3.5.0",
+    "onnxruntime": "1.31.1",
+    "numpy": "2.4.2",
+    "scipy": "1.17.1",
+    "policy_sha256": "92db62c118c4ebad3da8bfedb89691f8caae8803966b472b4ce541e1a32f2d0d",
+    "source_compare_sha256": "5456031a7ef267f05cdb8a36b996a37db90aea2ca8d2a9fed8a7f744a6ffa55f",
+    "source_coordinator_sha256": "eeb8e7fdb7aa6c8a4da642c6438d99baefe19437c590b1c2f929e15164f881fe",
+    "qualification": "Author functions and package versions unchanged; Linux/Python3.11 instead of author Windows/Python3.12.7."
+  },
+  "simulation_runs": 20,
+  "rows": [
+    {
+      "axis": "forward",
+      "mode": "baseline",
+      "speed_SI": 0.05,
+      "metrics": {
+        "command": [
+          0.05,
+          0.0,
+          0.0
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          0.012275984272162128,
+          6.409432896394571e-05,
+          0.0002245045210911658
+        ],
+        "body_velocity_std_m_s": [
+          0.0007299371837161368,
+          4.093478654935048e-05,
+          0.00016094994338818237
+        ],
+        "mean_body_yaw_rad_s": -0.006414853644292357,
+        "body_yaw_rate_std_rad_s": 8.025037423831013e-05,
+        "displacement_start_frame_m": [
+          0.10430293614712119,
+          -0.0019590638391027686,
+          0.003297093785395222
+        ],
+        "net_planar_drift_m": 0.10432133252617184,
+        "peak_planar_excursion_m": 0.10432133252617184,
+        "yaw_change_rad": -0.05250318985553101,
+        "minimum_height_m": 0.4234433325833204,
+        "peak_abs_roll_pitch_rad": [
+          0.0029249112779287517,
+          0.0018724198534052494
+        ],
+        "mean_wheel_normal_load_n": [
+          39.497602322920415,
+          52.065818217518725,
+          64.7862194626989,
+          29.913058300941042
+        ],
+        "fraction_at_least_three_wheels_above_1n": 1.0,
+        "fraction_all_wheels_above_1n": 1.0,
+        "fraction_planned_swing_below_8n": null
+      },
+      "author_corresponding_mean": 0.0122759842721623,
+      "replayed_corresponding_mean": 0.012275984272162128,
+      "mean_abs_error": 1.717376241217039e-16,
+      "all_CSV_columns_max_abs_error_vs_rounded_reference": 4.9969685278483666e-08
+    },
+    {
+      "axis": "forward",
+      "mode": "coordinated",
+      "speed_SI": 0.05,
+      "metrics": {
+        "command": [
+          0.05,
+          0.0,
+          0.0
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          0.049899583976475606,
+          -1.204598212216715e-05,
+          -0.00030673406008710567
+        ],
+        "body_velocity_std_m_s": [
+          0.00011244912495457965,
+          6.281271219951014e-05,
+          0.00013205130078989242
+        ],
+        "mean_body_yaw_rad_s": 0.0001060865567751706,
+        "body_yaw_rate_std_rad_s": 0.0002757058738741393,
+        "displacement_start_frame_m": [
+          0.3827670277065402,
+          -0.0003583181918552221,
+          -0.014734654798023494
+        ],
+        "net_planar_drift_m": 0.3827671954220031,
+        "peak_planar_excursion_m": 0.3827671954220031,
+        "yaw_change_rad": 0.0009327469061639693,
+        "minimum_height_m": 0.40871024407233303,
+        "peak_abs_roll_pitch_rad": [
+          0.009798427804078354,
+          0.0018724198534052494
+        ],
+        "mean_wheel_normal_load_n": [
+          52.51567995833906,
+          39.03830581210644,
+          53.8133148827422,
+          40.94071987764318
+        ],
+        "fraction_at_least_three_wheels_above_1n": 1.0,
+        "fraction_all_wheels_above_1n": 1.0,
+        "fraction_planned_swing_below_8n": null
+      },
+      "author_corresponding_mean": 0.04989958397647565,
+      "replayed_corresponding_mean": 0.049899583976475606,
+      "mean_abs_error": 4.163336342344337e-17,
+      "all_CSV_columns_max_abs_error_vs_rounded_reference": 4.9916941691208194e-08
+    },
+    {
+      "axis": "lateral",
+      "mode": "baseline",
+      "speed_SI": 0.05,
+      "metrics": {
+        "command": [
+          0.0,
+          0.05,
+          0.0
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          -0.007006348901228282,
+          5.0509271121640364e-05,
+          0.00016017891402082392
+        ],
+        "body_velocity_std_m_s": [
+          0.0005041555826224483,
+          3.4116554656506606e-05,
+          0.00013373699996352935
+        ],
+        "mean_body_yaw_rad_s": -0.005131647499752236,
+        "body_yaw_rate_std_rad_s": 4.983695375037965e-05,
+        "displacement_start_frame_m": [
+          -0.052415234220323285,
+          0.002499436561231015,
+          0.00253342230355752
+        ],
+        "net_planar_drift_m": 0.05247479358220447,
+        "peak_planar_excursion_m": 0.05247479358220447,
+        "yaw_change_rad": -0.04251825205335479,
+        "minimum_height_m": 0.4234152380118828,
+        "peak_abs_roll_pitch_rad": [
+          0.0020397208081764247,
+          0.0034537031182497735
+        ],
+        "mean_wheel_normal_load_n": [
+          40.71247316705978,
+          51.05542983081844,
+          63.92719845711163,
+          30.57015559647697
+        ],
+        "fraction_at_least_three_wheels_above_1n": 1.0,
+        "fraction_all_wheels_above_1n": 1.0,
+        "fraction_planned_swing_below_8n": null
+      },
+      "author_corresponding_mean": 5.050927112164328e-05,
+      "replayed_corresponding_mean": 5.0509271121640364e-05,
+      "mean_abs_error": 2.913793338554793e-18,
+      "all_CSV_columns_max_abs_error_vs_rounded_reference": 4.999382241521744e-08
+    },
+    {
+      "axis": "lateral",
+      "mode": "coordinated",
+      "speed_SI": 0.05,
+      "metrics": {
+        "command": [
+          0.0,
+          0.05,
+          0.0
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          0.007810496952386339,
+          0.05826535054226383,
+          0.0009452646110218119
+        ],
+        "body_velocity_std_m_s": [
+          0.10438079717496403,
+          0.04009762140928271,
+          0.036355736158229734
+        ],
+        "mean_body_yaw_rad_s": 0.016808758095889137,
+        "body_yaw_rate_std_rad_s": 0.3725123633904848,
+        "displacement_start_frame_m": [
+          -0.006977053246329454,
+          0.370678150251322,
+          -0.05160022909868062
+        ],
+        "net_planar_drift_m": 0.3707438068879152,
+        "peak_planar_excursion_m": 0.3707438068879152,
+        "yaw_change_rad": 0.0016459205108383156,
+        "minimum_height_m": 0.3610449092678483,
+        "peak_abs_roll_pitch_rad": [
+          0.08110038869186627,
+          0.08146292233875307
+        ],
+        "mean_wheel_normal_load_n": [
+          54.60797688442415,
+          37.62389738704269,
+          38.716448048436455,
+          54.57798696636914
+        ],
+        "fraction_at_least_three_wheels_above_1n": 0.9733333333333334,
+        "fraction_all_wheels_above_1n": 0.6966666666666667,
+        "fraction_planned_swing_below_8n": 0.7217391304347827
+      },
+      "author_corresponding_mean": 0.058265350542263776,
+      "replayed_corresponding_mean": 0.05826535054226383,
+      "mean_abs_error": 5.551115123125783e-17,
+      "all_CSV_columns_max_abs_error_vs_rounded_reference": 4.805804962870752e-07
+    },
+    {
+      "axis": "yaw",
+      "mode": "baseline",
+      "speed_SI": 0.05,
+      "metrics": {
+        "command": [
+          0.0,
+          0.0,
+          0.05
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          -0.012827049281495438,
+          5.339823074367222e-05,
+          0.0001612922134232948
+        ],
+        "body_velocity_std_m_s": [
+          0.0006433733290802717,
+          3.482682258157256e-05,
+          0.00013819807984855127
+        ],
+        "mean_body_yaw_rad_s": -0.005719709674986707,
+        "body_yaw_rate_std_rad_s": 1.8754133423409213e-05,
+        "displacement_start_frame_m": [
+          -0.09747186309004365,
+          0.0030544706793203635,
+          0.00271188182414539
+        ],
+        "net_planar_drift_m": 0.09751971024041776,
+        "peak_planar_excursion_m": 0.09751971024041776,
+        "yaw_change_rad": -0.03820477791018064,
+        "minimum_height_m": 0.4234439062027493,
+        "peak_abs_roll_pitch_rad": [
+          0.005999429682780985,
+          0.002400417372812047
+        ],
+        "mean_wheel_normal_load_n": [
+          37.67565978630126,
+          53.6736749703303,
+          66.81505346072575,
+          28.102832173708943
+        ],
+        "fraction_at_least_three_wheels_above_1n": 1.0,
+        "fraction_all_wheels_above_1n": 1.0,
+        "fraction_planned_swing_below_8n": null
+      },
+      "author_corresponding_mean": -0.005719709674986804,
+      "replayed_corresponding_mean": -0.005719709674986707,
+      "mean_abs_error": 9.71445146547012e-17,
+      "all_CSV_columns_max_abs_error_vs_rounded_reference": 4.995266777996221e-08
+    },
+    {
+      "axis": "yaw",
+      "mode": "coordinated",
+      "speed_SI": 0.05,
+      "metrics": {
+        "command": [
+          0.0,
+          0.0,
+          0.05
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          -0.0034933523896188696,
+          -0.0011276873558148952,
+          -0.0003023386210875026
+        ],
+        "body_velocity_std_m_s": [
+          0.0915791408206597,
+          0.10249664904792709,
+          0.03156778048079541
+        ],
+        "mean_body_yaw_rad_s": 0.04515305918367918,
+        "body_yaw_rate_std_rad_s": 0.04923530019836536,
+        "displacement_start_frame_m": [
+          -0.009185880830526991,
+          0.00490706090134824,
+          -0.048929735929016005
+        ],
+        "net_planar_drift_m": 0.01041439644541074,
+        "peak_planar_excursion_m": 0.06319054619103602,
+        "yaw_change_rad": 0.328927121832622,
+        "minimum_height_m": 0.3660483009615268,
+        "peak_abs_roll_pitch_rad": [
+          0.10910009205049029,
+          0.07763695825133299
+        ],
+        "mean_wheel_normal_load_n": [
+          58.907293531222074,
+          36.54822373403987,
+          44.7964802530528,
+          48.53263650585051
+        ],
+        "fraction_at_least_three_wheels_above_1n": 0.9333333333333333,
+        "fraction_all_wheels_above_1n": 0.7166666666666667,
+        "fraction_planned_swing_below_8n": 0.4806201550387597
+      },
+      "author_corresponding_mean": 0.045153059183679185,
+      "replayed_corresponding_mean": 0.04515305918367918,
+      "mean_abs_error": 6.938893903907228e-18,
+      "all_CSV_columns_max_abs_error_vs_rounded_reference": 4.865083553795557e-07
+    },
+    {
+      "axis": "forward",
+      "mode": "baseline",
+      "speed_SI": 0.075,
+      "metrics": {
+        "command": [
+          0.075,
+          0.0,
+          0.0
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          0.028439199039428504,
+          6.63627583456548e-05,
+          0.00021279656100862913
+        ],
+        "body_velocity_std_m_s": [
+          0.0007198079046803962,
+          4.2295946651381986e-05,
+          0.00016424369440285678
+        ],
+        "mean_body_yaw_rad_s": -0.006777724594840525,
+        "body_yaw_rate_std_rad_s": 9.252153020117487e-05,
+        "displacement_start_frame_m": [
+          0.23302718946254677,
+          -0.0059953931599792745,
+          0.0033119769199431714
+        ],
+        "net_planar_drift_m": 0.23310430233686463,
+        "peak_planar_excursion_m": 0.23310430233686463,
+        "yaw_change_rad": -0.05563935327529208,
+        "minimum_height_m": 0.42343538919078383,
+        "peak_abs_roll_pitch_rad": [
+          0.003044422210204574,
+          0.001873361230568138
+        ],
+        "mean_wheel_normal_load_n": [
+          39.137557329425015,
+          52.433561425167795,
+          65.04619205382305,
+          29.64432626162181
+        ],
+        "fraction_at_least_three_wheels_above_1n": 1.0,
+        "fraction_all_wheels_above_1n": 1.0,
+        "fraction_planned_swing_below_8n": null
+      },
+      "author_corresponding_mean": 0.028439199039428507,
+      "replayed_corresponding_mean": 0.028439199039428504,
+      "mean_abs_error": 3.469446951953614e-18
+    },
+    {
+      "axis": "forward",
+      "mode": "coordinated",
+      "speed_SI": 0.075,
+      "metrics": {
+        "command": [
+          0.075,
+          0.0,
+          0.0
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          0.07489989601322303,
+          -1.5306814485045325e-05,
+          -0.00029207882316546394
+        ],
+        "body_velocity_std_m_s": [
+          0.00011753607678257439,
+          6.546206288080758e-05,
+          0.00012387588520139088
+        ],
+        "mean_body_yaw_rad_s": 0.00010774761797254236,
+        "body_yaw_rate_std_rad_s": 0.00028091933754033224,
+        "displacement_start_frame_m": [
+          0.5745536305830304,
+          -0.00035794663102260054,
+          -0.014734659139842232
+        ],
+        "net_planar_drift_m": 0.5745537420833077,
+        "peak_planar_excursion_m": 0.5745537420833077,
+        "yaw_change_rad": 0.0009176640182969363,
+        "minimum_height_m": 0.4087102448142505,
+        "peak_abs_roll_pitch_rad": [
+          0.009812545083059234,
+          0.001873361230568138
+        ],
+        "mean_wheel_normal_load_n": [
+          52.50665777050551,
+          39.04668899682146,
+          53.81045003458034,
+          40.94674095552054
+        ],
+        "fraction_at_least_three_wheels_above_1n": 1.0,
+        "fraction_all_wheels_above_1n": 1.0,
+        "fraction_planned_swing_below_8n": null
+      },
+      "author_corresponding_mean": 0.07489989601322306,
+      "replayed_corresponding_mean": 0.07489989601322303,
+      "mean_abs_error": 2.7755575615628914e-17
+    },
+    {
+      "axis": "forward",
+      "mode": "baseline",
+      "speed_SI": 0.076,
+      "metrics": {
+        "command": [
+          0.076,
+          0.0,
+          0.0
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          0.029121248753993054,
+          6.644203252804979e-05,
+          0.00021190649210907928
+        ],
+        "body_velocity_std_m_s": [
+          0.0007185437265113223,
+          4.23391682608509e-05,
+          0.00016437092734571793
+        ],
+        "mean_body_yaw_rad_s": -0.006792347697876081,
+        "body_yaw_rate_std_rad_s": 9.303837887305293e-05,
+        "displacement_start_frame_m": [
+          0.23845155474565946,
+          -0.0061745897173212695,
+          0.003311390757706756
+        ],
+        "net_planar_drift_m": 0.23853148538253702,
+        "peak_planar_excursion_m": 0.23853148538253702,
+        "yaw_change_rad": -0.055765533753976124,
+        "minimum_height_m": 0.42343374156638924,
+        "peak_abs_roll_pitch_rad": [
+          0.0030496976891646634,
+          0.0018734013944288197
+        ],
+        "mean_wheel_normal_load_n": [
+          39.12339329138672,
+          52.448028017668236,
+          65.05612773996229,
+          29.63403618512438
+        ],
+        "fraction_at_least_three_wheels_above_1n": 1.0,
+        "fraction_all_wheels_above_1n": 1.0,
+        "fraction_planned_swing_below_8n": null
+      },
+      "author_corresponding_mean": 0.029121248753993044,
+      "replayed_corresponding_mean": 0.029121248753993054,
+      "mean_abs_error": 1.0408340855860843e-17
+    },
+    {
+      "axis": "forward",
+      "mode": "coordinated",
+      "speed_SI": 0.076,
+      "metrics": {
+        "command": [
+          0.076,
+          0.0,
+          0.0
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          0.029121248753993054,
+          6.644203252804979e-05,
+          0.00021190649210907928
+        ],
+        "body_velocity_std_m_s": [
+          0.0007185437265113223,
+          4.23391682608509e-05,
+          0.00016437092734571793
+        ],
+        "mean_body_yaw_rad_s": -0.006792347697876081,
+        "body_yaw_rate_std_rad_s": 9.303837887305293e-05,
+        "displacement_start_frame_m": [
+          0.23845155474565946,
+          -0.0061745897173212695,
+          0.003311390757706756
+        ],
+        "net_planar_drift_m": 0.23853148538253702,
+        "peak_planar_excursion_m": 0.23853148538253702,
+        "yaw_change_rad": -0.055765533753976124,
+        "minimum_height_m": 0.42343374156638924,
+        "peak_abs_roll_pitch_rad": [
+          0.0030496976891646634,
+          0.0018734013944288197
+        ],
+        "mean_wheel_normal_load_n": [
+          39.12339329138672,
+          52.448028017668236,
+          65.05612773996229,
+          29.63403618512438
+        ],
+        "fraction_at_least_three_wheels_above_1n": 1.0,
+        "fraction_all_wheels_above_1n": 1.0,
+        "fraction_planned_swing_below_8n": null
+      },
+      "author_corresponding_mean": 0.029121248753993044,
+      "replayed_corresponding_mean": 0.029121248753993054,
+      "mean_abs_error": 1.0408340855860843e-17
+    },
+    {
+      "axis": "lateral",
+      "mode": "baseline",
+      "speed_SI": 0.075,
+      "metrics": {
+        "command": [
+          0.0,
+          0.075,
+          0.0
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          -0.0018735669613433245,
+          4.468582684232107e-05,
+          0.00015811847011767044
+        ],
+        "body_velocity_std_m_s": [
+          0.0004324361545165254,
+          3.1145995432948e-05,
+          0.00012066728479909062
+        ],
+        "mean_body_yaw_rad_s": -0.0047409100240987795,
+        "body_yaw_rate_std_rad_s": 5.615368341113715e-05,
+        "displacement_start_frame_m": [
+          -0.012384006948263854,
+          0.0016833640468487268,
+          0.002059413114639974
+        ],
+        "net_planar_drift_m": 0.012497893526865651,
+        "peak_planar_excursion_m": 0.012497893526865651,
+        "yaw_change_rad": -0.03997005304113689,
+        "minimum_height_m": 0.4232516433351617,
+        "peak_abs_roll_pitch_rad": [
+          0.002038204202139623,
+          0.00455296017351281
+        ],
+        "mean_wheel_normal_load_n": [
+          41.29629120578298,
+          50.63914701411138,
+          63.42076308578755,
+          30.909497019188276
+        ],
+        "fraction_at_least_three_wheels_above_1n": 1.0,
+        "fraction_all_wheels_above_1n": 1.0,
+        "fraction_planned_swing_below_8n": null
+      },
+      "author_corresponding_mean": 4.468582684230192e-05,
+      "replayed_corresponding_mean": 4.468582684232107e-05,
+      "mean_abs_error": 1.9149720871525222e-17
+    },
+    {
+      "axis": "lateral",
+      "mode": "coordinated",
+      "speed_SI": 0.075,
+      "metrics": {
+        "command": [
+          0.0,
+          0.075,
+          0.0
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          0.01022422837960838,
+          0.08537722647031123,
+          -0.0007649290420012106
+        ],
+        "body_velocity_std_m_s": [
+          0.10365545989273618,
+          0.04813625005276067,
+          0.03410149699847202
+        ],
+        "mean_body_yaw_rad_s": 0.030803691674154664,
+        "body_yaw_rate_std_rad_s": 0.42196438340682135,
+        "displacement_start_frame_m": [
+          -0.002862949575538717,
+          0.5540274563088299,
+          -0.049425798846885804
+        ],
+        "net_planar_drift_m": 0.5540348534382151,
+        "peak_planar_excursion_m": 0.5540348534382151,
+        "yaw_change_rad": 0.04502846211599505,
+        "minimum_height_m": 0.3603409591672197,
+        "peak_abs_roll_pitch_rad": [
+          0.1147592845738579,
+          0.09459809815414966
+        ],
+        "mean_wheel_normal_load_n": [
+          50.83541240170908,
+          42.2388571448136,
+          40.03675377092166,
+          53.407728905181116
+        ],
+        "fraction_at_least_three_wheels_above_1n": 0.8966666666666666,
+        "fraction_all_wheels_above_1n": 0.5433333333333333,
+        "fraction_planned_swing_below_8n": 0.7913043478260869
+      },
+      "author_corresponding_mean": 0.08537722659030439,
+      "replayed_corresponding_mean": 0.08537722647031123,
+      "mean_abs_error": 1.1999315430166746e-10
+    },
+    {
+      "axis": "lateral",
+      "mode": "baseline",
+      "speed_SI": 0.076,
+      "metrics": {
+        "command": [
+          0.0,
+          0.076,
+          0.0
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          -0.0016501471490328137,
+          4.444298219928767e-05,
+          0.00015826930083911948
+        ],
+        "body_velocity_std_m_s": [
+          0.00042910028116173877,
+          3.1014907120790035e-05,
+          0.00012006625939808985
+        ],
+        "mean_body_yaw_rad_s": -0.004722726922446308,
+        "body_yaw_rate_std_rad_s": 5.645786871206901e-05,
+        "displacement_start_frame_m": [
+          -0.010638802316121168,
+          0.0016493645720549372,
+          0.0020374552428228387
+        ],
+        "net_planar_drift_m": 0.010765896071068821,
+        "peak_planar_excursion_m": 0.010765896071068821,
+        "yaw_change_rad": -0.03984918425817016,
+        "minimum_height_m": 0.4232426740054028,
+        "peak_abs_roll_pitch_rad": [
+          0.0020381437458263404,
+          0.004598113223452049
+        ],
+        "mean_wheel_normal_load_n": [
+          41.32752260335799,
+          50.61580375003922,
+          63.39264853448379,
+          30.929732806843525
+        ],
+        "fraction_at_least_three_wheels_above_1n": 1.0,
+        "fraction_all_wheels_above_1n": 1.0,
+        "fraction_planned_swing_below_8n": null
+      },
+      "author_corresponding_mean": 4.444298219927943e-05,
+      "replayed_corresponding_mean": 4.444298219928767e-05,
+      "mean_abs_error": 8.239936510889834e-18
+    },
+    {
+      "axis": "lateral",
+      "mode": "coordinated",
+      "speed_SI": 0.076,
+      "metrics": {
+        "command": [
+          0.0,
+          0.076,
+          0.0
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          -0.0016501471490328137,
+          4.444298219928767e-05,
+          0.00015826930083911948
+        ],
+        "body_velocity_std_m_s": [
+          0.00042910028116173877,
+          3.1014907120790035e-05,
+          0.00012006625939808985
+        ],
+        "mean_body_yaw_rad_s": -0.004722726922446308,
+        "body_yaw_rate_std_rad_s": 5.645786871206901e-05,
+        "displacement_start_frame_m": [
+          -0.010638802316121168,
+          0.0016493645720549372,
+          0.0020374552428228387
+        ],
+        "net_planar_drift_m": 0.010765896071068821,
+        "peak_planar_excursion_m": 0.010765896071068821,
+        "yaw_change_rad": -0.03984918425817016,
+        "minimum_height_m": 0.4232426740054028,
+        "peak_abs_roll_pitch_rad": [
+          0.0020381437458263404,
+          0.004598113223452049
+        ],
+        "mean_wheel_normal_load_n": [
+          41.32752260335799,
+          50.61580375003922,
+          63.39264853448379,
+          30.929732806843525
+        ],
+        "fraction_at_least_three_wheels_above_1n": 1.0,
+        "fraction_all_wheels_above_1n": 1.0,
+        "fraction_planned_swing_below_8n": null
+      },
+      "author_corresponding_mean": 4.444298219927943e-05,
+      "replayed_corresponding_mean": 4.444298219928767e-05,
+      "mean_abs_error": 8.239936510889834e-18
+    },
+    {
+      "axis": "yaw",
+      "mode": "baseline",
+      "speed_SI": 0.075,
+      "metrics": {
+        "command": [
+          0.0,
+          0.0,
+          0.075
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          -0.010587732165357695,
+          4.2907402672768326e-05,
+          0.00011963925121882754
+        ],
+        "body_velocity_std_m_s": [
+          0.000501841494025613,
+          2.8344850429484827e-05,
+          0.00010846088097900869
+        ],
+        "mean_body_yaw_rad_s": -0.00545380593520882,
+        "body_yaw_rate_std_rad_s": 0.00018981475333322334,
+        "displacement_start_frame_m": [
+          -0.08090837488952901,
+          0.002424962528580026,
+          0.002057825649018241
+        ],
+        "net_planar_drift_m": 0.08094470687160209,
+        "peak_planar_excursion_m": 0.08094470687160209,
+        "yaw_change_rad": -0.03176589059066789,
+        "minimum_height_m": 0.42344395167330506,
+        "peak_abs_roll_pitch_rad": [
+          0.007365478437207076,
+          0.0029679662662580597
+        ],
+        "mean_wheel_normal_load_n": [
+          36.82061188019483,
+          54.41917629715494,
+          67.65562872149037,
+          27.371504137438734
+        ],
+        "fraction_at_least_three_wheels_above_1n": 1.0,
+        "fraction_all_wheels_above_1n": 1.0,
+        "fraction_planned_swing_below_8n": null
+      },
+      "author_corresponding_mean": -0.005453805935208744,
+      "replayed_corresponding_mean": -0.00545380593520882,
+      "mean_abs_error": 7.632783294297951e-17
+    },
+    {
+      "axis": "yaw",
+      "mode": "coordinated",
+      "speed_SI": 0.075,
+      "metrics": {
+        "command": [
+          0.0,
+          0.0,
+          0.075
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          -0.0031575482455860125,
+          -0.0003881345593829786,
+          -0.0003230901940659768
+        ],
+        "body_velocity_std_m_s": [
+          0.09184124617984063,
+          0.10666953404546893,
+          0.03234237636962973
+        ],
+        "mean_body_yaw_rad_s": 0.06916522747446358,
+        "body_yaw_rate_std_rad_s": 0.06207018006145978,
+        "displacement_start_frame_m": [
+          -0.00738627217893192,
+          0.003100322045845619,
+          -0.0485126337134576
+        ],
+        "net_planar_drift_m": 0.008010556378256135,
+        "peak_planar_excursion_m": 0.06776728667574686,
+        "yaw_change_rad": 0.5156882680372346,
+        "minimum_height_m": 0.36500467878125886,
+        "peak_abs_roll_pitch_rad": [
+          0.11122695545314226,
+          0.0802274325870942
+        ],
+        "mean_wheel_normal_load_n": [
+          57.29987434228363,
+          39.5981848985768,
+          46.7641063576983,
+          46.764097349703384
+        ],
+        "fraction_at_least_three_wheels_above_1n": 0.9133333333333333,
+        "fraction_all_wheels_above_1n": 0.7,
+        "fraction_planned_swing_below_8n": 0.5348837209302325
+      },
+      "author_corresponding_mean": 0.06916522747446346,
+      "replayed_corresponding_mean": 0.06916522747446358,
+      "mean_abs_error": 1.1102230246251565e-16
+    },
+    {
+      "axis": "yaw",
+      "mode": "baseline",
+      "speed_SI": 0.076,
+      "metrics": {
+        "command": [
+          0.0,
+          0.0,
+          0.076
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          -0.010491381354659943,
+          4.2161908073404094e-05,
+          0.00011709495886992774
+        ],
+        "body_velocity_std_m_s": [
+          0.0004895889228569839,
+          2.7577828254756616e-05,
+          0.00010671558139080403
+        ],
+        "mean_body_yaw_rad_s": -0.005436080311828254,
+        "body_yaw_rate_std_rad_s": 0.00019140457349098078,
+        "displacement_start_frame_m": [
+          -0.08020116785436078,
+          0.002394493453191707,
+          0.002020963310764845
+        ],
+        "net_planar_drift_m": 0.08023690500075842,
+        "peak_planar_excursion_m": 0.08023690500075842,
+        "yaw_change_rad": -0.03143051708373058,
+        "minimum_height_m": 0.4234439505861134,
+        "peak_abs_roll_pitch_rad": [
+          0.00741201223845186,
+          0.002991618915308303
+        ],
+        "mean_wheel_normal_load_n": [
+          36.7979975678239,
+          54.437305184927716,
+          67.67939781160985,
+          27.352365943204738
+        ],
+        "fraction_at_least_three_wheels_above_1n": 1.0,
+        "fraction_all_wheels_above_1n": 1.0,
+        "fraction_planned_swing_below_8n": null
+      },
+      "author_corresponding_mean": -0.005436080311828354,
+      "replayed_corresponding_mean": -0.005436080311828254,
+      "mean_abs_error": 1.0061396160665481e-16
+    },
+    {
+      "axis": "yaw",
+      "mode": "coordinated",
+      "speed_SI": 0.076,
+      "metrics": {
+        "command": [
+          0.0,
+          0.0,
+          0.076
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          -0.010491381354659943,
+          4.2161908073404094e-05,
+          0.00011709495886992774
+        ],
+        "body_velocity_std_m_s": [
+          0.0004895889228569839,
+          2.7577828254756616e-05,
+          0.00010671558139080403
+        ],
+        "mean_body_yaw_rad_s": -0.005436080311828254,
+        "body_yaw_rate_std_rad_s": 0.00019140457349098078,
+        "displacement_start_frame_m": [
+          -0.08020116785436078,
+          0.002394493453191707,
+          0.002020963310764845
+        ],
+        "net_planar_drift_m": 0.08023690500075842,
+        "peak_planar_excursion_m": 0.08023690500075842,
+        "yaw_change_rad": -0.03143051708373058,
+        "minimum_height_m": 0.4234439505861134,
+        "peak_abs_roll_pitch_rad": [
+          0.00741201223845186,
+          0.002991618915308303
+        ],
+        "mean_wheel_normal_load_n": [
+          36.7979975678239,
+          54.437305184927716,
+          67.67939781160985,
+          27.352365943204738
+        ],
+        "fraction_at_least_three_wheels_above_1n": 1.0,
+        "fraction_all_wheels_above_1n": 1.0,
+        "fraction_planned_swing_below_8n": null
+      },
+      "author_corresponding_mean": -0.005436080311828354,
+      "replayed_corresponding_mean": -0.005436080311828254,
+      "mean_abs_error": 1.0061396160665481e-16
+    },
+    {
+      "axis": "forward",
+      "mode": "baseline",
+      "speed_SI": 1.0,
+      "metrics": {
+        "command": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          0.9290046714952624,
+          0.0002937378866700739,
+          -0.009192351226910499
+        ],
+        "body_velocity_std_m_s": [
+          6.536682424264957e-05,
+          2.495145217824333e-05,
+          0.0011442529520308822
+        ],
+        "mean_body_yaw_rad_s": -0.005824920304374468,
+        "body_yaw_rate_std_rad_s": 0.001129905565567434,
+        "displacement_start_frame_m": [
+          7.3203371109180475,
+          -0.2695593468615453,
+          -0.0023219999449538564
+        ],
+        "net_planar_drift_m": 7.325298468933837,
+        "peak_planar_excursion_m": 7.325298468933837,
+        "yaw_change_rad": -0.06041574839358409,
+        "minimum_height_m": 0.42112059538817814,
+        "peak_abs_roll_pitch_rad": [
+          0.010933920695763436,
+          0.02259390679318196
+        ],
+        "mean_wheel_normal_load_n": [
+          47.21167875779407,
+          45.04114976392459,
+          54.617867504501376,
+          39.43073335568523
+        ],
+        "fraction_at_least_three_wheels_above_1n": 1.0,
+        "fraction_all_wheels_above_1n": 1.0,
+        "fraction_planned_swing_below_8n": null
+      }
+    },
+    {
+      "axis": "forward",
+      "mode": "coordinated",
+      "speed_SI": 1.0,
+      "metrics": {
+        "command": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "trial_duration_s": 8.0,
+        "measurement_start_s": 2.0,
+        "measurement_samples": 300,
+        "mean_body_velocity_m_s": [
+          0.9290046714952624,
+          0.0002937378866700739,
+          -0.009192351226910499
+        ],
+        "body_velocity_std_m_s": [
+          6.536682424264957e-05,
+          2.495145217824333e-05,
+          0.0011442529520308822
+        ],
+        "mean_body_yaw_rad_s": -0.005824920304374468,
+        "body_yaw_rate_std_rad_s": 0.001129905565567434,
+        "displacement_start_frame_m": [
+          7.3203371109180475,
+          -0.2695593468615453,
+          -0.0023219999449538564
+        ],
+        "net_planar_drift_m": 7.325298468933837,
+        "peak_planar_excursion_m": 7.325298468933837,
+        "yaw_change_rad": -0.06041574839358409,
+        "minimum_height_m": 0.42112059538817814,
+        "peak_abs_roll_pitch_rad": [
+          0.010933920695763436,
+          0.02259390679318196
+        ],
+        "mean_wheel_normal_load_n": [
+          47.21167875779407,
+          45.04114976392459,
+          54.617867504501376,
+          39.43073335568523
+        ],
+        "fraction_at_least_three_wheels_above_1n": 1.0,
+        "fraction_all_wheels_above_1n": 1.0,
+        "fraction_planned_swing_below_8n": null
+      }
+    }
+  ],
+  "common_1mps_sampled_trace_exact": true,
+  "max_corresponding_mean_error_vs_author": 1.1999315430166746e-10,
+  "official_acceptance": false
+}

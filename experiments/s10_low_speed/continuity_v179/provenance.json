@@ -1,0 +1,10 @@
+{
+  "rl_training": "704ebfaa9312873f726906ec8b1cd960879a5a6d",
+  "sdk_deploy": "aebe93a7db39ecfec01af40ba269b8456b733d94",
+  "model_sha256": "5a1b90ca26f2fe2375aada66a3bd566ebcb145c5a34d0ae1ba02f164e0adf48b",
+  "source_checkpoint_sha256": "ee6d45269a214e2481e705b3b77affbf8f51051c1cb9fadb04847e3126a471e0",
+  "official_MJCF_sha256": "863d5b24e3b49c6f88b8fcfa4508f0f4d755c026506bdc40b945b077d154b6c0",
+  "private_only": false,
+  "publication_scope": "Selected inference models, source/configuration, synthetic replay and simulation results only; excludes training observation datasets, BC pools, estimator label datasets and optimizers.",
+  "model_bytes_unchanged": true
+}

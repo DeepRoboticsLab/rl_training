@@ -1,0 +1,809 @@
+{
+  "model": "round179_yaw_priority",
+  "model_sha256": "5a1b90ca26f2fe2375aada66a3bd566ebcb145c5a34d0ae1ba02f164e0adf48b",
+  "source_checkpoint": "runs/round172_official_pilot/model_2599.pt",
+  "source_checkpoint_sha256": "ee6d45269a214e2481e705b3b77affbf8f51051c1cb9fadb04847e3126a471e0",
+  "standard_paired_records": 1266,
+  "standard_candidate_runs": 422,
+  "standard_falls": {
+    "sweep": {
+      "candidate": 0,
+      "v120": 0,
+      "factory": 0
+    },
+    "loaded": {
+      "candidate": 0,
+      "v120": 0,
+      "factory": 0
+    },
+    "transitions": {
+      "candidate": 0,
+      "v120": 0,
+      "factory": 0
+    }
+  },
+  "mixed_regression": {
+    "tag": "round179_yaw_priority",
+    "fresh_candidate_runs": 56,
+    "reused_baseline_runs": 112,
+    "same_initial_physics": true,
+    "falls": {
+      "candidate": [],
+      "v120": [],
+      "factory": []
+    },
+    "reference_directories": {
+      "extended": "/home/boomy/s10_low_speed/round170/extended_round173_caps",
+      "holdout": "/home/boomy/s10_low_speed/round173/holdout_round173_caps"
+    }
+  },
+  "additional_band": {
+    "tag": "round179_yaw_priority",
+    "cases_per_policy": 6,
+    "paired_simulations": 18,
+    "same_initial_physics": true,
+    "max_other_command": 0.075,
+    "fresh_physics_seeds": [
+      176043,
+      176047
+    ],
+    "falls": {
+      "candidate": [],
+      "v120": [],
+      "factory": []
+    }
+  },
+  "one_ms_paired_runs": 42,
+  "one_ms_candidate_runs": 14,
+  "one_ms_falls": 0,
+  "total_MuJoCo_candidate_runs": 498,
+  "total_MuJoCo_paired_records": 1494,
+  "official_terrain": {
+    "cases": 300,
+    "counts": {
+      "crossed": 147,
+      "finished": 145,
+      "failed": 1
+    },
+    "comparisons": {
+      "factory": {
+        "counts": {
+          "crossed": 73,
+          "finished": 73,
+          "failed": 1
+        },
+        "lost_crossings": [],
+        "lost_finishes": [],
+        "new_failures": []
+      },
+      "published_v120": {
+        "counts": {
+          "crossed": 145,
+          "finished": 142,
+          "failed": 1
+        },
+        "lost_crossings": [],
+        "lost_finishes": [],
+        "new_failures": []
+      }
+    },
+    "same_initial_physics": true,
+    "failure_cases": [
+      103
+    ]
+  },
+  "native_replay": {
+    "tag": "round179_yaw_priority",
+    "input_dimension": 589,
+    "samples": 12200,
+    "state_max_abs_error": 2.9802322387695312e-08,
+    "target_max_abs_error": 4.816662588780218e-07,
+    "pass": true,
+    "robot_connected": false
+  },
+  "Torch_clock": {
+    "tag": "round179_yaw_priority",
+    "samples": 12200,
+    "phase_blend_heading_max_error": 2.9802322387695312e-08,
+    "recovery_frames": 4072,
+    "partial_blend_frames": 713,
+    "pass": true
+  },
+  "startup": {
+    "nonzero_command_from_first_frame": true,
+    "protected005_startup_native_frames": 200,
+    "bitexact_to_previous_v3_model_and_SDK": true,
+    "v4_Python_Torch_Cpp_activation_s": 3.0,
+    "legacy_Python_activation_unchanged": true,
+    "pass": true
+  },
+  "protected_005": {
+    "tag": "round179_yaw_priority",
+    "parent": "round172_official2599",
+    "protected005_clock_axis_frames": 18000,
+    "protected_clock_bitexact": true,
+    "phase_error": 0.0,
+    "neural_state_checks": 900,
+    "protected005_actions_bitexact": true,
+    "pure_axis_action_max_error": 0.0,
+    "pure_axis_clock_high_speeds_changed_by_recovery": true,
+    "pass": true
+  },
+  "legacy_replay": [
+    {
+      "model": "factory",
+      "frames": 7600,
+      "sha256": "5e36a3deacfdbe67ed9bd284564bba7794e158ce331caee8fd3ff2079b3013e8",
+      "bitexact": true
+    },
+    {
+      "model": "round109_eligible",
+      "frames": 7600,
+      "sha256": "bbd2a7c7177582d5bfddf82bbb653d9a9ef410f41deb24beeea57aee24d1d06f",
+      "bitexact": true
+    },
+    {
+      "model": "round120_selected",
+      "frames": 7600,
+      "sha256": "5902e417921f52299e9254bac873eb4da516168052a8edfaa7b55f016c840990",
+      "bitexact": true
+    },
+    {
+      "model": "round127_stateful_v9",
+      "frames": 7600,
+      "sha256": "8d4389d9e4906867b502404211e49f9f7203eb0e7cd2e76db14722d2de547fa5",
+      "bitexact": true
+    },
+    {
+      "model": "round159_recovery_early",
+      "frames": 10200,
+      "sha256": "6ad616f7d93a5e6a21814aab30f7cd6eeca8e38e2c5755271d2b7bcee2b2d136",
+      "bitexact": true
+    },
+    {
+      "model": "round175_caps2599",
+      "frames": 10200,
+      "sha256": "58c93c551d276fbb92f7f61f73204e3ba5f66895f08e53e6f27a4736af282f79",
+      "bitexact": true
+    },
+    {
+      "model": "v4",
+      "frames": 12200,
+      "sha256": "922d19c3d502a74b1f5cc0cb396ea456998a833d0435f5c93a30484481f9c119",
+      "bitexact": true
+    }
+  ],
+  "metadata_rejection_cases": 25,
+  "boundary_response": [
+    {
+      "suite": "sweep",
+      "axis": 1,
+      "controller": "factory",
+      "commands": [
+        0.1499,
+        0.1501
+      ],
+      "responses": [
+        -2.932548601705303e-06,
+        -2.9246118162979375e-06
+      ],
+      "response_delta": 7.936785407365555e-09
+    },
+    {
+      "suite": "sweep",
+      "axis": 1,
+      "controller": "factory",
+      "commands": [
+        0.074,
+        0.076
+      ],
+      "responses": [
+        3.621826233153628e-06,
+        3.4517427009571216e-06
+      ],
+      "response_delta": -1.700835321965064e-07
+    },
+    {
+      "suite": "sweep",
+      "axis": 1,
+      "controller": "v120",
+      "commands": [
+        0.1499,
+        0.1501
+      ],
+      "responses": [
+        0.0069343198676619,
+        -2.9246118162979375e-06
+      ],
+      "response_delta": -0.006937244479478198
+    },
+    {
+      "suite": "sweep",
+      "axis": 1,
+      "controller": "v120",
+      "commands": [
+        0.074,
+        0.076
+      ],
+      "responses": [
+        0.06855068638826,
+        0.062089318191226
+      ],
+      "response_delta": -0.006461368197033995
+    },
+    {
+      "suite": "sweep",
+      "axis": 1,
+      "controller": "candidate",
+      "commands": [
+        0.1499,
+        0.1501
+      ],
+      "responses": [
+        0.18911665492951277,
+        0.1900928270732118
+      ],
+      "response_delta": 0.0009761721436990223
+    },
+    {
+      "suite": "sweep",
+      "axis": 1,
+      "controller": "candidate",
+      "commands": [
+        0.074,
+        0.076
+      ],
+      "responses": [
+        0.08802754466357982,
+        0.0967410464299557
+      ],
+      "response_delta": 0.008713501766375878
+    },
+    {
+      "suite": "sweep",
+      "axis": 2,
+      "controller": "factory",
+      "commands": [
+        0.1499,
+        0.1501
+      ],
+      "responses": [
+        -0.0012269087021448371,
+        -0.0012112444384672373
+      ],
+      "response_delta": 1.5664263677599806e-05
+    },
+    {
+      "suite": "sweep",
+      "axis": 2,
+      "controller": "factory",
+      "commands": [
+        0.074,
+        0.076
+      ],
+      "responses": [
+        -0.005477656292917875,
+        -0.005448448910413667
+      ],
+      "response_delta": 2.920738250420784e-05
+    },
+    {
+      "suite": "sweep",
+      "axis": 2,
+      "controller": "v120",
+      "commands": [
+        0.1499,
+        0.1501
+      ],
+      "responses": [
+        0.03215884092634981,
+        -0.0012112444384672373
+      ],
+      "response_delta": -0.033370085364817045
+    },
+    {
+      "suite": "sweep",
+      "axis": 2,
+      "controller": "v120",
+      "commands": [
+        0.074,
+        0.076
+      ],
+      "responses": [
+        0.0747980622888889,
+        0.07565861635393391
+      ],
+      "response_delta": 0.0008605540650450105
+    },
+    {
+      "suite": "sweep",
+      "axis": 2,
+      "controller": "candidate",
+      "commands": [
+        0.1499,
+        0.1501
+      ],
+      "responses": [
+        0.14933618518648112,
+        0.149789010314694
+      ],
+      "response_delta": 0.0004528251282128748
+    },
+    {
+      "suite": "sweep",
+      "axis": 2,
+      "controller": "candidate",
+      "commands": [
+        0.074,
+        0.076
+      ],
+      "responses": [
+        0.07273857117666553,
+        0.07474347917160785
+      ],
+      "response_delta": 0.002004907994942323
+    },
+    {
+      "suite": "loaded",
+      "axis": 1,
+      "controller": "factory",
+      "commands": [
+        0.1499,
+        0.1501
+      ],
+      "responses": [
+        3.323529752644152e-05,
+        3.320436723318533e-05
+      ],
+      "response_delta": -3.093029325619155e-08
+    },
+    {
+      "suite": "loaded",
+      "axis": 1,
+      "controller": "v120",
+      "commands": [
+        0.1499,
+        0.1501
+      ],
+      "responses": [
+        0.0030808375467323147,
+        2.8566123941241097e-05
+      ],
+      "response_delta": -0.0030522714227910735
+    },
+    {
+      "suite": "loaded",
+      "axis": 1,
+      "controller": "candidate",
+      "commands": [
+        0.1499,
+        0.1501
+      ],
+      "responses": [
+        0.1859174225130148,
+        0.1856847323052608
+      ],
+      "response_delta": -0.0002326902077539883
+    },
+    {
+      "suite": "loaded",
+      "axis": 2,
+      "controller": "factory",
+      "commands": [
+        0.1499,
+        0.1501
+      ],
+      "responses": [
+        -0.00019015414554698044,
+        -0.000173578154368319
+      ],
+      "response_delta": 1.6575991178661455e-05
+    },
+    {
+      "suite": "loaded",
+      "axis": 2,
+      "controller": "v120",
+      "commands": [
+        0.1499,
+        0.1501
+      ],
+      "responses": [
+        -9.618871310255352e-05,
+        -7.696125638427724e-05
+      ],
+      "response_delta": 1.9227456718276287e-05
+    },
+    {
+      "suite": "loaded",
+      "axis": 2,
+      "controller": "candidate",
+      "commands": [
+        0.1499,
+        0.1501
+      ],
+      "responses": [
+        0.14759394498863096,
+        0.15094187144660917
+      ],
+      "response_delta": 0.003347926457978212
+    }
+  ],
+  "joint_load_005": {
+    "sweep_0": {
+      "candidate_rms_nm": [
+        3.7974351615771376,
+        5.29863142591118,
+        4.574093388607677,
+        3.085254407947094,
+        1.238672035806856,
+        3.0235901606735975,
+        5.201372881039817,
+        1.7700782640423105,
+        3.9040631402154546,
+        2.663526964890328,
+        4.101136947743576,
+        3.277009880935877,
+        0.8865346733394863,
+        0.1406168101319623,
+        0.35910649813821244,
+        0.6681112618100588
+      ],
+      "factory_rms_nm": [
+        3.68159210196333,
+        5.75158569917148,
+        4.823022190694759,
+        3.2866194960273165,
+        0.8471732034491587,
+        2.756622040245267,
+        5.319127696767626,
+        2.4608524643910443,
+        4.296689413784856,
+        2.497810772897781,
+        3.517645497902891,
+        2.897329217959802,
+        0.9633261533943883,
+        0.08889076321857245,
+        0.4890933909968299,
+        0.5630540844216713
+      ],
+      "difference_nm": [
+        0.11584305961380759,
+        -0.4529542732602998,
+        -0.24892880208708146,
+        -0.2013650880802227,
+        0.3914988323576972,
+        0.26696812042833074,
+        -0.11775481572780855,
+        -0.6907742003487338,
+        -0.3926262735694013,
+        0.16571619199254695,
+        0.5834914498406856,
+        0.3796806629760754,
+        -0.076791480054902,
+        0.05172604691338986,
+        -0.12998689285861748,
+        0.10505717738838749
+      ],
+      "max_individual_increase_nm": 0.5834914498406856,
+      "hottest_motor_rms_ratio": 0.9212470617754077,
+      "temperature_observed": false
+    },
+    "loaded_0": {
+      "candidate_rms_nm": [
+        6.080691194898122,
+        5.334126384490055,
+        5.7723912081556685,
+        2.7693706534858613,
+        1.1132996020432258,
+        2.6545256654633826,
+        6.600268686779965,
+        1.398766727111241,
+        4.26919375205346,
+        3.5456361997773556,
+        3.895937315394212,
+        3.5750497705913613,
+        0.8423624048332808,
+        0.11964287223436902,
+        0.3235596741948246,
+        0.6343241265127832
+      ],
+      "factory_rms_nm": [
+        5.941400507089125,
+        5.843859489621638,
+        6.0338780938111,
+        2.923304915643565,
+        0.7579371868025814,
+        2.407508833760011,
+        6.710563763269173,
+        2.0398633275397775,
+        4.650360080719266,
+        3.400620950951666,
+        3.3331823865051846,
+        3.1993111606242284,
+        0.920287170312518,
+        0.08512513130204874,
+        0.45765847193930653,
+        0.5257177166942492
+      ],
+      "difference_nm": [
+        0.13929068780899723,
+        -0.5097331051315823,
+        -0.2614868856554313,
+        -0.15393426215770356,
+        0.3553624152406444,
+        0.24701683170337185,
+        -0.11029507648920767,
+        -0.6410966004285366,
+        -0.381166328665806,
+        0.14501524882568972,
+        0.5627549288890275,
+        0.37573860996713293,
+        -0.07792476547923721,
+        0.03451774093232028,
+        -0.1340987977444819,
+        0.10860640981853409
+      ],
+      "max_individual_increase_nm": 0.5627549288890275,
+      "hottest_motor_rms_ratio": 0.9835639626743558,
+      "temperature_observed": false
+    },
+    "sweep_1": {
+      "candidate_rms_nm": [
+        2.840540860006778,
+        1.8858019718143293,
+        3.3920067499009976,
+        2.085548044779102,
+        1.7317603867745561,
+        2.859862689688377,
+        3.174349476039503,
+        1.4369626846594474,
+        3.3435460408622872,
+        2.7594460289437226,
+        1.1832760324313085,
+        2.1806604691701814,
+        0.37345802383307025,
+        0.35855435276909026,
+        0.3279173353084571,
+        0.28136590108246096
+      ],
+      "factory_rms_nm": [
+        3.72073746600049,
+        5.780477475970502,
+        4.935916635330561,
+        3.493189182176927,
+        0.545452708076351,
+        2.5315852601769806,
+        5.369154896012974,
+        3.14177235525329,
+        4.640137268981676,
+        2.422942700668522,
+        2.6706678535012762,
+        2.435505616451096,
+        0.9654690199836506,
+        0.029814239827193518,
+        0.5884102155834959,
+        0.40651457916031836
+      ],
+      "difference_nm": [
+        -0.8801966059937119,
+        -3.894675504156173,
+        -1.5439098854295636,
+        -1.407641137397825,
+        1.186307678698205,
+        0.3282774295113966,
+        -2.1948054199734712,
+        -1.7048096705938425,
+        -1.296591228119389,
+        0.3365033282752008,
+        -1.4873918210699677,
+        -0.25484514728091456,
+        -0.5920109961505804,
+        0.32874011294189676,
+        -0.2604928802750388,
+        -0.1251486780778574
+      ],
+      "max_individual_increase_nm": 1.186307678698205,
+      "hottest_motor_rms_ratio": 0.5868039040030172,
+      "temperature_observed": false
+    },
+    "loaded_1": {
+      "candidate_rms_nm": [
+        3.9856213237674436,
+        2.110948370544932,
+        5.286241902146621,
+        2.0996860557672625,
+        1.8274121394429512,
+        2.386312101725065,
+        3.783798138782787,
+        1.737929842184865,
+        4.596609974825977,
+        3.1861531109039354,
+        1.6842315251218185,
+        2.4037145747207918,
+        0.4011383433526253,
+        0.3469639678957392,
+        0.34540712069242163,
+        0.3114921106169609
+      ],
+      "factory_rms_nm": [
+        5.976218072502331,
+        5.772404128322652,
+        6.130310465081069,
+        3.1193263214867257,
+        0.5634858616741069,
+        2.20451549054564,
+        6.804805672176275,
+        2.7662667102320904,
+        4.990796229792615,
+        3.350687565786393,
+        2.421560261623016,
+        2.7310625486621634,
+        0.9305286440062643,
+        0.0446943782953924,
+        0.5455316186891055,
+        0.37577133870274587
+      ],
+      "difference_nm": [
+        -1.990596748734887,
+        -3.66145575777772,
+        -0.8440685629344484,
+        -1.0196402657194632,
+        1.2639262777688445,
+        0.18179661117942514,
+        -3.0210075333934876,
+        -1.0283368680472253,
+        -0.3941862549666375,
+        -0.16453445488245766,
+        -0.7373287365011976,
+        -0.3273479739413716,
+        -0.529390300653639,
+        0.3022695896003468,
+        -0.20012449799668386,
+        -0.06427922808578496
+      ],
+      "max_individual_increase_nm": 1.2639262777688445,
+      "hottest_motor_rms_ratio": 0.7768395097248978,
+      "temperature_observed": false
+    },
+    "sweep_2": {
+      "candidate_rms_nm": [
+        3.3698993333339193,
+        2.607843600426593,
+        3.5915293542776667,
+        2.479895632921074,
+        1.6463706200564072,
+        2.7169033716046416,
+        3.079201493933876,
+        2.2617737398776643,
+        3.682463116171876,
+        2.281062885279741,
+        1.236714169946357,
+        2.219904378438431,
+        0.46931525617815173,
+        0.3003077187201181,
+        0.41959697359817516,
+        0.3136324757699981
+      ],
+      "factory_rms_nm": [
+        3.349601024584997,
+        6.046808857062434,
+        4.899217656309247,
+        3.797574131419797,
+        0.9665800623540952,
+        2.9076401472936033,
+        5.79044447461095,
+        2.7292917317310006,
+        4.550993256707187,
+        2.1503496542948857,
+        3.5890623992410022,
+        2.8289668948134383,
+        1.002655870439954,
+        0.14076248980045192,
+        0.5657567220091446,
+        0.5774507034069964
+      ],
+      "difference_nm": [
+        0.020298308748922356,
+        -3.438965256635841,
+        -1.3076883020315804,
+        -1.3176784984987227,
+        0.679790557702312,
+        -0.19073677568896175,
+        -2.7112429806770737,
+        -0.4675179918533363,
+        -0.8685301405353112,
+        0.13071323098485532,
+        -2.352348229294645,
+        -0.6090625163750074,
+        -0.5333406142618022,
+        0.15954522891966616,
+        -0.14615974841096946,
+        -0.26381822763699836
+      ],
+      "max_individual_increase_nm": 0.679790557702312,
+      "hottest_motor_rms_ratio": 0.6089928097976678,
+      "temperature_observed": false
+    },
+    "loaded_2": {
+      "candidate_rms_nm": [
+        5.5056411911746705,
+        4.785665510935143,
+        5.232205272136202,
+        3.6753014013930176,
+        1.666302819649967,
+        2.5348629801172913,
+        5.503353110701303,
+        2.988540631138475,
+        4.7002736590468945,
+        4.651574595043597,
+        2.6985700102475123,
+        2.671960907078418,
+        0.7355952533011805,
+        0.3023817612954491,
+        0.5671946458986754,
+        0.44744036345083327
+      ],
+      "factory_rms_nm": [
+        5.565749541375317,
+        6.1908728455860835,
+        6.192927690871023,
+        3.3556494693080685,
+        0.9858586735505468,
+        2.5736485482548486,
+        7.188061216245178,
+        2.401393771678735,
+        4.910277148071279,
+        3.0843080507265017,
+        3.3404775371651962,
+        3.152152641195141,
+        0.9575988578192077,
+        0.1362285206642787,
+        0.5343780392480844,
+        0.5345229346988508
+      ],
+      "difference_nm": [
+        -0.060108350200646754,
+        -1.4052073346509406,
+        -0.9607224187348207,
+        0.31965193208494913,
+        0.6804441460994202,
+        -0.03878556813755729,
+        -1.6847081055438746,
+        0.58714685945974,
+        -0.21000348902438404,
+        1.567266544317095,
+        -0.6419075269176839,
+        -0.480191734116723,
+        -0.22200360451802725,
+        0.16615324063117037,
+        0.03281660665059105,
+        -0.08708257124801755
+      ],
+      "max_individual_increase_nm": 1.567266544317095,
+      "hottest_motor_rms_ratio": 0.7659424461677927,
+      "temperature_observed": false
+    }
+  },
+  "software_discontinuities_repaired": true,
+  "strict_monotonic_or_exact_tracking_claimed": false,
+  "official_acceptance": false,
+  "physical_temperature_measured": false,
+  "hardware_gait_verified": false,
+  "robot_operated": false,
+  "publication_hold": true,
+  "private_candidate_selected": true,
+  "limitations": [
+    "High lateral commands still exhibit saturation and load dependence; measured curves are included.",
+    "Negative low-speed motion remains inherited from the factory policy.",
+    "Some individual torque RMS values increase; RMS is a load proxy and does not establish temperature.",
+    "Hardware gait appearance, actual 16-joint temperature rise, ARM deployment and official acceptance remain pending."
+  ],
+  "fixed_input_software_boundaries": {
+    "original_boundaries_passed": true,
+    "original_checks": 100,
+    "new_feature_checks": 52,
+    "clock_rule_checks": 20,
+    "all_passed": true,
+    "closed_loop_monotonicity_not_inferred": true
+  }
+}

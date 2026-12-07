@@ -1,0 +1,40 @@
+{
+  "status": "pending official physical robot verification; no robot operated in this workspace",
+  "official_source": "https://developer.deeprobotics.cn/community/t/1-20-000-s10/336",
+  "purpose": "Map simulation evidence to all four official criteria without substituting torque for temperature.",
+  "paired_controls": [
+    "Factory policy/SDK commit and ONNX hash, candidate policy/SDK commit and ONNX hash.",
+    "Same robot, firmware, PD settings, control period, payload and COM, surface or obstacle, command schedule and measurement duration.",
+    "Record ambient and starting joint temperatures, battery state and trial order. Match initial thermal conditions before comparing heating."
+  ],
+  "tests": [
+    {
+      "criterion": "low_speed_response",
+      "commands": [[0.05,0,0],[0,0.05,0],[0,0,0.05]],
+      "records": "Raw SI command, measured body velocity, positive displacement or yaw, timestamps, policy hash. Separate run for each command.",
+      "acceptance": "Official team confirms actual corresponding-direction motion for all three commands."
+    },
+    {
+      "criterion": "obstacle_capability",
+      "records": "Paired factory/candidate obstacle geometry, approach, load, friction/surface, completion, failure and route records.",
+      "acceptance": "Official team confirms overall capability is not worse under the same conditions."
+    },
+    {
+      "criterion": "gait_smoothness_and_appearance",
+      "records": "Same-condition gait observation or recorded views; raw joint targets and states; ordinary walking plus the requested low-speed modes.",
+      "acceptance": "Official team reviews smoothness and visual appearance. Simulation P99 and rendered clips are supporting evidence."
+    },
+    {
+      "criterion": "joint_heating",
+      "records": "Timestamped temperature of each named joint, ambient temperature, raw run duration and command/load/obstacle conditions for factory and candidate. Retain raw traces, starting and ending temperatures, peaks and temperature rise.",
+      "test_duration": "Same official agreed duration for both policies; do not infer thermal steady state from a600s torque simulation.",
+      "acceptance": "Official team compares real joint temperature records. No measured temperature data are available yet."
+    }
+  ],
+  "not_evidence_of_official_temperature_pass": [
+    "Mean or maximum motor torque RMS.",
+    "Total squared torque, simulated mechanical power, or athermal model without measured calibration.",
+    "No falls in simulation."
+  ],
+  "submission_and_publication": "Keep local in round112 while PR/publication hold is active. The official post permits simulation-first review and does not require an owned robot or real-robot video."
+}

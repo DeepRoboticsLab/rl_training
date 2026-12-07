@@ -1,0 +1,6 @@
+{
+  "samples": 500,
+  "numpy_torch_max_abs_error": 1.5178956420114353e-06,
+  "parallel_scalar_max_abs_error": 0.0,
+  "protected_region_max_abs_error": 0.0
+}

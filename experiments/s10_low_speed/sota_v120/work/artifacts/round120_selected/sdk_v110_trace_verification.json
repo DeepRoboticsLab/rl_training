@@ -1,0 +1,7 @@
+{
+  "sdk_clock_torque_observation_max_abs_error": 7.450580596923828e-09,
+  "sdk_joint_target_max_abs_error": 1.239431761668186e-07,
+  "samples": 600,
+  "recovery_filter": "global Y and yaw",
+  "temperature_observed": false
+}

@@ -1,0 +1,7 @@
+{
+  "python": "3.11.15 | packaged by conda-forge | (main, Mar  5 2026, 16:45:40) [GCC 14.3.0]",
+  "torch": "2.7.0+cu128",
+  "mujoco": "4.1.0",
+  "onnxruntime": "1.32.0",
+  "baseline_sha256": "92db62c118c4ebad3da8bfedb89691f8caae8803966b472b4ce541e1a32f2d0d"
+}

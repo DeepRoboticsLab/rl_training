@@ -1,0 +1,3728 @@
+{
+  "cases": [
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "pyramid_stairs",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "boxes",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "random_rough",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 0
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 0.5,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 1
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 0.0,
+      "friction": 1.1,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 0.7,
+      "level": 2
+    },
+    {
+      "terrain": "hf_pyramid_slope_inv",
+      "difficulty": 1.0,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "payload_kg": 3.0,
+      "friction": 1.1,
+      "level": 2
+    }
+  ],
+  "generated_terrain": [
+    {
+      "configuration": "MeshPyramidStairsTerrainCfg",
+      "difficulty": 0.0
+    },
+    {
+      "configuration": "MeshPyramidStairsTerrainCfg",
+      "difficulty": 0.5
+    },
+    {
+      "configuration": "MeshPyramidStairsTerrainCfg",
+      "difficulty": 1.0
+    },
+    {
+      "configuration": "MeshRandomGridTerrainCfg",
+      "difficulty": 0.0
+    },
+    {
+      "configuration": "MeshRandomGridTerrainCfg",
+      "difficulty": 0.5
+    },
+    {
+      "configuration": "MeshRandomGridTerrainCfg",
+      "difficulty": 1.0
+    },
+    {
+      "configuration": "HfRandomUniformTerrainCfg",
+      "difficulty": 0.0
+    },
+    {
+      "configuration": "HfRandomUniformTerrainCfg",
+      "difficulty": 0.5
+    },
+    {
+      "configuration": "HfRandomUniformTerrainCfg",
+      "difficulty": 1.0
+    },
+    {
+      "configuration": "HfRandomUniformTerrainCfg",
+      "difficulty": 0.0
+    },
+    {
+      "configuration": "HfRandomUniformTerrainCfg",
+      "difficulty": 0.5
+    },
+    {
+      "configuration": "HfRandomUniformTerrainCfg",
+      "difficulty": 1.0
+    },
+    {
+      "configuration": "HfRandomUniformTerrainCfg",
+      "difficulty": 0.0
+    },
+    {
+      "configuration": "HfRandomUniformTerrainCfg",
+      "difficulty": 0.5
+    },
+    {
+      "configuration": "HfRandomUniformTerrainCfg",
+      "difficulty": 1.0
+    },
+    {
+      "configuration": "HfRandomUniformTerrainCfg",
+      "difficulty": 0.0
+    },
+    {
+      "configuration": "HfRandomUniformTerrainCfg",
+      "difficulty": 0.5
+    },
+    {
+      "configuration": "HfRandomUniformTerrainCfg",
+      "difficulty": 1.0
+    },
+    {
+      "configuration": "HfPyramidSlopedTerrainCfg",
+      "difficulty": 0.0
+    },
+    {
+      "configuration": "HfPyramidSlopedTerrainCfg",
+      "difficulty": 0.5
+    },
+    {
+      "configuration": "HfPyramidSlopedTerrainCfg",
+      "difficulty": 1.0
+    },
+    {
+      "configuration": "HfPyramidSlopedTerrainCfg",
+      "difficulty": 0.0
+    },
+    {
+      "configuration": "HfPyramidSlopedTerrainCfg",
+      "difficulty": 0.5
+    },
+    {
+      "configuration": "HfPyramidSlopedTerrainCfg",
+      "difficulty": 1.0
+    },
+    {
+      "configuration": "HfInvertedPyramidSlopedTerrainCfg",
+      "difficulty": 0.0
+    },
+    {
+      "configuration": "HfInvertedPyramidSlopedTerrainCfg",
+      "difficulty": 0.5
+    },
+    {
+      "configuration": "HfInvertedPyramidSlopedTerrainCfg",
+      "difficulty": 1.0
+    },
+    {
+      "configuration": "HfInvertedPyramidSlopedTerrainCfg",
+      "difficulty": 0.0
+    },
+    {
+      "configuration": "HfInvertedPyramidSlopedTerrainCfg",
+      "difficulty": 0.5
+    },
+    {
+      "configuration": "HfInvertedPyramidSlopedTerrainCfg",
+      "difficulty": 1.0
+    }
+  ],
+  "matrix_definition": "First band crossing >=0.93 m, route complete >=1.2 m; yaw >=1 rad with drift <=0.5 m. Failure sticky before route complete.",
+  "sampling": "Moving interval beginning at t=3 s; early completion is followed by stop and excluded from moving metrics."
+}

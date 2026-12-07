@@ -1,0 +1,9 @@
+{
+  "source": "factory ONNX",
+  "existing_weight_columns": "first57 copied exactly; all hidden/output weights copied",
+  "new_feature_weights": "nine Fourier/heading columns initialized to zero",
+  "initial_output_max_error": 0.0,
+  "external_input_dimension": 76,
+  "internal_feature_dimension": 66,
+  "measured_torques_used": false
+}

@@ -1,0 +1,8 @@
+{
+  "torch_native_sdk_clock_max_abs_error": 7.492376705164894e-09,
+  "device_errors": {
+    "cpu": 7.492376705164894e-09,
+    "cuda": 7.492376705164894e-09
+  },
+  "samples": 600
+}

@@ -1,0 +1,16 @@
+{
+  "tag": "round179_yaw_priority",
+  "cases_per_policy": 6,
+  "paired_simulations": 18,
+  "same_initial_physics": true,
+  "max_other_command": 0.075,
+  "fresh_physics_seeds": [
+    176043,
+    176047
+  ],
+  "falls": {
+    "candidate": [],
+    "v120": [],
+    "factory": []
+  }
+}

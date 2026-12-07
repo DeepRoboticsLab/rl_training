@@ -1,0 +1,9 @@
+{
+  "checkpoint": "model/candidate.pt",
+  "input_dimension": 76,
+  "onnx_jit_max_error": 1.0728836059570312e-06,
+  "protected_mode_max_error": 0.0,
+  "first_two_layers_max_difference": 0.9181799292564392,
+  "frozen_factory_max_difference": 0.0,
+  "sha256": "cd0572137bf303f977f9547190b217873726860aa72acf87a08018226dad4497"
+}

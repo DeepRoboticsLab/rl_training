@@ -1,0 +1,9 @@
+{
+  "frozen_sha256": "5a1b90ca26f2fe2375aada66a3bd566ebcb145c5a34d0ae1ba02f164e0adf48b",
+  "reexport_sha256": "5a1b90ca26f2fe2375aada66a3bd566ebcb145c5a34d0ae1ba02f164e0adf48b",
+  "samples": 240,
+  "frozen_max_abs_error": 0.0,
+  "Torch_ONNX_max_abs_error": 9.5367431640625e-07,
+  "pass": true,
+  "training_data_included": false
+}

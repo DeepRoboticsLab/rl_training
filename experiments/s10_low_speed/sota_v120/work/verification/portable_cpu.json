@@ -1,0 +1,47 @@
+{
+  "no_torch_or_isaac": true,
+  "three_nominal_axes": [
+    {
+      "command": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "mean_velocity": [
+        0.0485583439111593,
+        1.0034206033369518e-05,
+        -0.007033370454167507
+      ],
+      "fall_detected": false
+    },
+    {
+      "command": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "mean_velocity": [
+        0.0032541566385629926,
+        0.04902993065114175,
+        -0.0001559791779261874
+      ],
+      "fall_detected": false
+    },
+    {
+      "command": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "mean_velocity": [
+        -0.004015645192868602,
+        -0.007856195112505234,
+        0.05007362464783357
+      ],
+      "fall_detected": false
+    }
+  ],
+  "same_loaded_trace_max_error": 0.0,
+  "official_acceptance": false,
+  "physical_temperature_measured": false
+}

@@ -1,0 +1,42 @@
+{
+  "best_commands": [
+    [
+      0.10341640561819077,
+      -0.01748112216591835,
+      -0.019787030294537544
+    ],
+    [
+      0.0,
+      0.05,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.05
+    ]
+  ],
+  "action_parameters": [
+    [
+      0.6631606221199036,
+      0.011758236214518547,
+      0.0
+    ],
+    [
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      1.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "source": {
+    "x": "calibration_v4",
+    "y": "phase_v25_recovery_stride",
+    "yaw": "phase_yaw_v26"
+  },
+  "selection_reason": "Preserve calibrated x; phase gait supplies pure low positive y/yaw."
+}

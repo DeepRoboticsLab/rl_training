@@ -1,0 +1,6 @@
+{
+  "manual_torch_input_max_error": 0.0,
+  "manual_numpy_output_max_error": 0.0,
+  "frames": 10,
+  "samples": 100
+}

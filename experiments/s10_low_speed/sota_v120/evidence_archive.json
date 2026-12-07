@@ -1,0 +1,183 @@
+{
+  "version": "v120",
+  "archive": "S10_Task1_v120_simulation_submission.zip",
+  "archive_bytes": 273433784,
+  "archive_sha256": "e2832178ddbed06203a0ba9bc65a5ad615b1fb3c4271ef6797c16f94eef177dc",
+  "model_sha256": "0c5f2eb25c6e7e6e8480d72fc963753df125641ad02fc9da91bf0725ddd4b0bd",
+  "parts": [
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part001",
+      "bytes": 8388608,
+      "sha256": "43c5ca14ea5896fef383f80705a9b7bc883937744267a876f9bdb2d64a42b5f9"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part002",
+      "bytes": 8388608,
+      "sha256": "98387c707bc4c71afe5618f0c94d3ee4123b39547986a8e1715baa3fc2ea82a4"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part003",
+      "bytes": 8388608,
+      "sha256": "aeca6636006c50d2e0d6aa8ffd81ca8b246c8a578272776e691f90d9df3cc514"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part004",
+      "bytes": 8388608,
+      "sha256": "3db8ad4c2fb3d60f3d0894a8df3cfeb9667166489655a4c777fa8ac847772ade"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part005",
+      "bytes": 8388608,
+      "sha256": "b60e4fb16660deb32b00a9b4efc8393196bf33f055017ca01ab377d32217ce82"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part006",
+      "bytes": 8388608,
+      "sha256": "b4d3a7fd54b5a4b74c5db55c99eb4cea92aa7c0c94b97660b1495cb1135a7c44"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part007",
+      "bytes": 8388608,
+      "sha256": "e775b3ef4bed10fb3193ab31c780828e6f9397299ffaf8493591633c6f8b04c2"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part008",
+      "bytes": 8388608,
+      "sha256": "556d4781c37e58f7acd885dadd16fd405094457aba3b07c12466b477d8b97e2c"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part009",
+      "bytes": 8388608,
+      "sha256": "4457f7a420e21f8f51e037ccd560fde59cd3e6ce5e2bd820916a7133ae2a743b"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part010",
+      "bytes": 8388608,
+      "sha256": "6c225f6c42c987498ef5c3f994ce439308bd286f28fb6ae856cde1580f93cb51"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part011",
+      "bytes": 8388608,
+      "sha256": "2f927f6235ae6c30d55efa7d35f6d1f15666e3da43eeb0ded22c783be7c02962"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part012",
+      "bytes": 8388608,
+      "sha256": "cefa020975f08a50e895a16e49ba9b5160a96d5e72c3b2d98a286f6392740800"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part013",
+      "bytes": 8388608,
+      "sha256": "b6c6e048061cbdfef2f13c4df4daa3a4c3c5c03c886e5e87508607c0bc1669c7"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part014",
+      "bytes": 8388608,
+      "sha256": "6cb662a9cfb3803c6fceb51883ee49f06298e4f6fa923409931b3a4b60b53395"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part015",
+      "bytes": 8388608,
+      "sha256": "5498429a618b7a51aace84a1090a6d579aad8cbb3c69f3dac148678303140c3f"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part016",
+      "bytes": 8388608,
+      "sha256": "d18a7f3ffea37b47862d6825761fe5ca751d420938329d6811a83a688e4cf3af"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part017",
+      "bytes": 8388608,
+      "sha256": "1f9a0b7dd13ebb9cb8d597af1767735d58b6913f673c6d0c65168bf1e7bd8e0a"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part018",
+      "bytes": 8388608,
+      "sha256": "6f71b4e040c8334c72e91460d999ad08238c8f0c88ffd4953bb72c6b245ab10a"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part019",
+      "bytes": 8388608,
+      "sha256": "169ab263731b1e4805121c57685acf46bc5b0e10cbadebbb1aaba64db23253ce"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part020",
+      "bytes": 8388608,
+      "sha256": "51c4a210f513eded10a39355e6844225227d247631b4b5dbcef1c71f4cd0e502"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part021",
+      "bytes": 8388608,
+      "sha256": "ad441df1113fd7512d24f698797d4f6c7670f33037a6b88c4b045f666db0ad73"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part022",
+      "bytes": 8388608,
+      "sha256": "94a1cfc0825ade7e54ba9341aa34a07592a2612ea38f76e9bc484584385c225c"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part023",
+      "bytes": 8388608,
+      "sha256": "52a4f03934ee48d8f19f48d7dae2ca7fa20e7279a4cb39f42c0f903757ac79fb"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part024",
+      "bytes": 8388608,
+      "sha256": "f3cf10ab03538669174333fe38d0ae832836e1f6dba0a75e0187396d09c098b8"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part025",
+      "bytes": 8388608,
+      "sha256": "ec6cf3cd44e92fb82185c2b13817f0a0bc2ae102c7efab9b94c9135e5bbc8ba7"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part026",
+      "bytes": 8388608,
+      "sha256": "04f4645f7746ecbd2426144683313a2a9a5b99929b17a85ab9894b0568365a86"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part027",
+      "bytes": 8388608,
+      "sha256": "5cab3a989ce788d351ec7de4057471229b4e9eec99ad9102241653ae4e5eaca5"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part028",
+      "bytes": 8388608,
+      "sha256": "28fbba7003e89cdf4380e41e8a91a7e844925f46b70c2c3564797d96c1b59ff9"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part029",
+      "bytes": 8388608,
+      "sha256": "3899a407f54aea033861a8c42f9e0463e9788b785fd3a4df2f49b07ebfc9c4da"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part030",
+      "bytes": 8388608,
+      "sha256": "b303ca0ebf5532d9017d4e00826350d4e17150b0d185051490ac0a2a2327969f"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part031",
+      "bytes": 8388608,
+      "sha256": "adaffa24df330dec68d86398725c48663c5ed41142fc3326b8915a264481f623"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part032",
+      "bytes": 8388608,
+      "sha256": "f515e43358d2326b601441de949725cad16ba205d369d8c863627cb7d7a2c116"
+    },
+    {
+      "path": "package/S10_Task1_v120_simulation_submission.zip.part033",
+      "bytes": 4998328,
+      "sha256": "e6e4d0a936384e1428e4b9069bd514740cdcbc7e1af5d72aaf66a26b3c71da4e"
+    }
+  ],
+  "scope": "selected model weights, source/configuration, synthetic simulation output results only",
+  "excluded": [
+    "full training observation datasets",
+    "BC pools",
+    "history-estimator training label collections",
+    "rejected full-data Git commit/history"
+  ],
+  "official_acceptance": false,
+  "physical_temperature_measured": false
+}

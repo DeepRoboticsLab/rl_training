@@ -1,0 +1,28 @@
+{
+  "source": "/home/boomy/s10_low_speed/runs/round169_preserved_balanced/model_2500.pt",
+  "protected_v120_core_weight_max_error": 0.0,
+  "backend_description": {
+    "physics": "official Isaac Lab/PhysX S10",
+    "physics_dt": 0.002,
+    "policy_dt": 0.02,
+    "num_envs": 512,
+    "seed": 172701,
+    "terrain": "official five rough terrain generators plus configured plane fraction",
+    "actor_input": "SDK57x10 plus measured phase/heading3 and torque16; no GT velocity or terrain",
+    "critic_physical_fields": [
+      "total_mass_kg",
+      "reserved0",
+      "reserved0",
+      "reserved0",
+      "reserved0"
+    ],
+    "command_range": [
+      0,
+      0.3
+    ],
+    "mixed_axes_training": true,
+    "high_speed_fraction": 0.4,
+    "published_low005_core_frozen": true
+  },
+  "actor_privileged_inputs": false
+}

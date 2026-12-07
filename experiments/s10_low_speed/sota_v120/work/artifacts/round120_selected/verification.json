@@ -1,0 +1,15 @@
+{
+  "checkpoint": "S10_Task1_SOTA_Study_unpublished_120/work/runs/round120_selected/candidate.pt",
+  "input_dimension": 589,
+  "history_frames": 10,
+  "internal_feature_dimension": 84,
+  "old_native_weights_max_error": 0.0,
+  "onnx_jit_max_error": 1.6689300537109375e-06,
+  "protected_mode_max_error": 0.0,
+  "new_torque_columns_max_abs": 0.0,
+  "velocity_error_features": true,
+  "calibrated_x_vs_v110_max_error": 0.0,
+  "sha256": "0c5f2eb25c6e7e6e8480d72fc963753df125641ad02fc9da91bf0725ddd4b0bd",
+  "publication_hold": true,
+  "thermal_model_calibrated": false
+}

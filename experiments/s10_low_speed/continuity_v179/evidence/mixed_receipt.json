@@ -1,0 +1,15 @@
+{
+  "tag": "round179_yaw_priority",
+  "fresh_candidate_runs": 56,
+  "reused_baseline_runs": 112,
+  "same_initial_physics": true,
+  "falls": {
+    "candidate": [],
+    "v120": [],
+    "factory": []
+  },
+  "reference_directories": {
+    "extended": "/home/boomy/s10_low_speed/round170/extended_round173_caps",
+    "holdout": "/home/boomy/s10_low_speed/round173/holdout_round173_caps"
+  }
+}

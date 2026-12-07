@@ -1,0 +1,5 @@
+{
+  "onnx_byte_identical_from_bundled_source_and_checkpoint": true,
+  "sha256": "0c5f2eb25c6e7e6e8480d72fc963753df125641ad02fc9da91bf0725ddd4b0bd",
+  "old_native_weight_max_error": 0.0
+}

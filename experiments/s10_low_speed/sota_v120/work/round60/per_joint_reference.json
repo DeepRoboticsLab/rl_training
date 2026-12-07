@@ -1,0 +1,44 @@
+{
+  "joint_names": [
+    "fl_hipx_joint",
+    "fr_hipx_joint",
+    "hl_hipx_joint",
+    "hr_hipx_joint",
+    "fl_hipy_joint",
+    "fr_hipy_joint",
+    "hl_hipy_joint",
+    "hr_hipy_joint",
+    "fl_knee_joint",
+    "fr_knee_joint",
+    "hl_knee_joint",
+    "hr_knee_joint",
+    "fl_wheel_joint",
+    "fr_wheel_joint",
+    "hl_wheel_joint",
+    "hr_wheel_joint"
+  ],
+  "rms_nm": [
+    0.162527342254213,
+    0.7916546833684722,
+    2.6502406649027908,
+    0.851393908237874,
+    6.885991565684151,
+    0.7452512757975002,
+    3.659499132956819,
+    3.585330398738418,
+    5.680698117072871,
+    3.407990455394502,
+    5.635993519652215,
+    3.0743277663881945,
+    1.1607514299852495,
+    0.07704727250935818,
+    0.6664178352870287,
+    0.5769590749584772
+  ],
+  "source": "S10_Task1_Optimized_v59\\results\\baseline_v59_heat_integral\\metrics.json",
+  "command": [
+    0,
+    0.05,
+    0
+  ]
+}

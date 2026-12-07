@@ -1,0 +1,50 @@
+{
+  "round180_prepare_export.py": {
+    "source": "round180_prepare_export.py",
+    "sha256": "63bd67afe715d325a4728bf301b0a1af6ecaed48c7b8234332212fd31205d6c8"
+  },
+  "factory_phase_policy.py": {
+    "source": "round60/factory_phase_policy.py",
+    "sha256": "a6b4d49a1a3ae57dbfe2999f426de84471d0c0d258963a0b052bbb9a09fe553b"
+  },
+  "sota_policy.py": {
+    "source": "round114/sota_policy.py",
+    "sha256": "930884b112ab74c7797bc0f2eb0e25d6ec71db528b8064e63297a80a05e547d4"
+  },
+  "velocity_model.py": {
+    "source": "round116/velocity_model.py",
+    "sha256": "6405ef896c2d957aa9d466d11e9126feadf5f2aeb10ae3da0c545d60324d1020"
+  },
+  "history_policy.py": {
+    "source": "round116/history_policy.py",
+    "sha256": "a3ce0fac200ab6ff71357f7f46d9e91572c5c01bbe50334921a09f465e771bfa"
+  },
+  "continuous_policy.py": {
+    "source": "round126/continuous_policy.py",
+    "sha256": "4d7a6a5116ae07d9b73ac261b820bfdff43b9c83c8388bdbab01891ccd4c6c95"
+  },
+  "hybrid_policy.py": {
+    "source": "round126/hybrid_policy.py",
+    "sha256": "f9db1370e4e275a35dada910f206923cb17c663ac91401909a6d68f490b633a8"
+  },
+  "stateful_policy.py": {
+    "source": "round127/stateful_policy.py",
+    "sha256": "224cafda4d8d36e2164cdc175a4fc5254b8c43715039d002c9a72dd07d87bd27"
+  },
+  "command_policy.py": {
+    "source": "round149/command_policy.py",
+    "sha256": "1ef5fd1050a1ba07d9738e0625e942704eda28c6c5273d5236cb1780386fc018"
+  },
+  "vector_feedback_policy.py": {
+    "source": "round177/vector_feedback_policy.py",
+    "sha256": "e475995e6569632a108f94909dcc22d2a246bae1d6e8dbbdcc5887c7d16ea231"
+  },
+  "support_estimator.py": {
+    "source": "round60/support_estimator.py",
+    "sha256": "6cead6cc0165422c0622a3608536c3271aa427b69d0f41e76a6e1923ebe80189"
+  },
+  "s10_policy.py": {
+    "source": "s10_policy.py",
+    "sha256": "39001359b7ea72e47f43874f764c2fbbe9bfc0bc251c6f83ac6de0dd7017f9ba"
+  }
+}

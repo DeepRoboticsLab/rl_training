@@ -1,0 +1,608 @@
+{
+  "model": "round179_yaw_priority",
+  "source": "frozen v120 actual SDK observation frames;589 input",
+  "qualification": "Software continuity only; no physical robot impact or temperature measurement.",
+  "rows": [
+    {
+      "boundary": "x025",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.0025178827345371246,
+      "wheel_target_delta_rad_s": 0.0257139652967453
+    },
+    {
+      "boundary": "x025",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 0.00025171786546707153,
+      "wheel_target_delta_rad_s": 0.00257149338722229
+    },
+    {
+      "boundary": "x025",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 2.5250017642974854e-05,
+      "wheel_target_delta_rad_s": 0.00025875866413116455
+    },
+    {
+      "boundary": "x025",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 2.555549144744873e-06,
+      "wheel_target_delta_rad_s": 2.644956111907959e-05
+    },
+    {
+      "boundary": "x015",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.0004071909934282303,
+      "wheel_target_delta_rad_s": 0.021948888897895813
+    },
+    {
+      "boundary": "x015",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 4.0704384446144104e-05,
+      "wheel_target_delta_rad_s": 0.0021947920322418213
+    },
+    {
+      "boundary": "x015",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 4.075467586517334e-06,
+      "wheel_target_delta_rad_s": 0.0002197176218032837
+    },
+    {
+      "boundary": "x015",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 4.414469003677368e-07,
+      "wheel_target_delta_rad_s": 2.421438694000244e-05
+    },
+    {
+      "boundary": "y000",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.0049301087856292725,
+      "wheel_target_delta_rad_s": 0.054420530796051025
+    },
+    {
+      "boundary": "y000",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 7.534772157669067e-05,
+      "wheel_target_delta_rad_s": 0.0018110871315002441
+    },
+    {
+      "boundary": "y000",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 5.5655837059021e-06,
+      "wheel_target_delta_rad_s": 0.00015974044799804688
+    },
+    {
+      "boundary": "y000",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 5.848705768585205e-07,
+      "wheel_target_delta_rad_s": 1.6987323760986328e-05
+    },
+    {
+      "boundary": "y005",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.07127242907881737,
+      "wheel_target_delta_rad_s": 0.5765135586261749
+    },
+    {
+      "boundary": "y005",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 0.007173657417297363,
+      "wheel_target_delta_rad_s": 0.05802422761917114
+    },
+    {
+      "boundary": "y005",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 0.0007173679769039154,
+      "wheel_target_delta_rad_s": 0.005803853273391724
+    },
+    {
+      "boundary": "y005",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 7.175281643867493e-05,
+      "wheel_target_delta_rad_s": 0.0005798041820526123
+    },
+    {
+      "boundary": "y050",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.0031545013189315796,
+      "wheel_target_delta_rad_s": 0.024536510463804007
+    },
+    {
+      "boundary": "y050",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 0.0002999305725097656,
+      "wheel_target_delta_rad_s": 0.0015251105651259422
+    },
+    {
+      "boundary": "y050",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 2.9802322387695312e-05,
+      "wheel_target_delta_rad_s": 0.00015115365386009216
+    },
+    {
+      "boundary": "y050",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 2.9802322387695312e-06,
+      "wheel_target_delta_rad_s": 1.550186425447464e-05
+    },
+    {
+      "boundary": "y090",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.0007371455430984497,
+      "wheel_target_delta_rad_s": 0.0070656463503837585
+    },
+    {
+      "boundary": "y090",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 7.37905502319336e-05,
+      "wheel_target_delta_rad_s": 0.0007056817412376404
+    },
+    {
+      "boundary": "y090",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 7.450580596923828e-06,
+      "wheel_target_delta_rad_s": 7.152557373046875e-05
+    },
+    {
+      "boundary": "y090",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 8.344650268554688e-07,
+      "wheel_target_delta_rad_s": 9.5367431640625e-06
+    },
+    {
+      "boundary": "y055",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.013792794663459063,
+      "wheel_target_delta_rad_s": 0.1376880705356598
+    },
+    {
+      "boundary": "y055",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 0.0014003552496433258,
+      "wheel_target_delta_rad_s": 0.013934560120105743
+    },
+    {
+      "boundary": "y055",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 0.00013996660709381104,
+      "wheel_target_delta_rad_s": 0.0013927370309829712
+    },
+    {
+      "boundary": "y055",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 1.394655555486679e-05,
+      "wheel_target_delta_rad_s": 0.00014018267393112183
+    },
+    {
+      "boundary": "y065",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.00074024498462677,
+      "wheel_target_delta_rad_s": 0.0071362778544425964
+    },
+    {
+      "boundary": "y065",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 7.399916648864746e-05,
+      "wheel_target_delta_rad_s": 0.0007143989205360413
+    },
+    {
+      "boundary": "y065",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 7.37607479095459e-06,
+      "wheel_target_delta_rad_s": 7.238239049911499e-05
+    },
+    {
+      "boundary": "y065",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 7.748603820800781e-07,
+      "wheel_target_delta_rad_s": 9.648501873016357e-06
+    },
+    {
+      "boundary": "y075",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.0007389187812805176,
+      "wheel_target_delta_rad_s": 0.007100068032741547
+    },
+    {
+      "boundary": "y075",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 7.382035255432129e-05,
+      "wheel_target_delta_rad_s": 0.0007106363773345947
+    },
+    {
+      "boundary": "y075",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 7.420778274536133e-06,
+      "wheel_target_delta_rad_s": 7.309019565582275e-05
+    },
+    {
+      "boundary": "y075",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 8.344650268554688e-07,
+      "wheel_target_delta_rad_s": 9.12696123123169e-06
+    },
+    {
+      "boundary": "y015",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.0003684312105178833,
+      "wheel_target_delta_rad_s": 0.003606826066970825
+    },
+    {
+      "boundary": "y015",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 3.68654727935791e-05,
+      "wheel_target_delta_rad_s": 0.0003596767783164978
+    },
+    {
+      "boundary": "y015",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 3.680586814880371e-06,
+      "wheel_target_delta_rad_s": 3.6209821701049805e-05
+    },
+    {
+      "boundary": "y015",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 4.470348358154297e-07,
+      "wheel_target_delta_rad_s": 4.880130290985107e-06
+    },
+    {
+      "boundary": "yaw010",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.0005219429731369019,
+      "wheel_target_delta_rad_s": 0.00298917293548584
+    },
+    {
+      "boundary": "yaw010",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 5.227327346801758e-05,
+      "wheel_target_delta_rad_s": 0.0002987496554851532
+    },
+    {
+      "boundary": "yaw010",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 5.170702934265137e-06,
+      "wheel_target_delta_rad_s": 2.9578804969787598e-05
+    },
+    {
+      "boundary": "yaw010",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 7.450580596923828e-07,
+      "wheel_target_delta_rad_s": 4.693865776062012e-06
+    },
+    {
+      "boundary": "yaw011",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.0005193650722503662,
+      "wheel_target_delta_rad_s": 0.0029770098626613617
+    },
+    {
+      "boundary": "yaw011",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 5.21242618560791e-05,
+      "wheel_target_delta_rad_s": 0.00029692426323890686
+    },
+    {
+      "boundary": "yaw011",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 5.081295967102051e-06,
+      "wheel_target_delta_rad_s": 3.108754754066467e-05
+    },
+    {
+      "boundary": "yaw011",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 5.960464477539062e-07,
+      "wheel_target_delta_rad_s": 4.507601261138916e-06
+    },
+    {
+      "boundary": "yaw015",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.0005081295967102051,
+      "wheel_target_delta_rad_s": 0.0029297173023223877
+    },
+    {
+      "boundary": "yaw015",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 5.075335502624512e-05,
+      "wheel_target_delta_rad_s": 0.0002927333116531372
+    },
+    {
+      "boundary": "yaw015",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 5.0067901611328125e-06,
+      "wheel_target_delta_rad_s": 2.9262155294418335e-05
+    },
+    {
+      "boundary": "yaw015",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 6.016343832015991e-07,
+      "wheel_target_delta_rad_s": 5.1781535148620605e-06
+    },
+    {
+      "boundary": "other_x001",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.002246670424938202,
+      "wheel_target_delta_rad_s": 0.023665055632591248
+    },
+    {
+      "boundary": "other_x001",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 0.00022459030151367188,
+      "wheel_target_delta_rad_s": 0.0023624300956726074
+    },
+    {
+      "boundary": "other_x001",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 2.2411346435546875e-05,
+      "wheel_target_delta_rad_s": 0.00023573637008666992
+    },
+    {
+      "boundary": "other_x001",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 2.294778823852539e-06,
+      "wheel_target_delta_rad_s": 2.5331974029541016e-05
+    },
+    {
+      "boundary": "other_y001",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.00436064600944519,
+      "wheel_target_delta_rad_s": 0.018048398196697235
+    },
+    {
+      "boundary": "other_y001",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 0.0004360079765319824,
+      "wheel_target_delta_rad_s": 0.0018053874373435974
+    },
+    {
+      "boundary": "other_y001",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 4.380941390991211e-05,
+      "wheel_target_delta_rad_s": 0.0001806393265724182
+    },
+    {
+      "boundary": "other_y001",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 4.410743713378906e-06,
+      "wheel_target_delta_rad_s": 1.903623342514038e-05
+    },
+    {
+      "boundary": "outer_x006",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.0013370588421821594,
+      "wheel_target_delta_rad_s": 0.026324093341827393
+    },
+    {
+      "boundary": "outer_x006",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 4.0055252611637115e-05,
+      "wheel_target_delta_rad_s": 0.0019704271107912064
+    },
+    {
+      "boundary": "outer_x006",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 4.0959566831588745e-06,
+      "wheel_target_delta_rad_s": 0.00020052306354045868
+    },
+    {
+      "boundary": "outer_x006",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 4.386529326438904e-07,
+      "wheel_target_delta_rad_s": 2.302229404449463e-05
+    },
+    {
+      "boundary": "outer_y05",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.0007565245032310486,
+      "wheel_target_delta_rad_s": 0.010146498680114746
+    },
+    {
+      "boundary": "outer_y05",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 7.506459951400757e-05,
+      "wheel_target_delta_rad_s": 0.0010137446224689484
+    },
+    {
+      "boundary": "outer_y05",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 7.450580596923828e-06,
+      "wheel_target_delta_rad_s": 0.00010229647159576416
+    },
+    {
+      "boundary": "outer_y05",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 8.046627044677734e-07,
+      "wheel_target_delta_rad_s": 1.0468065738677979e-05
+    },
+    {
+      "boundary": "other_negative002",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.01010216772556305,
+      "wheel_target_delta_rad_s": 0.0851362943649292
+    },
+    {
+      "boundary": "other_negative002",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 0.00011810660362243652,
+      "wheel_target_delta_rad_s": 0.0019459426403045654
+    },
+    {
+      "boundary": "other_negative002",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 7.577240467071533e-06,
+      "wheel_target_delta_rad_s": 0.00013329088687896729
+    },
+    {
+      "boundary": "other_negative002",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 7.748603820800781e-07,
+      "wheel_target_delta_rad_s": 1.3262033462524414e-05
+    },
+    {
+      "boundary": "y_hint014",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.0007239282131195068,
+      "wheel_target_delta_rad_s": 0.007039196789264679
+    },
+    {
+      "boundary": "y_hint014",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 7.322430610656738e-05,
+      "wheel_target_delta_rad_s": 0.0007097050547599792
+    },
+    {
+      "boundary": "y_hint014",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 7.331371307373047e-06,
+      "wheel_target_delta_rad_s": 7.227063179016113e-05
+    },
+    {
+      "boundary": "y_hint014",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 7.897615432739258e-07,
+      "wheel_target_delta_rad_s": 9.052455425262451e-06
+    },
+    {
+      "boundary": "y_hint016",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 3.693997859954834e-05,
+      "wheel_target_delta_rad_s": 0.00017933547496795654
+    },
+    {
+      "boundary": "y_hint016",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 3.874301910400391e-06,
+      "wheel_target_delta_rad_s": 1.4682300388813019e-05
+    },
+    {
+      "boundary": "y_hint016",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 5.364418029785156e-07,
+      "wheel_target_delta_rad_s": 2.9802322387695312e-06
+    },
+    {
+      "boundary": "y_hint016",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 1.341104507446289e-07,
+      "wheel_target_delta_rad_s": 1.862645149230957e-06
+    },
+    {
+      "boundary": "yaw_hint019",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.0004839897155761719,
+      "wheel_target_delta_rad_s": 0.0027653202414512634
+    },
+    {
+      "boundary": "yaw_hint019",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 4.890561103820801e-05,
+      "wheel_target_delta_rad_s": 0.0002773851156234741
+    },
+    {
+      "boundary": "yaw_hint019",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 4.947185516357422e-06,
+      "wheel_target_delta_rad_s": 3.0975788831710815e-05
+    },
+    {
+      "boundary": "yaw_hint019",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 5.21540641784668e-07,
+      "wheel_target_delta_rad_s": 4.395842552185059e-06
+    },
+    {
+      "boundary": "yaw_hint021",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.00013514980673789978,
+      "wheel_target_delta_rad_s": 0.00030972063541412354
+    },
+    {
+      "boundary": "yaw_hint021",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 1.3966113328933716e-05,
+      "wheel_target_delta_rad_s": 2.942979335784912e-05
+    },
+    {
+      "boundary": "yaw_hint021",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 1.4938414096832275e-06,
+      "wheel_target_delta_rad_s": 4.731118679046631e-06
+    },
+    {
+      "boundary": "yaw_hint021",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 2.60770320892334e-07,
+      "wheel_target_delta_rad_s": 1.7881393432617188e-06
+    },
+    {
+      "boundary": "cadence_other001",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.004003927111625671,
+      "wheel_target_delta_rad_s": 0.017596185207366943
+    },
+    {
+      "boundary": "cadence_other001",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 0.0004015117883682251,
+      "wheel_target_delta_rad_s": 0.0017733126878738403
+    },
+    {
+      "boundary": "cadence_other001",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 4.0300190448760986e-05,
+      "wheel_target_delta_rad_s": 0.00017836689949035645
+    },
+    {
+      "boundary": "cadence_other001",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 4.038214683532715e-06,
+      "wheel_target_delta_rad_s": 1.8402934074401855e-05
+    },
+    {
+      "boundary": "cadence_other002",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.003778599202632904,
+      "wheel_target_delta_rad_s": 0.015359967947006226
+    },
+    {
+      "boundary": "cadence_other002",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 0.0003788694739341736,
+      "wheel_target_delta_rad_s": 0.0015519559383392334
+    },
+    {
+      "boundary": "cadence_other002",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 3.7826597690582275e-05,
+      "wheel_target_delta_rad_s": 0.00015348196029663086
+    },
+    {
+      "boundary": "cadence_other002",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 3.814697265625e-06,
+      "wheel_target_delta_rad_s": 1.598149538040161e-05
+    },
+    {
+      "boundary": "cadence_x003",
+      "epsilon": 0.001,
+      "leg_target_delta_rad": 0.0028776824474334717,
+      "wheel_target_delta_rad_s": 0.03069862723350525
+    },
+    {
+      "boundary": "cadence_x003",
+      "epsilon": 0.0001,
+      "leg_target_delta_rad": 0.00025845691561698914,
+      "wheel_target_delta_rad_s": 0.0026656687259674072
+    },
+    {
+      "boundary": "cadence_x003",
+      "epsilon": 1e-05,
+      "leg_target_delta_rad": 2.5723129510879517e-05,
+      "wheel_target_delta_rad_s": 0.0002672523260116577
+    },
+    {
+      "boundary": "cadence_x003",
+      "epsilon": 1e-06,
+      "leg_target_delta_rad": 2.4139881134033203e-06,
+      "wheel_target_delta_rad_s": 2.6598572731018066e-05
+    }
+  ],
+  "pass": true
+}
