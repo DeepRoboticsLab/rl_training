@@ -1,0 +1,698 @@
+{
+  "tag": "round179_yaw_priority",
+  "frozen_actual_state_frame_source": "round125/real_input_captures.npz",
+  "NN_boundary_checks": [
+    {
+      "primary_axis": 1,
+      "primary_command": 0.3,
+      "other_axis": 2,
+      "boundary": 0.0,
+      "epsilon": 0.001,
+      "max_leg_delta_rad": 0.0005165934562683105,
+      "max_wheel_delta_rad_s": 0.003641759976744652
+    },
+    {
+      "primary_axis": 1,
+      "primary_command": 0.3,
+      "other_axis": 2,
+      "boundary": 0.0,
+      "epsilon": 0.0001,
+      "max_leg_delta_rad": 5.179643630981445e-05,
+      "max_wheel_delta_rad_s": 0.0003652554005384445
+    },
+    {
+      "primary_axis": 1,
+      "primary_command": 0.3,
+      "other_axis": 2,
+      "boundary": 0.0,
+      "epsilon": 1e-05,
+      "max_leg_delta_rad": 5.245208740234375e-06,
+      "max_wheel_delta_rad_s": 3.611668944358826e-05
+    },
+    {
+      "primary_axis": 1,
+      "primary_command": 0.3,
+      "other_axis": 2,
+      "boundary": 0.0,
+      "epsilon": 1e-06,
+      "max_leg_delta_rad": 7.152557373046875e-07,
+      "max_wheel_delta_rad_s": 4.842877388000488e-06
+    },
+    {
+      "primary_axis": 1,
+      "primary_command": 0.3,
+      "other_axis": 2,
+      "boundary": 0.01,
+      "epsilon": 0.001,
+      "max_leg_delta_rad": 0.0005042552947998047,
+      "max_wheel_delta_rad_s": 0.003500198945403099
+    },
+    {
+      "primary_axis": 1,
+      "primary_command": 0.3,
+      "other_axis": 2,
+      "boundary": 0.01,
+      "epsilon": 0.0001,
+      "max_leg_delta_rad": 5.0455331802368164e-05,
+      "max_wheel_delta_rad_s": 0.0003504753112792969
+    },
+    {
+      "primary_axis": 1,
+      "primary_command": 0.3,
+      "other_axis": 2,
+      "boundary": 0.01,
+      "epsilon": 1e-05,
+      "max_leg_delta_rad": 5.111098289489746e-06,
+      "max_wheel_delta_rad_s": 3.563240170478821e-05
+    },
+    {
+      "primary_axis": 1,
+      "primary_command": 0.3,
+      "other_axis": 2,
+      "boundary": 0.01,
+      "epsilon": 1e-06,
+      "max_leg_delta_rad": 6.556510925292969e-07,
+      "max_wheel_delta_rad_s": 4.470348358154297e-06
+    },
+    {
+      "primary_axis": 1,
+      "primary_command": 0.3,
+      "other_axis": 2,
+      "boundary": 0.02,
+      "epsilon": 0.001,
+      "max_leg_delta_rad": 0.0004921704530715942,
+      "max_wheel_delta_rad_s": 0.003351457417011261
+    },
+    {
+      "primary_axis": 1,
+      "primary_command": 0.3,
+      "other_axis": 2,
+      "boundary": 0.02,
+      "epsilon": 0.0001,
+      "max_leg_delta_rad": 4.933774471282959e-05,
+      "max_wheel_delta_rad_s": 0.00033818185329437256
+    },
+    {
+      "primary_axis": 1,
+      "primary_command": 0.3,
+      "other_axis": 2,
+      "boundary": 0.02,
+      "epsilon": 1e-05,
+      "max_leg_delta_rad": 4.9173831939697266e-06,
+      "max_wheel_delta_rad_s": 3.512948751449585e-05
+    },
+    {
+      "primary_axis": 1,
+      "primary_command": 0.3,
+      "other_axis": 2,
+      "boundary": 0.02,
+      "epsilon": 1e-06,
+      "max_leg_delta_rad": 6.258487701416016e-07,
+      "max_wheel_delta_rad_s": 4.4424086809158325e-06
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.3,
+      "other_axis": 1,
+      "boundary": 0.0,
+      "epsilon": 0.001,
+      "max_leg_delta_rad": 0.0010912716388702393,
+      "max_wheel_delta_rad_s": 0.005340240895748138
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.3,
+      "other_axis": 1,
+      "boundary": 0.0,
+      "epsilon": 0.0001,
+      "max_leg_delta_rad": 0.00010910630226135254,
+      "max_wheel_delta_rad_s": 0.0005336850881576538
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.3,
+      "other_axis": 1,
+      "boundary": 0.0,
+      "epsilon": 1e-05,
+      "max_leg_delta_rad": 1.099705696105957e-05,
+      "max_wheel_delta_rad_s": 5.4799020290374756e-05
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.3,
+      "other_axis": 1,
+      "boundary": 0.0,
+      "epsilon": 1e-06,
+      "max_leg_delta_rad": 1.1473894119262695e-06,
+      "max_wheel_delta_rad_s": 7.227063179016113e-06
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.3,
+      "other_axis": 1,
+      "boundary": 0.01,
+      "epsilon": 0.001,
+      "max_leg_delta_rad": 0.0010685324668884277,
+      "max_wheel_delta_rad_s": 0.005405060946941376
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.3,
+      "other_axis": 1,
+      "boundary": 0.01,
+      "epsilon": 0.0001,
+      "max_leg_delta_rad": 0.00010699033737182617,
+      "max_wheel_delta_rad_s": 0.000542961061000824
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.3,
+      "other_axis": 1,
+      "boundary": 0.01,
+      "epsilon": 1e-05,
+      "max_leg_delta_rad": 1.0669231414794922e-05,
+      "max_wheel_delta_rad_s": 5.461275577545166e-05
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.3,
+      "other_axis": 1,
+      "boundary": 0.01,
+      "epsilon": 1e-06,
+      "max_leg_delta_rad": 1.1324882507324219e-06,
+      "max_wheel_delta_rad_s": 6.593763828277588e-06
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.3,
+      "other_axis": 1,
+      "boundary": 0.02,
+      "epsilon": 0.001,
+      "max_leg_delta_rad": 0.0010434091091156006,
+      "max_wheel_delta_rad_s": 0.005463920533657074
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.3,
+      "other_axis": 1,
+      "boundary": 0.02,
+      "epsilon": 0.0001,
+      "max_leg_delta_rad": 0.00010448694229125977,
+      "max_wheel_delta_rad_s": 0.0005468353629112244
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.3,
+      "other_axis": 1,
+      "boundary": 0.02,
+      "epsilon": 1e-05,
+      "max_leg_delta_rad": 1.049041748046875e-05,
+      "max_wheel_delta_rad_s": 5.6177377700805664e-05
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.3,
+      "other_axis": 1,
+      "boundary": 0.02,
+      "epsilon": 1e-06,
+      "max_leg_delta_rad": 1.1026859283447266e-06,
+      "max_wheel_delta_rad_s": 8.828938007354736e-06
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.0,
+      "epsilon": 0.001,
+      "max_leg_delta_rad": 0.003451988101005554,
+      "max_wheel_delta_rad_s": 0.01446068286895752
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.0,
+      "epsilon": 0.0001,
+      "max_leg_delta_rad": 0.000345379114151001,
+      "max_wheel_delta_rad_s": 0.0014469213783740997
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.0,
+      "epsilon": 1e-05,
+      "max_leg_delta_rad": 3.457069396972656e-05,
+      "max_wheel_delta_rad_s": 0.00014495104551315308
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.0,
+      "epsilon": 1e-06,
+      "max_leg_delta_rad": 3.5017728805541992e-06,
+      "max_wheel_delta_rad_s": 1.605600118637085e-05
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.01,
+      "epsilon": 0.001,
+      "max_leg_delta_rad": 0.0031107664108276367,
+      "max_wheel_delta_rad_s": 0.014044567942619324
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.01,
+      "epsilon": 0.0001,
+      "max_leg_delta_rad": 0.00031113624572753906,
+      "max_wheel_delta_rad_s": 0.0014024227857589722
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.01,
+      "epsilon": 1e-05,
+      "max_leg_delta_rad": 3.11732292175293e-05,
+      "max_wheel_delta_rad_s": 0.00014023855328559875
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.01,
+      "epsilon": 1e-06,
+      "max_leg_delta_rad": 3.1888484954833984e-06,
+      "max_wheel_delta_rad_s": 1.4379620552062988e-05
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.02,
+      "epsilon": 0.001,
+      "max_leg_delta_rad": 0.005140364170074463,
+      "max_wheel_delta_rad_s": 0.04626888781785965
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.02,
+      "epsilon": 0.0001,
+      "max_leg_delta_rad": 0.0005163103342056274,
+      "max_wheel_delta_rad_s": 0.004652924835681915
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.02,
+      "epsilon": 1e-05,
+      "max_leg_delta_rad": 5.169212818145752e-05,
+      "max_wheel_delta_rad_s": 0.00046528875827789307
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.02,
+      "epsilon": 1e-06,
+      "max_leg_delta_rad": 5.125999450683594e-06,
+      "max_wheel_delta_rad_s": 4.809349775314331e-05
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.014552137502179978,
+      "epsilon": 0.001,
+      "max_leg_delta_rad": 0.002608686685562134,
+      "max_wheel_delta_rad_s": 0.014237649738788605
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.014552137502179978,
+      "epsilon": 0.0001,
+      "max_leg_delta_rad": 0.00028628110885620117,
+      "max_wheel_delta_rad_s": 0.0013629719614982605
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.014552137502179978,
+      "epsilon": 1e-05,
+      "max_leg_delta_rad": 2.9027462005615234e-05,
+      "max_wheel_delta_rad_s": 0.00013579614460468292
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.014552137502179978,
+      "epsilon": 1e-06,
+      "max_leg_delta_rad": 2.9206275939941406e-06,
+      "max_wheel_delta_rad_s": 1.4528632164001465e-05
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.030901572157476288,
+      "epsilon": 0.001,
+      "max_leg_delta_rad": 0.0018419921398162842,
+      "max_wheel_delta_rad_s": 0.012766048312187195
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.030901572157476288,
+      "epsilon": 0.0001,
+      "max_leg_delta_rad": 0.00018867850303649902,
+      "max_wheel_delta_rad_s": 0.0012379325926303864
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.030901572157476288,
+      "epsilon": 1e-05,
+      "max_leg_delta_rad": 1.9043684005737305e-05,
+      "max_wheel_delta_rad_s": 0.00012367963790893555
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.075,
+      "other_axis": 1,
+      "boundary": 0.030901572157476288,
+      "epsilon": 1e-06,
+      "max_leg_delta_rad": 1.9669532775878906e-06,
+      "max_wheel_delta_rad_s": 1.2684613466262817e-05
+    },
+    {
+      "primary_axis": 1,
+      "primary_command": 0.052,
+      "other_axis": 2,
+      "boundary": 0.01791647286716892,
+      "epsilon": 0.001,
+      "max_leg_delta_rad": 0.003395143896341324,
+      "max_wheel_delta_rad_s": 0.013848580420017242
+    },
+    {
+      "primary_axis": 1,
+      "primary_command": 0.052,
+      "other_axis": 2,
+      "boundary": 0.01791647286716892,
+      "epsilon": 0.0001,
+      "max_leg_delta_rad": 0.0003395788371562958,
+      "max_wheel_delta_rad_s": 0.0013863667845726013
+    },
+    {
+      "primary_axis": 1,
+      "primary_command": 0.052,
+      "other_axis": 2,
+      "boundary": 0.01791647286716892,
+      "epsilon": 1e-05,
+      "max_leg_delta_rad": 3.4052878618240356e-05,
+      "max_wheel_delta_rad_s": 0.0001391395926475525
+    },
+    {
+      "primary_axis": 1,
+      "primary_command": 0.052,
+      "other_axis": 2,
+      "boundary": 0.01791647286716892,
+      "epsilon": 1e-06,
+      "max_leg_delta_rad": 3.3937394618988037e-06,
+      "max_wheel_delta_rad_s": 1.2638047337532043e-05
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.15,
+      "other_axis": 1,
+      "boundary": 0.15,
+      "epsilon": 0.001,
+      "max_leg_delta_rad": 0.00046009570360183716,
+      "max_wheel_delta_rad_s": 0.00498846173286438
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.15,
+      "other_axis": 1,
+      "boundary": 0.15,
+      "epsilon": 0.0001,
+      "max_leg_delta_rad": 4.599243402481079e-05,
+      "max_wheel_delta_rad_s": 0.0004971027374267578
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.15,
+      "other_axis": 1,
+      "boundary": 0.15,
+      "epsilon": 1e-05,
+      "max_leg_delta_rad": 4.61190938949585e-06,
+      "max_wheel_delta_rad_s": 5.155801773071289e-05
+    },
+    {
+      "primary_axis": 2,
+      "primary_command": 0.15,
+      "other_axis": 1,
+      "boundary": 0.15,
+      "epsilon": 1e-06,
+      "max_leg_delta_rad": 4.6193599700927734e-07,
+      "max_wheel_delta_rad_s": 7.525086402893066e-06
+    }
+  ],
+  "clock_rule_checks": [
+    {
+      "commands": [
+        0.3,
+        0.0
+      ],
+      "variable_axis": 2,
+      "boundary": 0.0,
+      "epsilon": 0.001,
+      "rate_delta": 0.0,
+      "trigger_delta": 8.888562108566589e-11
+    },
+    {
+      "commands": [
+        0.3,
+        0.0
+      ],
+      "variable_axis": 2,
+      "boundary": 0.0,
+      "epsilon": 0.0001,
+      "rate_delta": 0.0,
+      "trigger_delta": 8.881784197001252e-15
+    },
+    {
+      "commands": [
+        0.3,
+        0.0
+      ],
+      "variable_axis": 2,
+      "boundary": 0.0,
+      "epsilon": 1e-05,
+      "rate_delta": 0.0,
+      "trigger_delta": 0.0
+    },
+    {
+      "commands": [
+        0.3,
+        0.0
+      ],
+      "variable_axis": 2,
+      "boundary": 0.0,
+      "epsilon": 1e-06,
+      "rate_delta": 0.0,
+      "trigger_delta": 0.0
+    },
+    {
+      "commands": [
+        0.3,
+        0.01
+      ],
+      "variable_axis": 2,
+      "boundary": 0.01,
+      "epsilon": 0.001,
+      "rate_delta": 0.0008559250755806325,
+      "trigger_delta": 7.141526083831451e-07
+    },
+    {
+      "commands": [
+        0.3,
+        0.01
+      ],
+      "variable_axis": 2,
+      "boundary": 0.01,
+      "epsilon": 0.0001,
+      "rate_delta": 8.559422490650448e-05,
+      "trigger_delta": 7.072411972730563e-08
+    },
+    {
+      "commands": [
+        0.3,
+        0.01
+      ],
+      "variable_axis": 2,
+      "boundary": 0.01,
+      "epsilon": 1e-05,
+      "rate_delta": 8.559504480309954e-06,
+      "trigger_delta": 7.071787766488313e-09
+    },
+    {
+      "commands": [
+        0.3,
+        0.01
+      ],
+      "variable_axis": 2,
+      "boundary": 0.01,
+      "epsilon": 1e-06,
+      "rate_delta": 8.561497004677676e-07,
+      "trigger_delta": 7.073426289139206e-10
+    },
+    {
+      "commands": [
+        0.3,
+        0.02
+      ],
+      "variable_axis": 2,
+      "boundary": 0.02,
+      "epsilon": 0.001,
+      "rate_delta": 0.0017005075422891203,
+      "trigger_delta": 5.577222259689485e-06
+    },
+    {
+      "commands": [
+        0.3,
+        0.02
+      ],
+      "variable_axis": 2,
+      "boundary": 0.02,
+      "epsilon": 0.0001,
+      "rate_delta": 0.0001700541291014268,
+      "trigger_delta": 5.564148761183496e-07
+    },
+    {
+      "commands": [
+        0.3,
+        0.02
+      ],
+      "variable_axis": 2,
+      "boundary": 0.02,
+      "epsilon": 1e-05,
+      "rate_delta": 1.700478387745008e-05,
+      "trigger_delta": 5.5638116169820506e-08
+    },
+    {
+      "commands": [
+        0.3,
+        0.02
+      ],
+      "variable_axis": 2,
+      "boundary": 0.02,
+      "epsilon": 1e-06,
+      "rate_delta": 1.7009534403200632e-06,
+      "trigger_delta": 5.5653641140018806e-09
+    },
+    {
+      "commands": [
+        0.15,
+        0.15
+      ],
+      "variable_axis": 1,
+      "boundary": 0.15,
+      "epsilon": 0.001,
+      "rate_delta": 0.013953657079259552,
+      "trigger_delta": 7.911352329997845e-06
+    },
+    {
+      "commands": [
+        0.15,
+        0.15
+      ],
+      "variable_axis": 1,
+      "boundary": 0.15,
+      "epsilon": 0.0001,
+      "rate_delta": 0.00139531357340128,
+      "trigger_delta": 7.989005237907243e-08
+    },
+    {
+      "commands": [
+        0.15,
+        0.15
+      ],
+      "variable_axis": 1,
+      "boundary": 0.15,
+      "epsilon": 1e-05,
+      "rate_delta": 0.00013952098453628992,
+      "trigger_delta": 7.996997508641357e-10
+    },
+    {
+      "commands": [
+        0.15,
+        0.15
+      ],
+      "variable_axis": 1,
+      "boundary": 0.15,
+      "epsilon": 1e-06,
+      "rate_delta": 1.4035270140100309e-05,
+      "trigger_delta": 7.973982585340877e-12
+    },
+    {
+      "commands": [
+        0.075,
+        0.025
+      ],
+      "variable_axis": 1,
+      "boundary": 0.025,
+      "epsilon": 0.001,
+      "rate_delta": 0.0,
+      "trigger_delta": 0.0
+    },
+    {
+      "commands": [
+        0.075,
+        0.025
+      ],
+      "variable_axis": 1,
+      "boundary": 0.025,
+      "epsilon": 0.0001,
+      "rate_delta": 0.0,
+      "trigger_delta": 0.0
+    },
+    {
+      "commands": [
+        0.075,
+        0.025
+      ],
+      "variable_axis": 1,
+      "boundary": 0.025,
+      "epsilon": 1e-05,
+      "rate_delta": 0.0,
+      "trigger_delta": 0.0
+    },
+    {
+      "commands": [
+        0.075,
+        0.025
+      ],
+      "variable_axis": 1,
+      "boundary": 0.025,
+      "epsilon": 1e-06,
+      "rate_delta": 0.0,
+      "trigger_delta": 0.0
+    }
+  ],
+  "software_continuity_passed": true,
+  "closed_loop_monotonicity_not_inferred": true
+}

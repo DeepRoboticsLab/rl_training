@@ -1,0 +1,8 @@
+{
+  "frames": 12200,
+  "fresh_gpp_build": true,
+  "trace_bitexact_to_frozen_startup_new_csv": true,
+  "header_sha256": "1088d21d6a75eac63165500692e4ee4cde6b45f7bfe87c52646353f08f608aac",
+  "source_sha256": "c7050057bc58befd2fdb4e00ef0631699e0d12a2967861946265091b0a91d477",
+  "robot_connected": false
+}

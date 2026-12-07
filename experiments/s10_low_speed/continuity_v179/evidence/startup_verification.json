@@ -1,0 +1,8 @@
+{
+  "nonzero_command_from_first_frame": true,
+  "protected005_startup_native_frames": 200,
+  "bitexact_to_previous_v3_model_and_SDK": true,
+  "v4_Python_Torch_Cpp_activation_s": 3.0,
+  "legacy_Python_activation_unchanged": true,
+  "pass": true
+}

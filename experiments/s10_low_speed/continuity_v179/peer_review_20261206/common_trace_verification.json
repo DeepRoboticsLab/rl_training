@@ -1,0 +1,60 @@
+{
+  "comparisons": [
+    {
+      "case": "x_common",
+      "controller": "assist",
+      "exact_trace": true,
+      "max_abs_error": 0.0
+    },
+    {
+      "case": "x_common",
+      "controller": "coordination",
+      "exact_trace": true,
+      "max_abs_error": 0.0
+    },
+    {
+      "case": "x_common",
+      "controller": "v120",
+      "exact_trace": true,
+      "max_abs_error": 0.0
+    },
+    {
+      "case": "y_common",
+      "controller": "assist",
+      "exact_trace": true,
+      "max_abs_error": 0.0
+    },
+    {
+      "case": "y_common",
+      "controller": "coordination",
+      "exact_trace": true,
+      "max_abs_error": 0.0
+    },
+    {
+      "case": "y_common",
+      "controller": "v120",
+      "exact_trace": true,
+      "max_abs_error": 0.0
+    },
+    {
+      "case": "yaw_common",
+      "controller": "assist",
+      "exact_trace": true,
+      "max_abs_error": 0.0
+    },
+    {
+      "case": "yaw_common",
+      "controller": "coordination",
+      "exact_trace": true,
+      "max_abs_error": 0.0
+    },
+    {
+      "case": "yaw_common",
+      "controller": "v120",
+      "exact_trace": true,
+      "max_abs_error": 0.0
+    }
+  ],
+  "all_exact": true,
+  "archive_sha256": "5a762eccb8e06adc89aa44cafd1c0343d236db3f0aa7fd687dee3aa3149d50c5"
+}

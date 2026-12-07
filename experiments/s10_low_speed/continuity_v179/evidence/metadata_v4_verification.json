@@ -1,0 +1,132 @@
+{
+  "v4_valid_load": true,
+  "old_v3_SDK_rejects_v4": true,
+  "negative_cases": [
+    {
+      "case": "missing_rule",
+      "rejected": true,
+      "message": "Version4 requires a supported command-dominance rule\n"
+    },
+    {
+      "case": "wrong_rule",
+      "rejected": true,
+      "message": "Version4 requires a supported command-dominance rule\n"
+    },
+    {
+      "case": "v3_layout_v4_contract",
+      "rejected": true,
+      "message": "Unsupported S10 runtime contract\n"
+    },
+    {
+      "case": "v3_contract_v4_layout",
+      "rejected": true,
+      "message": "Unsupported S10 runtime contract\n"
+    },
+    {
+      "case": "missing_contract",
+      "rejected": true,
+      "message": "Versioned history requires the continuous-clock contract\n"
+    },
+    {
+      "case": "missing_fraction",
+      "rejected": true,
+      "message": "Missing continuous-clock metadata\n"
+    },
+    {
+      "case": "nan_fraction",
+      "rejected": true,
+      "message": "Nonfinite continuous-clock metadata\n"
+    },
+    {
+      "case": "negative_fraction",
+      "rejected": true,
+      "message": "Invalid version3 cadence domain or schedule\n"
+    },
+    {
+      "case": "fraction_above1",
+      "rejected": true,
+      "message": "Invalid version3 cadence domain or schedule\n"
+    },
+    {
+      "case": "wrong_reference",
+      "rejected": true,
+      "message": "Invalid version3 cadence domain or schedule\n"
+    },
+    {
+      "case": "wrong_begin",
+      "rejected": true,
+      "message": "Invalid version3 cadence domain or schedule\n"
+    },
+    {
+      "case": "wrong_end",
+      "rejected": true,
+      "message": "Invalid version3 cadence domain or schedule\n"
+    },
+    {
+      "case": "ratio_below1",
+      "rejected": true,
+      "message": "Invalid version3 cadence domain or schedule\n"
+    },
+    {
+      "case": "ratio_above6",
+      "rejected": true,
+      "message": "Invalid version3 cadence domain or schedule\n"
+    },
+    {
+      "case": "power_below",
+      "rejected": true,
+      "message": "Invalid version3 cadence domain or schedule\n"
+    },
+    {
+      "case": "power_above",
+      "rejected": true,
+      "message": "Invalid version3 cadence domain or schedule\n"
+    },
+    {
+      "case": "infinite_power",
+      "rejected": true,
+      "message": "Nonfinite continuous-clock metadata\n"
+    },
+    {
+      "case": "missing_continuous_clock",
+      "rejected": true,
+      "message": "Versioned history requires the continuous-clock contract\n"
+    },
+    {
+      "case": "missing_recovery_rule",
+      "rejected": true,
+      "message": "Yaw-priority recovery requires its explicit dominance rule\n"
+    },
+    {
+      "case": "wrong_recovery_rule",
+      "rejected": true,
+      "message": "Yaw-priority recovery requires its explicit dominance rule\n"
+    },
+    {
+      "case": "missing_yaw_trigger",
+      "rejected": true,
+      "message": "Missing continuous-clock metadata\n"
+    },
+    {
+      "case": "nan_yaw_trigger",
+      "rejected": true,
+      "message": "Nonfinite continuous-clock metadata\n"
+    },
+    {
+      "case": "invalid_yaw_settle",
+      "rejected": true,
+      "message": "Invalid yaw-priority recovery limits\n"
+    },
+    {
+      "case": "invalid_yaw_softstop",
+      "rejected": true,
+      "message": "Invalid yaw-priority recovery limits\n"
+    },
+    {
+      "case": "dominance_marker_on_v3",
+      "rejected": true,
+      "message": "Command dominance requires version4 history\n"
+    }
+  ],
+  "pass": true
+}

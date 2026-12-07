@@ -1,0 +1,12 @@
+{
+  "factory": {
+    "reference_heightmap_was_not_recorded": true,
+    "terrain_generation_configuration_equal": true,
+    "direct_heightmap_equality_not_claimed": true
+  },
+  "v120": {
+    "heightmap_max_abs_difference_m": 0.0,
+    "tiles": 15,
+    "same_coordinates_and_terrain_names": true
+  }
+}

@@ -1,0 +1,63 @@
+actor:
+  activation: elu
+  baseline_path: /home/boomy/s10_low_speed/sdk_deploy/src/S10_sdk_deploy/policy/policy.onnx
+  class_name: s10_actor_round172:NativeRsl
+  distribution_cfg:
+    class_name: s10_actor_round172:ConditionalGaussianDistribution
+    init_std: 0.06
+    std_type: log
+  hidden_dims:
+  - 512
+  - 256
+  - 128
+  obs_normalization: false
+  source_path: /home/boomy/s10_low_speed/runs/round169_preserved_balanced/model_2500.pt
+algorithm:
+  class_name: PPO
+  clip_param: 0.2
+  desired_kl: 0.01
+  entropy_coef: 0.0
+  gamma: 0.997
+  lam: 0.99
+  learning_rate: 3.0e-05
+  max_grad_norm: 1.0
+  normalize_advantage_per_mini_batch: false
+  num_learning_epochs: 5
+  num_mini_batches: 4
+  optimizer: adam
+  rnd_cfg: null
+  schedule: fixed
+  share_cnn_encoders: false
+  symmetry_cfg: null
+  use_clipped_value_loss: false
+  value_loss_coef: 1.0
+check_for_nan: true
+class_name: OnPolicyRunner
+clip_actions: 100
+critic:
+  activation: elu
+  class_name: MLPModel
+  hidden_dims:
+  - 256
+  - 128
+  - 64
+  obs_normalization: false
+device: cuda:0
+empirical_normalization: false
+experiment_name: deeprobotics_s10_rough
+load_checkpoint: model_.*.pt
+load_run: .*
+logger: tensorboard
+max_iterations: 50000
+neptune_project: isaaclab
+num_steps_per_env: 96
+obs_groups:
+  actor:
+  - policy
+  critic:
+  - critic
+resume: false
+run_name: ''
+save_interval: 50
+seed: 172701
+wandb_project: isaaclab

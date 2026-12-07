@@ -1,0 +1,265 @@
+{
+  "date_local": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "repositories": [
+    {
+      "forum": "https://developer.deeprobotics.cn/community/t/1-s10/349",
+      "user": "pengwc",
+      "repository": "https://github.com/ibh4/s10-low-speed-assist",
+      "commit": "be5bc399988761ffe1e0f008415a304314c7e6db",
+      "directory": "assist",
+      "files": [
+        {
+          "path": "docs/SUBMISSION_POST.md",
+          "bytes": 6535,
+          "sha256": "4134923d12eeed57ff813c2b2631dbbc0ad49b44892c2d79a8475477855e77a7"
+        },
+        {
+          "path": "docs/SUBMISSION_REPORT.md",
+          "bytes": 15870,
+          "sha256": "2399cd6998f8da4f1bbb99329bff8ee12f3a86df13e2548c66c2763b29a1a482"
+        },
+        {
+          "path": "evidence/all_trials.csv",
+          "bytes": 9104,
+          "sha256": "88354a73dd906d306a0df00a1cb5885ea536db8f4c742b0e9f4edadb45f956e5"
+        },
+        {
+          "path": "evidence/figures/fig1_response_curve.png",
+          "bytes": 92862,
+          "sha256": "a95bf3fef4472f8415c90950ca88f4ab5f425bb804ef5a1bcf1066a113386d4e"
+        },
+        {
+          "path": "evidence/figures/fig2_target_vs_measured.png",
+          "bytes": 41037,
+          "sha256": "a1d68cbb544a7718a74ea148689ae4cf1b8eac9a51d585cdd2ea1c14862c7da2"
+        },
+        {
+          "path": "evidence/figures/fig3_time_series.png",
+          "bytes": 92286,
+          "sha256": "b4986f073b1071c071d3683dd3f08b52128e26abe09bbedfa8b8830cfe1ab542"
+        },
+        {
+          "path": "evidence/figures/fig4_torque_attitude.png",
+          "bytes": 53278,
+          "sha256": "73bbfe4e0dbc492ae2333089ae312266b72dca1584b0cb1603535f277e2d4b0d"
+        },
+        {
+          "path": "evidence/figures/fig5_scene_robustness.png",
+          "bytes": 64325,
+          "sha256": "587b93c8b2f34810e122cf2f9fe965bb5a3a264a9b23ec0792ad3002f201fd85"
+        },
+        {
+          "path": "evidence/summary.csv",
+          "bytes": 6023,
+          "sha256": "9ce3dc470e60880a380336c706ebf43fd3be6192433ed41ad46b57bab1f19a6b"
+        },
+        {
+          "path": "evidence/summary_by_condition.csv",
+          "bytes": 4188,
+          "sha256": "1ba85409de79788abe47951e3c05592858eef8427be42a175b69452f24da196b"
+        },
+        {
+          "path": "patch/experiment_instrumentation.diff",
+          "bytes": 9051,
+          "sha256": "7999393868ff9c0aa9f8b0e0918c3acf1d9d880936a6cc616dd2c881119d298e"
+        },
+        {
+          "path": "patch/solution_low_speed_assist_v2.diff",
+          "bytes": 2084,
+          "sha256": "6048769b6979eb7cc68aeb38fecf046a6cae0c97a5a55c14611468b6ce52b320"
+        },
+        {
+          "path": "README.md",
+          "bytes": 8130,
+          "sha256": "4205e97a89adb03c83d367fec7f1fb1970a712f5ec82a7c8530c9646a43ce4fb"
+        },
+        {
+          "path": "reproduce.sh",
+          "bytes": 771,
+          "sha256": "f22a7e3291e0d02b3826fee3c473e64e69b381e1a5dc59d1f23533f199f7f638"
+        },
+        {
+          "path": "scripts/aggregate_final.py",
+          "bytes": 3401,
+          "sha256": "94062e0c1f0c4669e8708889de2bf5d23f8a4913fba84f6242e494bf07ddd2a2"
+        },
+        {
+          "path": "scripts/analyze_run.py",
+          "bytes": 4734,
+          "sha256": "2a7632358c606be15422dde85f775695c11ee453d690ba4a644bfe7f86d96c4d"
+        },
+        {
+          "path": "scripts/plot_final.py",
+          "bytes": 9218,
+          "sha256": "5d03bee100413255db6b4112a3ae0c853bc531e2ce99fd82a68c81e18f817a59"
+        },
+        {
+          "path": "scripts/run_trial.py",
+          "bytes": 4942,
+          "sha256": "a72d15d6cb24014ecbeb222818d3f99c757e25e116ce34d21c67ca34a23be165"
+        },
+        {
+          "path": "scripts/run_trial.sh",
+          "bytes": 375,
+          "sha256": "988826c18e88c25b60a1d26f1a6cbe40dbde52e1dc3e71e260a95779c7143963"
+        }
+      ]
+    },
+    {
+      "forum": "https://developer.deeprobotics.cn/community/t/1-s10-mujoco/353",
+      "user": "xuhang",
+      "repository": "https://github.com/HangXu1008/s10-low-speed-coordination",
+      "commit": "8232a5df3eb85901906c4d9c798e0231c8db5483",
+      "directory": "coordination",
+      "files": [
+        {
+          "path": "LICENSE-sdk_deploy.txt",
+          "bytes": 1530,
+          "sha256": "1f7b3ffeb82384f28184f24fb6ddcb851ebfd11a795d5a49a35f3f755e010697"
+        },
+        {
+          "path": "README.md",
+          "bytes": 4971,
+          "sha256": "d9cb232d19bd731fc7ebfd7c11af70ee80fd2d096c3aa84128519aca8a938abb"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 81,
+          "sha256": "f974400f14899ddd89d1fd7b03686140aa4db8b2141cf390f4be134ea8a79393"
+        },
+        {
+          "path": "s10-low-speed-sim.zip",
+          "bytes": 5563129,
+          "sha256": "e38b600e65642ab0338f2c77d78d8d6f086db6d3d41cebdd980ba3710304752b"
+        },
+        {
+          "path": "s10_lateral_sim_trial/compare.py",
+          "bytes": 12467,
+          "sha256": "5456031a7ef267f05cdb8a36b996a37db90aea2ca8d2a9fed8a7f744a6ffa55f"
+        },
+        {
+          "path": "s10_lateral_sim_trial/coordinator.py",
+          "bytes": 13633,
+          "sha256": "eeb8e7fdb7aa6c8a4da642c6438d99baefe19437c590b1c2f929e15164f881fe"
+        },
+        {
+          "path": "s10_lateral_sim_trial/render.py",
+          "bytes": 17246,
+          "sha256": "d5c2b06969fe54fc86fb5254e0aafc720a6298a2561772aa68e0d5241c36f03a"
+        },
+        {
+          "path": "s10_lateral_sim_trial/render_all.py",
+          "bytes": 13358,
+          "sha256": "9d128d4c84f5f109ea6fe76deca5beaaef0540f91706703f3e9f98ce0d4fc524"
+        },
+        {
+          "path": "s10_lateral_sim_trial/results/baseline.csv",
+          "bytes": 586752,
+          "sha256": "cb84e0e46ca35c26a4ced9ff3e5127d8eae0ad01e9638d833070ecea53b61495"
+        },
+        {
+          "path": "s10_lateral_sim_trial/results/baseline.npz",
+          "bytes": 136362,
+          "sha256": "e1c1dd99bcd83c47aa6fc8de63d48ce17e1c5288b7ca0429aa015d5d6065724e"
+        },
+        {
+          "path": "s10_lateral_sim_trial/results/coordinated.csv",
+          "bytes": 615725,
+          "sha256": "30cf4c8256064fe9a1d4f8ac06f5fead3a79e5cdca5fe19b53b18e2275ce06d7"
+        },
+        {
+          "path": "s10_lateral_sim_trial/results/coordinated.npz",
+          "bytes": 140018,
+          "sha256": "5e5645d263ddfb1ba36432f056a7301f14cbd11ade4d78398f03643cae9f9bab"
+        },
+        {
+          "path": "s10_lateral_sim_trial/results/summary.json",
+          "bytes": 2246,
+          "sha256": "13f255ebaaa7a2df14ac004c86bb1259c8565cb7d3a301181b7bc8930b24e27e"
+        },
+        {
+          "path": "s10_lateral_sim_trial/results_forward/baseline.csv",
+          "bytes": 587580,
+          "sha256": "817dbb4af7cf4eed891ed8bae786f13704ccc4caec8e7f3f22a913d5c69cfc02"
+        },
+        {
+          "path": "s10_lateral_sim_trial/results_forward/baseline.npz",
+          "bytes": 136573,
+          "sha256": "bc653fb4b1ec017a8f0b765f85f8f03700c9c585474716ce90bd48f9bd206c85"
+        },
+        {
+          "path": "s10_lateral_sim_trial/results_forward/coordinated.csv",
+          "bytes": 653689,
+          "sha256": "ddd2d364d3a81933ce13d78e6ca8213f75d7283993ca20ae187ef7f5ba2e95f7"
+        },
+        {
+          "path": "s10_lateral_sim_trial/results_forward/coordinated.npz",
+          "bytes": 135865,
+          "sha256": "4ae645965cff284d5bcdd2064693f0591d54d33ff0f439cb14a216199e709201"
+        },
+        {
+          "path": "s10_lateral_sim_trial/results_forward/summary.json",
+          "bytes": 2519,
+          "sha256": "9aff4c6ea222f13057a1f2a6536e0b332467f8bf90cf57d5d30c4ccc684f8981"
+        },
+        {
+          "path": "s10_lateral_sim_trial/results_yaw/baseline.csv",
+          "bytes": 586725,
+          "sha256": "511d6a31f861ec1604ed8ff4497a2f3c19cfad464e41612c92a55543e00d94dc"
+        },
+        {
+          "path": "s10_lateral_sim_trial/results_yaw/baseline.npz",
+          "bytes": 136277,
+          "sha256": "bbb5de8c48a9ec937de6e1612fce23f02c2f3dd130f9007deeb4c6fe01fac4be"
+        },
+        {
+          "path": "s10_lateral_sim_trial/results_yaw/coordinated.csv",
+          "bytes": 616636,
+          "sha256": "5a66b7f2819358fb39f0182fcedfb3f2559bbf27d644b3f0692e2b4389c294dd"
+        },
+        {
+          "path": "s10_lateral_sim_trial/results_yaw/coordinated.npz",
+          "bytes": 139809,
+          "sha256": "82cb558ad3a5ae47a88773a7034a161d0d57d49506094811aa34b84fab07cba4"
+        },
+        {
+          "path": "s10_lateral_sim_trial/results_yaw/summary.json",
+          "bytes": 2561,
+          "sha256": "905a0c9df8fb7a2fc2156735f0c154fc1248d590bae16b53580f825913de9644"
+        },
+        {
+          "path": "s10_lateral_sim_trial/s10-all-low-speed-comparison.gif",
+          "bytes": 3511216,
+          "sha256": "0105e2b7b39b67ddfb34d96bf16f26e04de669f5a30efc580f1d0bb98f03081d"
+        },
+        {
+          "path": "s10_lateral_sim_trial/s10-control-block-diagram.png",
+          "bytes": 420118,
+          "sha256": "a871106488aa38bfd6c9c26e6c9043b4eac96963bbc472a20f86d220812bd63c"
+        },
+        {
+          "path": "s10_lateral_sim_trial/speed-sweep.csv",
+          "bytes": 30161,
+          "sha256": "a3838a945bdeb42a17a3567aa2702d51715e18df85c1f9a6ab72af33657b46a5"
+        },
+        {
+          "path": "s10_lateral_sim_trial/speed_sweep.py",
+          "bytes": 3769,
+          "sha256": "af799bf8c8d6df8a9fa895d17c76a6c6703ab0c0575097552a5f3f9a1c03a329"
+        }
+      ]
+    }
+  ],
+  "forum_search": {
+    "query": "S10 低速",
+    "other_task1_topics_found": [
+      349,
+      353
+    ],
+    "search_snapshot": "search.json",
+    "latest_snapshot": "forum_latest.json"
+  },
+  "official_task": "https://developer.deeprobotics.cn/community/t/1-20-000-s10/336",
+  "release_zip_sha256": "c5c92e73afc56bc3fd01f822678b08141a376de735e61cd5b7be8dcfc842703b"
+}

@@ -1,0 +1,74 @@
+{
+  "status": "peer_submissions_reviewed_and_retested",
+  "date_local": "2026-12-06",
+  "verified_at": "2026-12-06T22:40:30.070055+08:00",
+  "other_public_task1_submissions": [
+    {
+      "forum": "https://developer.deeprobotics.cn/community/t/1-s10/349",
+      "user": "pengwc",
+      "repository": "https://github.com/ibh4/s10-low-speed-assist",
+      "commit": "be5bc399988761ffe1e0f008415a304314c7e6db",
+      "directory": "assist"
+    },
+    {
+      "forum": "https://developer.deeprobotics.cn/community/t/1-s10-mujoco/353",
+      "user": "xuhang",
+      "repository": "https://github.com/HangXu1008/s10-low-speed-coordination",
+      "commit": "8232a5df3eb85901906c4d9c798e0231c8db5483",
+      "directory": "coordination"
+    }
+  ],
+  "source_inventory": "source_inventory.json",
+  "author_coordination_new_simulation_runs": 20,
+  "author_coordination_max_mean_error": 1.1999315430166746e-10,
+  "assist_recalculated_raw_trials": 30,
+  "assist_summary_max_displacement_error": 4.984095680338196e-07,
+  "assist_native_synthetic_samples": 900,
+  "assist_native_target_difference": 0,
+  "matched_new_simulation_runs": 84,
+  "matched_positive_response_cases_per_peer": 9,
+  "matched_standard_falls": 0,
+  "matched_extended_falls": 0,
+  "all_matched_initial_physics_hashes_equal": true,
+  "common_speed_trace_comparisons_exact": 9,
+  "results_archive": "retest_results.tgz",
+  "results_archive_sha256": "5a762eccb8e06adc89aa44cafd1c0343d236db3f0aa7fd687dee3aa3149d50c5",
+  "environment": {
+    "python": "3.11.15",
+    "platform": "Linux-7.0.0-28-generic-x86_64-with-glibc2.39",
+    "mujoco": "4.1.0",
+    "onnxruntime": "1.32.0",
+    "numpy": "1.26.0",
+    "scipy": "1.15.3",
+    "harness_sha256": "0d1dfaa4a0c2dc2dcc463d06882e7c337a75b39e606923bead3526f7033b019b",
+    "command_units": "SI; assist converts through SDK scales then applies original patch",
+    "coordination_privileged_inputs": true,
+    "official_acceptance": false
+  },
+  "author_environment": {
+    "python": "3.11.15",
+    "platform": "Linux-7.0.0-28-generic-x86_64-with-glibc2.39",
+    "mujoco": "3.5.0",
+    "onnxruntime": "1.31.1",
+    "numpy": "2.4.2",
+    "scipy": "1.17.1",
+    "policy_sha256": "92db62c118c4ebad3da8bfedb89691f8caae8803966b472b4ce541e1a32f2d0d",
+    "source_compare_sha256": "5456031a7ef267f05cdb8a36b996a37db90aea2ca8d2a9fed8a7f744a6ffa55f",
+    "source_coordinator_sha256": "eeb8e7fdb7aa6c8a4da642c6438d99baefe19437c590b1c2f929e15164f881fe",
+    "qualification": "Author functions and package versions unchanged; Linux/Python3.11 instead of author Windows/Python3.12.7."
+  },
+  "limitations": [
+    "Assist full original ROS2 Humble workflow was not rerun; authored fixed paths and startup differ. Data recalculation, patch compilation and new matched offline physics are distinct checks.",
+    "Author coordination replay used exact declared library versions but Linux/Python3.11 rather than Windows/Python3.12.7.",
+    "Unified comparison uses MuJoCo4.1.0 with common initial state, noise seed and clipped actuator dynamics; different from authors original warmup and duration.",
+    "Coordination retains privileged MuJoCo pose/COM/contact-force dependencies. It is not a verified native sensor-only deployment.",
+    "Only default-spawn SDK track runs were checked; no complete 300-case obstacle matrix for peers. No obstacle acceptance conclusion.",
+    "These fixed tests establish neither broad statistical superiority nor actual gait appearance/temperature acceptance. >0.01 is only a supplemental engineering screen, not an official tracking tolerance."
+  ],
+  "official_acceptance": false,
+  "robot_connected": false,
+  "physical_temperature_measured": false,
+  "current_published_candidate_changed": false,
+  "new_public_posts_or_PR_updates": false,
+  "report": "report.html"
+}

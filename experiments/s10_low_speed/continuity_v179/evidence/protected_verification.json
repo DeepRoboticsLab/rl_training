@@ -1,0 +1,12 @@
+{
+  "tag": "round179_yaw_priority",
+  "parent": "round172_official2599",
+  "protected005_clock_axis_frames": 18000,
+  "protected_clock_bitexact": true,
+  "phase_error": 0.0,
+  "neural_state_checks": 900,
+  "protected005_actions_bitexact": true,
+  "pure_axis_action_max_error": 0.0,
+  "pure_axis_clock_high_speeds_changed_by_recovery": true,
+  "pass": true
+}
