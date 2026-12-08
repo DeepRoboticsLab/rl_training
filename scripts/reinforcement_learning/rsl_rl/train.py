@@ -44,6 +44,12 @@ parser.add_argument(
     default=None,
     help="Optional path to an exported ONNX policy to warm-start actor MLP weights.",
 )
+parser.add_argument(
+    "--critic_warmup_iters",
+    type=int,
+    default=0,
+    help="Optional number of initial PPO iterations to train only the critic while keeping the actor frozen.",
+)
 # append RSL-RL cli arguments
 cli_args.add_rsl_rl_args(parser)
 # append AppLauncher cli args
@@ -216,7 +222,29 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
     dump_yaml(os.path.join(log_dir, "params", "agent.yaml"), agent_cfg)
     
     # run training
-    runner.learn(num_learning_iterations=agent_cfg.max_iterations, init_at_random_ep_len=True)
+    if args_cli.critic_warmup_iters > 0:
+        for p in runner.alg.actor.parameters():
+            p.requires_grad_(False)
+        orig_lr = runner.alg.learning_rate
+        orig_schedule = runner.alg.schedule
+        runner.alg.schedule = "fixed"
+        runner.alg.learning_rate = 1e-3
+        for pg in runner.alg.optimizer.param_groups:
+            pg["lr"] = 1e-3
+        print(f"[INFO]: Critic warmup for {args_cli.critic_warmup_iters} iters with frozen actor (lr=1e-3).")
+        runner.learn(num_learning_iterations=args_cli.critic_warmup_iters, init_at_random_ep_len=True)
+        for p in runner.alg.actor.parameters():
+            p.requires_grad_(True)
+        runner.alg.schedule = orig_schedule
+        runner.alg.learning_rate = orig_lr
+        runner.alg.optimizer = torch.optim.Adam(
+            list(runner.alg.actor.parameters()) + list(runner.alg.critic.parameters()),
+            lr=orig_lr,
+        )
+        print(f"[INFO]: Critic warmup finished ({args_cli.critic_warmup_iters} iters); unfreezing actor for joint PPO (lr={orig_lr}).")
+        runner.learn(num_learning_iterations=agent_cfg.max_iterations, init_at_random_ep_len=False)
+    else:
+        runner.learn(num_learning_iterations=agent_cfg.max_iterations, init_at_random_ep_len=True)
 
     # close the simulator
     env.close()

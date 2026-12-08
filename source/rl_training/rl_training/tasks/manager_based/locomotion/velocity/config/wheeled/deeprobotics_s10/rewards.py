@@ -165,3 +165,17 @@ def low_speed_directional_progress(
     prog_z = torch.clamp(ratio_z, -0.5, 1.2) * win_z
 
     return prog_xy + prog_z
+
+
+def zero_cmd_wheel_vel_l2(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    command_threshold: float = 0.02,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Penalize wheel spinning only when all commanded velocity components are near zero."""
+    asset = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_command(command_name)
+    cmd_norm = torch.linalg.norm(cmd[:, :2], dim=1) + torch.abs(cmd[:, 2])
+    wheel_vel_l2 = torch.sum(torch.square(asset.data.joint_vel[:, asset_cfg.joint_ids]), dim=1)
+    return wheel_vel_l2 * (cmd_norm < command_threshold).float()
