@@ -38,6 +38,12 @@ parser.add_argument("--max_iterations", type=int, default=None, help="RL Policy 
 parser.add_argument(
     "--distributed", action="store_true", default=False, help="Run training with multiple GPUs or nodes."
 )
+parser.add_argument(
+    "--init_actor_from_onnx",
+    type=str,
+    default=None,
+    help="Optional path to an exported ONNX policy to warm-start actor MLP weights.",
+)
 # append RSL-RL cli arguments
 cli_args.add_rsl_rl_args(parser)
 # append AppLauncher cli args
@@ -196,6 +202,14 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
         print(f"[INFO]: Loading model checkpoint from: {resume_path}")
         # load previously trained model
         runner.load(resume_path)
+    elif args_cli.init_actor_from_onnx is not None:
+        tools_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "tools"))
+        if tools_dir not in sys.path:
+            sys.path.append(tools_dir)
+        from init_s10_from_onnx import load_actor_from_onnx_into_runner
+
+        print(f"[INFO]: Warm-starting actor MLP weights from ONNX: {args_cli.init_actor_from_onnx}")
+        load_actor_from_onnx_into_runner(runner, args_cli.init_actor_from_onnx, device=agent_cfg.device)
 
     # dump the configuration into log-directory
     dump_yaml(os.path.join(log_dir, "params", "env.yaml"), env_cfg)
