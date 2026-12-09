@@ -331,8 +331,9 @@ DEEPROBOTICS_S10_CFG = ArticulationCfg(
     init_state=ArticulationCfg.InitialStateCfg(
         pos=(0.0, 0.0, 0.8),
         joint_pos={
-            "[f,h]l_hipx.*": 0.1,
-            "[f,h]r_hipx.*": -0.1,
+            # Aligned with sdk_deploy/src/S10_sdk_deploy/run_policy/s10_policy_runner.hpp (±0.05 rad)
+            "[f,h]l_hipx.*": 0.05,
+            "[f,h]r_hipx.*": -0.05,
             "f[l,r]_hipy_joint": -0.35,
             "h[l,r]_hipy_joint": 0.35,
             "f[l,r]_knee_joint": 0.65,
@@ -351,7 +352,7 @@ DEEPROBOTICS_S10_CFG = ArticulationCfg(
             velocity_limit_sim=1e7,
             stiffness=80.0,
             damping=2.0,
-            friction=0.0,
+            friction=0.15,
             min_delay=0,
             max_delay=5,
             motor_strength=(0.8, 1.1),
@@ -367,7 +368,7 @@ DEEPROBOTICS_S10_CFG = ArticulationCfg(
             velocity_limit_sim=1e7,
             stiffness=0.0,
             damping=0.8,
-            friction=0.0,
+            friction=0.10,
             min_delay=0,
             max_delay=3,
             motor_strength=(0.8, 1.1),
