@@ -179,3 +179,30 @@ def zero_cmd_wheel_vel_l2(
     cmd_norm = torch.linalg.norm(cmd[:, :2], dim=1) + torch.abs(cmd[:, 2])
     wheel_vel_l2 = torch.sum(torch.square(asset.data.joint_vel[:, asset_cfg.joint_ids]), dim=1)
     return wheel_vel_l2 * (cmd_norm < command_threshold).float()
+
+
+def low_speed_cross_axis_penalty(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    min_cmd: float = 0.02,
+    max_cmd: float = 0.20,
+    lin_std: float = 0.035,
+    ang_std: float = 0.025,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Penalize unintended orthogonal velocity/yaw coupling during pure single-axis low-speed commands."""
+    asset = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_command(command_name)
+    lin_vel = asset.data.root_lin_vel_b[:, :2]
+    ang_vel_z = asset.data.root_ang_vel_b[:, 2]
+
+    eps = 1e-3
+    ax, ay, az = torch.abs(cmd[:, 0]), torch.abs(cmd[:, 1]), torch.abs(cmd[:, 2])
+    pure_x = (ax >= min_cmd) & (ax <= max_cmd) & (ay < eps) & (az < eps)
+    pure_y = (ay >= min_cmd) & (ay <= max_cmd) & (ax < eps) & (az < eps)
+    pure_z = (az >= min_cmd) & (az <= max_cmd) & (ax < eps) & (ay < eps)
+
+    pen_x = (1.0 - torch.exp(-((lin_vel[:, 1] / lin_std) ** 2 + (ang_vel_z / ang_std) ** 2))) * pure_x.float()
+    pen_y = (1.0 - torch.exp(-((lin_vel[:, 0] / lin_std) ** 2 + (ang_vel_z / ang_std) ** 2))) * pure_y.float()
+    pen_z = (1.0 - torch.exp(-((lin_vel[:, 0] / lin_std) ** 2 + (lin_vel[:, 1] / lin_std) ** 2))) * pure_z.float()
+    return pen_x + pen_y + pen_z

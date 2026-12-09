@@ -21,6 +21,7 @@ from rl_training.tasks.manager_based.locomotion.velocity.velocity_env_cfg import
 
 from .rewards import (
     joint_pos_penalty_turn_side,
+    low_speed_cross_axis_penalty,
     low_speed_directional_progress,
     track_ang_vel_z_fine_exp,
     track_lin_vel_xy_fine_exp,
@@ -88,6 +89,12 @@ class DeeproboticsS10RewardsCfg(RewardsCfg):
             "command_threshold": 0.02,
             "asset_cfg": SceneEntityCfg("robot", joint_names=""),
         },
+    )
+
+    low_speed_cross_axis_penalty = RewTerm(
+        func=low_speed_cross_axis_penalty,
+        weight=0.0,
+        params={"command_name": "base_velocity", "min_cmd": 0.02, "max_cmd": 0.20, "lin_std": 0.035, "ang_std": 0.025},
     )
 
 
@@ -369,6 +376,9 @@ class DeeproboticsS10RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.rewards.track_ang_vel_z_exp.params["std"] = math.sqrt(0.25)
         self.rewards.zero_cmd_wheel_vel_l2.weight = -0.3
         self.rewards.zero_cmd_wheel_vel_l2.params["asset_cfg"].joint_names = self.wheel_joint_names
+        # Mild default suppresses orthogonal yaw/lateral drift without over-damping long runs;
+        # short polish passes can raise via Hydra (e.g. env.rewards.low_speed_cross_axis_penalty.weight=-2.5).
+        self.rewards.low_speed_cross_axis_penalty.weight = -0.5
         self.rewards.track_lin_vel_xy_fine_exp.weight = 4.0
         self.rewards.track_lin_vel_xy_fine_exp.params["std"] = 0.045
         self.rewards.track_lin_vel_xy_fine_exp.params["min_cmd"] = 0.02
