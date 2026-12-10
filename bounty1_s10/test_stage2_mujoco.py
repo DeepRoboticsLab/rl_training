@@ -342,10 +342,24 @@ def run_mujoco_tests() -> None:
     assert [s for r, s, _ in plan48 if r == "nom_x"].count(1.0) == [s for r, s, _ in plan48 if r == "nom_x"].count(-1.0) == 2
     for req in ("zero", "low_x", "low_y", "low_yaw", "nom_x", "nom_y", "nom_yaw", "obs_step16", "obs_boxes15", "obs_boxes18", "obs_track"):
         assert req in regs48, f"Missing regime {req} in G4 joint plan"
-    # #314 single-regime specialist mode
-    pfx = mrp.build_stratified_episode_plan(48, samp_rng, 0.50, focus=["nom_x", "obs_step12", "obs_step16", "obs_boxes15", "obs_boxes18", "obs_slope25", "obs_track"])
+    # #314/#361 V2 specialist mode: signed focus, all-8-obs focus, custom clean_frac, V2 DR modes & obs_cool_v2
+    pfx = mrp.build_stratified_episode_plan(48, samp_rng, 0.50, focus=["zero", "nom_x", "obs_step08", "obs_step12", "obs_step16", "obs_boxes15", "obs_boxes18", "obs_slope15", "obs_slope25", "obs_track"])
     rfx = [r for r, _, _ in pfx]
-    assert len(pfx) == 48 and rfx.count("nom_x") == 16 and sum(1 for r in rfx if r.startswith("obs_")) == 32, rfx
+    assert len(pfx) == 48 and "zero" in rfx and "nom_x" in rfx and "obs_step08" in rfx and "obs_slope15" in rfx and "obs_boxes15" in rfx
+    pyp = mrp.build_stratified_episode_plan(48, samp_rng, 0.50, focus=["low_y_pos"], clean_frac=0.35)
+    assert len(pyp) == 48 and all(r == "low_y" and s == 1.0 for r, s, _ in pyp)
+    assert [sc for _, _, sc in pyp].count(0.50) == 17 and [sc for _, _, sc in pyp].count(1.0) == 31, "35% clean_frac mismatch"
+    rc_v2obs = mrp.RewardConfig(obs_cool_v2=True, obs_fr_hipy_frac=0.80, obs_knee_frac=0.88, obs_wheel_frac=0.80, factory_obstacle_rms=tuple(float(x) for x in fac_rms["obstacle"]))
+    c_v2o, b_v2o = mrp.compute_regime_thermal_ceilings("obs_boxes15", 0.0, 0.0, rc_v2obs, clean_dr)
+    assert abs(c_v2o[0] - 0.86 * fac_rms["obstacle"][0]) < 1e-6 and abs(c_v2o[5] - 0.80 * fac_rms["obstacle"][5]) < 1e-6
+    assert abs(c_v2o[7] - 0.80 * fac_rms["obstacle"][7]) < 1e-6 and abs(c_v2o[9] - 0.86 * fac_rms["obstacle"][9]) < 1e-6 and abs(b_v2o - 1.05) < 1e-6
+    rc_scl = mrp.RewardConfig(stiction_closed_loop=True, factory_zl_rms=tuple(float(x) for x in fac_rms["zl"]))
+    c_scl_c, _ = mrp.compute_regime_thermal_ceilings("low_x", 0.0, 0.0, rc_scl, clean_dr)
+    c_scl_s, _ = mrp.compute_regime_thermal_ceilings("low_x", 0.0, 0.0, rc_scl, mrp.DRParams(stiction_nm=0.50))
+    assert c_scl_s[7] > c_scl_c[7] + 1.05, f"stiction_closed_loop wheel ceiling offset failed: {c_scl_c[7]} -> {c_scl_s[7]}"
+    for dmode in ("stiction_x", "stress_y", "stress_yaw"):
+        ds_m = [mrp.sample_continuous_dr(samp_rng, dr_prob=1.0, dr_mode=dmode) for _ in range(100)]
+        assert any(d.stiction_nm >= 0.35 for d in ds_m), f"{dmode} missing stiction"
     rc_fr = mrp.RewardConfig(obs_fr_hipy_frac=0.76, obs_knee_frac=0.86, factory_obstacle_rms=tuple(float(x) for x in fac_rms["obstacle"]))
     c_fr, _ = mrp.compute_regime_thermal_ceilings("obs_step16", 0.0, 0.0, rc_fr, clean_dr)
     assert abs(c_fr[5] - 0.76 * fac_rms["obstacle"][5]) < 1e-6, c_fr[5]
@@ -384,7 +398,21 @@ def run_mujoco_tests() -> None:
         if reg in ("obs_step16", "obs_boxes15"):
             assert tr["max_x"] > 0.5, f"On-policy obstacle {reg} did not move forward: {tr['max_x']}"
         assert not tr["fallen"], f"Unexpected fall on regime {reg}"
-    print(f"  PASS: All 7 flat + 3 on-policy obstacle regimes rolled out cleanly with DR & low_noise_scale in {time.perf_counter() - t0:.2f}s.", flush=True)
+    # Smoke-test V2 specialist reward flags (soft_startup_yaw, stiction_closed_loop, y_stress_yaw_boost, obs_cool_v2)
+    for reg_v2, rc_v2 in (
+        ("low_yaw", mrp.RewardConfig(soft_startup_yaw=True, dr_mode="stress_yaw")),
+        ("low_x", mrp.RewardConfig(stiction_closed_loop=True, dr_mode="stiction_x")),
+        ("low_y", mrp.RewardConfig(y_stress_yaw_boost=1.65, dr_mode="stress_y")),
+        ("obs_boxes15", mrp.RewardConfig(obs_cool_v2=True, obs_fr_hipy_frac=0.80, obs_knee_frac=0.88, obs_wheel_frac=0.80, obs_x0_range=0.04)),
+    ):
+        tr_v2 = mrp._rollout_episode_worker((w8a_weights, std_np, 40, 901, 0.75, rc_v2, reg_v2, None if reg_v2.startswith("obs_") else 1.0, 1.0, 0.015))
+        assert np.all(np.isfinite(tr_v2["rew"])) and not tr_v2["fallen"], f"V2 specialist smoke failed on {reg_v2}"
+    # #364 Regression test: verify S10.xml wheel axis is [0,-1,0] (forward +vx => negative mean(dq_w)!)
+    m_chk = mrp._W_STATE["flat_model"]
+    for jw in ("fl_wheel_joint", "fr_wheel_joint", "hl_wheel_joint", "hr_wheel_joint"):
+        jid = mujoco.mj_name2id(m_chk, mujoco.mjtObj.mjOBJ_JOINT, jw)
+        assert jid >= 0 and m_chk.jnt_axis[jid, 1] < -0.99, f"Expected wheel axis [0,-1,0] on {jw}, got {m_chk.jnt_axis[jid]}"
+    print(f"  PASS: All 7 flat + 3 on-policy obstacle + 4 V2 specialist regimes rolled out cleanly in {time.perf_counter() - t0:.2f}s.", flush=True)
 
     print("=== [6/6] Testing Eval Report Scorer on Real W8_A & W6b_A Reports ===", flush=True)
     for rname in ("w8_A_iter100.json", "w6b_A_iter200.json"):
@@ -452,6 +480,29 @@ def run_torch_tests() -> None:
         assert Path(args.wz50_teacher_onnx).name == "w8a100_init.onnx"
         assert args.init_onnx and args.out_dir
         print(f"  PASS: {rfile} parsed (init={Path(args.init_onnx).name}, {args.workers}w/{args.episodes_per_iter}ep, zero_w={args.zero_track_weight}, th={args.thermal_weight}x{args.hipx_thermal_boost}, yaw_seed={args.yaw_seed_coef}@{args.yaw_seed_end_iter})", flush=True)
+    # V2 Specialist recipes (#361)
+    for v2f, exp_focus, exp_mode in (
+        ("spec_low_yaw_soft_v2.json", "low_yaw", "stress_yaw"),
+        ("spec_low_yaw_soft_v2b.json", "low_yaw,zero", "stress_yaw"),
+        ("spec_low_x_stiction_v2.json", "low_x", "stiction_x"),
+        ("spec_low_y_pos_v2.json", "low_y_pos", "stress_y"),
+        ("spec_low_y_neg_v2.json", "low_y_neg", "stress_y"),
+        ("spec_xhi_obs_cool_v2.json", "zero,nom_x,obs_step08,obs_step12,obs_step16,obs_boxes15,obs_boxes18,obs_slope15,obs_slope25,obs_track", "default"),
+        ("stage4_polish_G4.json", "", "default"),
+    ):
+        vp = PATCHES_DIR / "recipes" / v2f
+        assert vp.is_file(), f"Missing {vp}"
+        va = mrp.parse_args(["--recipe-json", str(vp)])
+        assert va.focus_regimes == exp_focus and va.dr_mode == exp_mode
+        if "yaw_soft" in v2f:
+            assert va.soft_startup_yaw is True
+        if "stiction" in v2f:
+            assert va.stiction_closed_loop is True and abs(va.clean_frac - 0.35) < 1e-6
+        if "low_y_" in v2f:
+            assert va.y_stress_yaw_boost >= 1.60 and abs(va.clean_frac - 0.35) < 1e-6
+        if "xhi_obs_cool" in v2f:
+            assert va.obs_cool_v2 is True and abs(va.obs_wheel_frac - 0.80) < 1e-6 and abs(va.obs_x0_range - 0.04) < 1e-6
+        print(f"  PASS: V2 {v2f} parsed (focus={va.focus_regimes[:24]}, dr_mode={va.dr_mode}, clean={va.clean_frac})", flush=True)
 
     print("=== [2/4] Testing ONNX Warm-Start + Bit-Exact Critic Warmup Actor Freeze ===", flush=True)
     torch.manual_seed(42)

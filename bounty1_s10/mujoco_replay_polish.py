@@ -552,6 +552,7 @@ def build_stratified_episode_plan(
     rng: np.random.Generator,
     low_noise_scale: float = 0.50,
     focus: Optional[Sequence[str]] = None,
+    clean_frac: float = 0.50,
 ) -> List[Tuple[str, Optional[float], float]]:
     """Allocate balanced flat + real on-policy obstacle PPO episodes (#244/#248).
 
@@ -599,15 +600,42 @@ def build_stratified_episode_plan(
         ("obs_boxes15", None, 0.80), ("obs_boxes18", None, 0.80),
     ]
     if focus:
-        # #314 single-regime specialist mode: keep only the focused regimes' slots (their exact +/- and
-        # clean/DR 50/50 structure is preserved) and tile them to num_episodes.
+        # #314/#361 V2 specialist mode: supports unsigned regimes, signed low/nom regimes
+        # (e.g. 'low_y_pos', 'low_y_neg', 'low_x_pos', 'low_yaw_pos'), and ALL 8 obs_* specs,
+        # with exact configurable clean_frac (ln -> clean, 1.0 -> DR) on zero/low slots!
         src = g4_slots if num_episodes >= len(g4_slots) else base_slots
-        fset = set(focus)
-        kept = [s for s in src if s[0] in fset] or [s for s in g4_slots if s[0] in fset]
+        kept: List[Tuple[str, Optional[float], float]] = []
+        clean_set = {"zero", "low_x", "low_y", "low_yaw"}
+        cf = max(0.0, min(1.0, float(clean_frac)))
+        for token in focus:
+            if token in OBS_REGIME_SPECS:
+                # Match existing slot multiplicity in g4_slots if present, else 1 slot
+                obs_hits = [s for s in g4_slots if s[0] == token]
+                kept.extend(obs_hits if obs_hits else [(token, None, 0.80)])
+            elif token.endswith("_pos") or token.endswith("_neg"):
+                base_reg, s_tag = token.rsplit("_", 1)
+                sgn = 1.0 if s_tag == "pos" else -1.0
+                if base_reg in clean_set:
+                    kept.extend([(base_reg, sgn, ln), (base_reg, sgn, 1.0)])
+                else:
+                    kept.append((base_reg, sgn, 1.0))
+            else:
+                hits = [s for s in src if s[0] == token] or [s for s in g4_slots if s[0] == token]
+                kept.extend(hits)
         if not kept:
-            raise ValueError(f"--focus-regimes {sorted(fset)} matched no plan slots")
+            raise ValueError(f"--focus-regimes {list(focus)} matched no plan slots")
         reps = (num_episodes + len(kept) - 1) // len(kept)
         plan = (kept * reps)[:num_episodes]
+        # Re-balance clean (ln) vs DR (1.0) on zero/low slots when custom clean_frac != 0.50 (#361)
+        if abs(cf - 0.50) > 1e-6:
+            by_key: Dict[Tuple[str, Optional[float]], List[int]] = {}
+            for i_s, (r_s, sg_s, _) in enumerate(plan):
+                if r_s in clean_set:
+                    by_key.setdefault((r_s, sg_s), []).append(i_s)
+            for (r_s, sg_s), idxs in by_key.items():
+                n_clean = int(round(len(idxs) * cf))
+                for k_i, idx_pos in enumerate(idxs):
+                    plan[idx_pos] = (r_s, sg_s, ln if k_i < n_clean else 1.0)
         idx = rng.permutation(len(plan))
         return [plan[int(i)] for i in idx]
     if num_episodes == len(g4_slots):
@@ -654,11 +682,112 @@ class DRParams:
         ], dtype=np.float32)
 
 
-def sample_continuous_dr(rng: np.random.Generator, dr_prob: float = 0.75) -> DRParams:
-    """Sample continuous Sim2Real perturbations (25% nominal clean, 75% randomized DR)."""
+def sample_continuous_dr(rng: np.random.Generator, dr_prob: float = 0.75, dr_mode: str = "default") -> DRParams:
+    """Sample continuous Sim2Real perturbations (default or V2 targeted stress modes #361)."""
     if rng.random() >= dr_prob:
         return DRParams()
 
+    if dr_mode == "stiction_x":
+        # #361(2b): Heavy closed-loop Coulomb stiction curriculum (60% stiction 0.25..0.60 Nm + 40% full X stress suite)
+        u = float(rng.random())
+        if u < 0.42:
+            # Pure/dominant wheel stiction so MLP learns exact integral (last_act_w - dq_w) compensation!
+            return DRParams(
+                friction=float(rng.uniform(0.45, 1.40)) if rng.random() < 0.35 else None,
+                stiction_nm=float(rng.uniform(0.25, 0.60)),
+                payload_kg=float(rng.uniform(0.0, 3.0)) if rng.random() < 0.30 else 0.0,
+                torque_scale=float(rng.uniform(0.86, 1.00)) if rng.random() < 0.30 else 1.0,
+                action_delay_ms=int(rng.choice([0, 10, 20])) if rng.random() < 0.35 else 0,
+            )
+        elif u < 0.65:
+            # Combined harsh (stiction + payload + torque + low friction + 20ms delay)
+            return DRParams(
+                friction=float(rng.uniform(0.38, 1.45)),
+                stiction_nm=float(rng.uniform(0.25, 0.55)),
+                payload_kg=float(rng.uniform(2.5, 5.5)),
+                com_shift_x=float(rng.uniform(-0.022, 0.022)),
+                com_shift_y=float(rng.uniform(-0.022, 0.022)),
+                torque_scale=float(rng.uniform(0.83, 0.92)),
+                action_delay_ms=int(rng.choice([15, 20, 22])),
+            )
+        else:
+            # Individual stress cells (payload 5kg, torque -15%, friction 0.4/1.4, delay 20ms, com +-2cm)
+            return DRParams(
+                friction=float(rng.uniform(0.38, 1.45)) if rng.random() < 0.65 else None,
+                stiction_nm=float(rng.uniform(0.0, 0.35)) if rng.random() < 0.50 else 0.0,
+                payload_kg=float(rng.uniform(2.5, 5.5)) if rng.random() < 0.65 else 0.0,
+                com_shift_x=float(rng.uniform(-0.024, 0.024)) if rng.random() < 0.50 else 0.0,
+                com_shift_y=float(rng.uniform(-0.024, 0.024)) if rng.random() < 0.50 else 0.0,
+                torque_scale=float(rng.uniform(0.82, 0.92)) if rng.random() < 0.65 else 1.0,
+                action_delay_ms=int(rng.choice([0, 10, 15, 20, 24])) if rng.random() < 0.60 else 0,
+            )
+
+    if dr_mode == "stress_y":
+        # #361(2c): Targeted 14-cell Y stress curriculum (low friction 0.35..0.55, COM +-2.5cm, payload +5kg, torque 0.85, stiction 0.5, combined)
+        u = float(rng.random())
+        if u < 0.25:
+            # Low-friction lateral slide yaw killer (targets friction_0.4 / 0.5)
+            return DRParams(
+                friction=float(rng.uniform(0.35, 0.58)),
+                com_shift_x=float(rng.uniform(-0.015, 0.015)) if rng.random() < 0.35 else 0.0,
+                payload_kg=float(rng.uniform(0.0, 3.0)) if rng.random() < 0.30 else 0.0,
+            )
+        elif u < 0.45:
+            # COM shift yaw killer (targets com_x/y +-2cm)
+            return DRParams(
+                com_shift_x=float(rng.uniform(-0.025, 0.025)),
+                com_shift_y=float(rng.uniform(-0.025, 0.025)),
+                friction=float(rng.uniform(0.45, 1.40)) if rng.random() < 0.35 else None,
+            )
+        elif u < 0.65:
+            # Heavy load / torque sag (targets payload_5kg & torque_m15pct)
+            return DRParams(
+                payload_kg=float(rng.uniform(2.5, 5.5)) if rng.random() < 0.70 else 0.0,
+                torque_scale=float(rng.uniform(0.82, 0.90)) if rng.random() < 0.70 else 1.0,
+                stiction_nm=float(rng.uniform(0.20, 0.55)) if rng.random() < 0.45 else 0.0,
+            )
+        elif u < 0.80:
+            # High stiction + delay + high friction
+            return DRParams(
+                friction=float(rng.uniform(1.15, 1.50)) if rng.random() < 0.55 else None,
+                stiction_nm=float(rng.uniform(0.25, 0.55)),
+                action_delay_ms=int(rng.choice([10, 15, 20, 24])),
+            )
+        else:
+            # Combined harsh
+            return DRParams(
+                friction=float(rng.uniform(0.38, 1.45)),
+                stiction_nm=float(rng.uniform(0.20, 0.55)),
+                payload_kg=float(rng.uniform(2.0, 5.2)),
+                com_shift_x=float(rng.uniform(-0.022, 0.022)),
+                com_shift_y=float(rng.uniform(-0.022, 0.022)),
+                torque_scale=float(rng.uniform(0.83, 0.93)),
+                action_delay_ms=int(rng.choice([10, 15, 20, 22])),
+            )
+
+    if dr_mode == "stress_yaw":
+        # #361(2a): Targeted Yaw stress curriculum
+        if rng.random() < 0.35:
+            return DRParams(
+                friction=float(rng.uniform(0.38, 1.45)),
+                stiction_nm=float(rng.uniform(0.20, 0.55)),
+                payload_kg=float(rng.uniform(2.0, 5.2)),
+                com_shift_x=float(rng.uniform(-0.022, 0.022)),
+                com_shift_y=float(rng.uniform(-0.022, 0.022)),
+                torque_scale=float(rng.uniform(0.83, 0.94)),
+                action_delay_ms=int(rng.choice([10, 15, 20, 22])),
+            )
+        return DRParams(
+            friction=float(rng.uniform(0.35, 1.50)) if rng.random() < 0.65 else None,
+            stiction_nm=float(rng.uniform(0.20, 0.55)) if rng.random() < 0.65 else 0.0,
+            payload_kg=float(rng.uniform(1.5, 5.5)) if rng.random() < 0.55 else 0.0,
+            com_shift_x=float(rng.uniform(-0.024, 0.024)) if rng.random() < 0.45 else 0.0,
+            com_shift_y=float(rng.uniform(-0.024, 0.024)) if rng.random() < 0.45 else 0.0,
+            torque_scale=float(rng.uniform(0.82, 0.96)) if rng.random() < 0.55 else 1.0,
+            action_delay_ms=int(rng.choice([0, 10, 15, 20, 24])) if rng.random() < 0.55 else 0,
+        )
+
+    # Default broad continuous perturbations
     # 28% of DR episodes are multi-axis combined harsh perturbations
     if rng.random() < 0.28:
         return DRParams(
@@ -1083,6 +1212,13 @@ class RewardConfig:
     ss_start_s: float = 2.00
     obs_fr_hipy_frac: float = 0.84  # #321: obstacle fr_hipy ceiling as a fraction of Factory obstacle RMS
     obs_knee_frac: float = 0.94  # #324: obstacle fr_knee & hr_knee ceiling fraction
+    obs_wheel_frac: float = 0.94  # #361(2d): obstacle fr_wheel/wheel ceiling fraction
+    obs_cool_v2: bool = False  # #361(2d): Active-23 cooling profile (fl_hipx/fr_hipy/fr_wheel/hl_hipy/hr_knee <= 0.90x)
+    obs_x0_range: float = 0.03  # #361(2d): wide obstacle spawn x0 in [-obs_x0_range, +obs_x0_range]
+    dr_mode: str = "default"  # #361: 'default', 'stiction_x', 'stress_y', 'stress_yaw'
+    soft_startup_yaw: bool = False  # #361(2a): smooth 0.8s ramp + hard wall killing s0..s1 startup yaw kick <= 0.075
+    stiction_closed_loop: bool = False  # #361(2b): high-gain wheel velocity feedback for stiction_0.5Nm_x >= 0.035
+    y_stress_yaw_boost: float = 1.0  # #361(2c): extra dyaw/wz multiplier under low friction / COM shift on low_y
     factory_overall_rms: Tuple[float, ...] = tuple(float(x) for x in FACTORY_OVERALL_RMS_ROBOT)
     factory_zl_rms: Tuple[float, ...] = tuple(float(x) for x in FACTORY_ZL_RMS_ROBOT)
     factory_sweep_rms: Tuple[float, ...] = tuple(float(x) for x in FACTORY_SWEEP_RMS_ROBOT)
@@ -1117,6 +1253,15 @@ def compute_regime_thermal_ceilings(
     is_zero = regime == "zero"
     regime_hipx_boost = float(rcfg.hipx_thermal_boost)
     if regime.startswith("obs_"):
+        if rcfg.obs_cool_v2:
+            # V2 Active-23 cooling (#361(2d)): cool fl_hipx/fr_hipy/fr_wheel/hl_hipy/knees <= 0.90x while preserving 8/8 obs!
+            obs_ceil = 0.90 * fac_obs
+            obs_ceil[0] = 0.86 * fac_obs[0]  # fl_hipx
+            obs_ceil[5] = float(rcfg.obs_fr_hipy_frac) * fac_obs[5]  # fr_hipy
+            obs_ceil[[6, 14]] = float(rcfg.obs_knee_frac) * fac_obs[[6, 14]]  # fr_knee, hr_knee
+            obs_ceil[[3, 7, 11, 15]] = float(rcfg.obs_wheel_frac) * fac_obs[[3, 7, 11, 15]]  # wheels (kills fr_wheel +38%!)
+            obs_ceil[9] = 0.86 * fac_obs[9]  # hl_hipy
+            return obs_ceil, 1.05
         # Stage-2v12 (#295): 0.94*fac_obs, keep fr_hipy 0.84x & hl_hipy 0.90x (active-23 like-for-like thermal bar).
         obs_ceil = 0.94 * fac_obs
         obs_ceil[5] = float(rcfg.obs_fr_hipy_frac) * fac_obs[5]
@@ -1179,12 +1324,21 @@ def compute_regime_thermal_ceilings(
 
     # DR stiction & payload ceiling offset (zero impact on clean non-stress thermal; unchokes stiction=0.5 & +5kg!)
     if dr.stiction_nm > 0.0 or dr.payload_kg > 0.0:
-        pay_scale = 1.0 + 0.04 * max(0.0, float(dr.payload_kg))
-        stic_add = 1.25 * max(0.0, float(dr.stiction_nm))
+        pay_coef = 0.06 if (rcfg.y_stress_yaw_boost > 1.01 and regime == "low_y") else 0.04
+        pay_scale = 1.0 + pay_coef * max(0.0, float(dr.payload_kg))
+        stic_coef = 1.60 if (rcfg.y_stress_yaw_boost > 1.01 and regime == "low_y") else 1.25
+        stic_add = stic_coef * max(0.0, float(dr.stiction_nm))
         if is_zero:
             joint_ceil_16 = np.where(
                 IS_WHEEL_ROBOT,
                 joint_ceil_16 + 0.40 * max(0.0, float(dr.stiction_nm)),
+                joint_ceil_16 * pay_scale + stic_add,
+            )
+        elif rcfg.stiction_closed_loop and regime == "low_x":
+            # Unchoke wheels strongly under Coulomb stiction so integral velocity feedback can overcome 0.5 Nm!
+            joint_ceil_16 = np.where(
+                IS_WHEEL_ROBOT,
+                joint_ceil_16 * pay_scale + 2.20 * max(0.0, float(dr.stiction_nm)),
                 joint_ceil_16 * pay_scale + stic_add,
             )
         else:
@@ -1244,11 +1398,15 @@ def _rollout_episode_worker(
             data.qpos[0:3] = TRACK_START_POS
             data.qpos[3:7] = [math.cos(math.pi / 4.0), 0.0, 0.0, math.sin(math.pi / 4.0)]
         else:
-            x0_obs = float(rng.uniform(-0.03, 0.03))
-            y0_obs = float(rng.uniform(-0.02, 0.02))
+            xr = float(rcfg.obs_x0_range)
+            if seed % 4 == 0:
+                x0_obs, y0_obs = 0.0, 0.0
+            else:
+                x0_obs = float(rng.uniform(-xr, xr))
+                y0_obs = float(rng.uniform(-0.02, 0.02))
             data.qpos[0:3] = [x0_obs, y0_obs, SPAWN_BASE_Z]
             data.qpos[3:7] = [1.0, 0.0, 0.0, 0.0]
-        q_jitter = rng.uniform(-0.01, 0.01, size=ACTION_DIM)
+        q_jitter = np.zeros(ACTION_DIM, dtype=np.float64) if (obs_terrain != "track" and seed % 4 == 0) else rng.uniform(-0.01, 0.01, size=ACTION_DIM)
         q_jitter[IS_WHEEL_ROBOT] = 0.0
         data.qpos[7:23] = DOF_DEFAULT_ROBOT + q_jitter
         data.qvel[:] = 0.0
@@ -1258,15 +1416,14 @@ def _rollout_episode_worker(
         settle_s = 1.50
     else:
         cmd, regime = sample_continuous_command(rng, forced_regime=forced_regime, forced_sign=forced_sign)
-        # Stage-2v11 (#268(1)/#280(4)): EXACT 50/50 clean (ln slots) vs DR (1.0 slots) on zero AND all low-speed axes!
-        # Exposes standing wheel bias on clean zero_cmd (kills 0.08m drift!) AND kills stiction bias on low_x_m005!
+        # Stage-2v11/V2 (#268(1)/#361): clean (ln slots) vs targeted DR (1.0 slots) on zero AND all low-speed axes!
         if regime in ("zero", "low_x", "low_y", "low_yaw"):
             if float(std_scale) < 0.99:
                 dr = DRParams()
             else:
-                dr = sample_continuous_dr(rng, dr_prob=1.0)
+                dr = sample_continuous_dr(rng, dr_prob=1.0, dr_mode=rcfg.dr_mode)
         else:
-            dr = sample_continuous_dr(rng, dr_prob=dr_prob)
+            dr = sample_continuous_dr(rng, dr_prob=dr_prob, dr_mode=rcfg.dr_mode)
         dr_vec = dr.as_normalized_vec()
 
         model, data = _apply_dr_to_flat_model(mujoco, dr)
@@ -1581,16 +1738,21 @@ def _rollout_episode_worker(
                 over_mult = 1.5
             elif regime == "low_x":
                 if is_clean_dr:
-                    over_cap = 1.04
-                    over_mult = 2.6
+                    over_cap = 1.03 if rcfg.stiction_closed_loop else 1.04
+                    over_mult = 3.2 if rcfg.stiction_closed_loop else 2.6
                 else:
                     over_cap = 1.08
                     over_mult = 1.8
             else:
                 over_cap = rcfg.overspeed_thresh
             overspeed_exc = max(0.0, ratio - over_cap)
-            heavy_dr = (not is_nominal) and (dr.stiction_nm >= 0.30 or dr.payload_kg >= 3.0 or dr.torque_scale <= 0.90)
-            under_mult = 1.65 if heavy_dr else 1.0
+            heavy_dr = (not is_nominal) and (dr.stiction_nm >= 0.25 or dr.payload_kg >= 3.0 or dr.torque_scale <= 0.90)
+            if heavy_dr and rcfg.stiction_closed_loop and regime == "low_x":
+                under_mult = 2.40
+            elif heavy_dr and rcfg.y_stress_yaw_boost > 1.01 and regime == "low_y":
+                under_mult = 2.20
+            else:
+                under_mult = 1.65 if heavy_dr else 1.0
             if regime == "low_y" and cmd_abs_y <= 0.08 and cmd_vy > 0.0:
                 under_mult *= 1.35
             r -= ss_mult * axis_boost * (
@@ -1598,11 +1760,37 @@ def _rollout_episode_worker(
                 + rcfg.overspeed_weight * over_mult * overspeed_exc
             )
 
-            # Penalize s0..s2 startup elastic kick overshoot on low-speed commands (tighter on low_yaw!)
+            # #361(2b) Closed-loop wheel-velocity tracking bonus on low_x under stiction_closed_loop:
+            # Directly couples obs[37:41] (dq_w) & obs[53:57] (last_act_w) -> integral stiction compensation!
+            if rcfg.stiction_closed_loop and regime == "low_x":
+                # S10.xml wheel joint axis is [0, -1, 0] (#364): forward +vx corresponds to NEGATIVE dq_w = -cmd_vx / 0.081!
+                dq_w_mean = float(np.mean(data.qvel[6:22][IS_WHEEL_ROBOT]))
+                target_dq_w = -cmd_vx / 0.081
+                dq_err = dq_w_mean - target_dq_w
+                w_scale = 1.6 if heavy_dr else 1.0
+                r += ss_mult * w_scale * 6.0 * math.exp(-((dq_err / max(0.18, 0.30 * abs(target_dq_w))) ** 2))
+
+            # Penalize s0..s2 startup elastic kick overshoot on low-speed commands (#361(2a)/#369 soft startup yaw!)
             if t < ss_start_idx and not is_nominal and mag_cmd <= 0.12:
-                kick_cap = max(0.08, 1.5 * mag_cmd) if is_pure_yaw else max(0.11, 1.8 * mag_cmd)
-                if abs(prim_inst) > kick_cap:
-                    r -= 12.0 * (abs(prim_inst) - kick_cap)
+                if rcfg.soft_startup_yaw and is_pure_yaw:
+                    ramp_frac = min(1.0, float(t + 1) / 45.0)
+                    target_inst = ramp_frac * prim_cmd
+                    kick_limit = max(0.060, 1.25 * mag_cmd)
+                    if abs(prim_inst) > kick_limit:
+                        exc_k = abs(prim_inst) - kick_limit
+                        r -= 110.0 * exc_k + 600.0 * (exc_k * exc_k)
+                    r -= 28.0 * max(abs(prim_inst - target_inst) - 0.012, 0.0)
+                    # #369 root-cause fix: kill t=0..0.9s leg posture snap via obs[41:53] (last_action) low-pass ramp!
+                    if t < 45:
+                        leg_da = act[:12] - last_action[:12]
+                        leg_da_sq = float(np.sum(leg_da * leg_da))
+                        leg_da_max = float(np.max(np.abs(leg_da)))
+                        r -= 26.0 * max(leg_da_sq - 0.012, 0.0)
+                        r -= 30.0 * max(leg_da_max - 0.055, 0.0)
+                else:
+                    kick_cap = max(0.08, 1.5 * mag_cmd) if is_pure_yaw else max(0.11, 1.8 * mag_cmd)
+                    if abs(prim_inst) > kick_cap:
+                        r -= 12.0 * (abs(prim_inst) - kick_cap)
 
             # Stage-2v7 Cross-axis X rolling cheat killer (#188/#191/#237: stronger yaw in-place lock!)
             dxy_local = R0_yaw.T @ (data.qpos[0:2] - pos_start)
@@ -1623,6 +1811,14 @@ def _rollout_episode_worker(
             if is_pure_x or is_pure_y:
                 prog_gate = max(0.0, min(1.0, ratio))
                 y_boost = 1.50 if is_pure_y else 1.00
+                if is_pure_y and rcfg.y_stress_yaw_boost > 1.01:
+                    is_yaw_stress = (
+                        (dr.friction is not None and float(dr.friction) < 0.65)
+                        or abs(dr.com_shift_x) >= 0.012
+                        or abs(dr.com_shift_y) >= 0.012
+                    )
+                    if is_yaw_stress:
+                        y_boost *= float(rcfg.y_stress_yaw_boost)
                 r += y_boost * rcfg.yaw_decouple_weight * prog_gate * (
                     0.50 * math.exp(-(float(v_ema[2]) / 0.005) ** 2)
                     + 0.50 * math.exp(-(cum_dyaw_rad / 0.040) ** 2)
@@ -1641,9 +1837,10 @@ def _rollout_episode_worker(
                 aw_cm = 0.25 * float(act[12] + act[13] + act[14] + act[15])
                 r -= 10.0 * (aw_cm * aw_cm)
 
-            # Stage-2v6 (#205/#207/#220): 4mm Diagonal-Unload + direct act_LR & dq_LR catalyst on pure-Yaw!
+            # Stage-2v6 (#205/#207/#220/#361(2a)): 4mm Diagonal-Unload + direct act_LR & dq_LR catalyst on pure-Yaw!
             if is_pure_yaw and ratio < 0.92:
-                def_w = max(0.0, (0.92 - max(0.0, ratio)) / 0.92)
+                ramp_gate = min(1.0, float(t + 1) / 40.0) if rcfg.soft_startup_yaw else 1.0
+                def_w = ramp_gate * max(0.0, (0.92 - max(0.0, ratio)) / 0.92)
                 dq_all = data.qvel[6:22]
                 dq_left = 0.5 * (float(dq_all[_WHEEL_LEFT_ROBOT[0]]) + float(dq_all[_WHEEL_LEFT_ROBOT[1]]))
                 dq_right = 0.5 * (float(dq_all[_WHEEL_RIGHT_ROBOT[0]]) + float(dq_all[_WHEEL_RIGHT_ROBOT[1]]))
@@ -1655,8 +1852,8 @@ def _rollout_episode_worker(
                 act_left = 0.5 * (float(act[12]) + float(act[14]))
                 act_right = 0.5 * (float(act[13]) + float(act[15]))
                 act_diff_signed = sign_cmd * (act_left - act_right)
-                target_act_diff = min(1.05, max(0.72, 2.5 * mag_cmd))
-                act_prog = max(-0.5, min(act_diff_signed / target_act_diff, 1.4))
+                target_act_diff = ramp_gate * min(1.05, max(0.72, 2.5 * mag_cmd))
+                act_prog = max(-0.5, min(act_diff_signed / max(target_act_diff, 0.05), 1.4))
                 r += rcfg.wheel_diff_assist * def_w * (0.50 * wheel_prog + 0.50 * act_prog)
 
                 # Bounded 4mm diagonal-pair unload bonus (#205/#220): +Yaw unloads (FL,HR), -Yaw unloads (FR,HL)!
@@ -1679,7 +1876,7 @@ def _rollout_episode_worker(
             + 0.25 * float(np.mean(tau_r_clip * tau_r_clip))
         )
         if is_obs_ep:
-            th_cap = 12.0
+            th_cap = 14.0 if rcfg.obs_cool_v2 else 12.0
         elif regime == "nom_y" or (regime == "low_y" and cmd_abs_y > 0.08):
             th_cap = 24.0
         else:
@@ -1935,9 +2132,17 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument("--init-wheel-std", type=float, default=0.075)
     parser.add_argument("--final-std-floor", type=float, default=0.015)
     parser.add_argument("--low-noise-scale", type=float, default=0.50, help="Near-deterministic rollout std multiplier on half of zero/low slots (#215).")
-    parser.add_argument("--focus-regimes", type=str, default="", help="Comma list (e.g. 'low_y') to train a single-regime specialist (#314); empty = full joint plan.")
+    parser.add_argument("--focus-regimes", type=str, default="", help="Comma list (e.g. 'low_y_pos') to train a single-regime specialist (#314/#361); empty = full joint plan.")
+    parser.add_argument("--clean-frac", type=float, default=0.50, help="Clean fraction on focused zero/low slots (#361; e.g. 0.35 for 35% clean / 65% stress DR).")
+    parser.add_argument("--dr-mode", type=str, default="default", choices=("default", "stiction_x", "stress_y", "stress_yaw"), help="DR curriculum profile (#361).")
+    parser.add_argument("--soft-startup-yaw", action="store_true", default=False, help="Enable 0.8s smooth yaw ramp + hard wall killing s0..s1 startup yaw kick <= 0.075 (#361(2a)).")
+    parser.add_argument("--stiction-closed-loop", action="store_true", default=False, help="Enable closed-loop wheel velocity feedback for stiction_0.5Nm_x >= 0.035 (#361(2b)).")
+    parser.add_argument("--y-stress-yaw-boost", type=float, default=1.0, help="Extra dyaw/wz multiplier under low friction / COM shift on low_y (#361(2c)).")
+    parser.add_argument("--obs-cool-v2", action="store_true", default=False, help="Enable V2 Active-23 obstacle cooling (fl_hipx/fr_hipy/fr_wheel/hl_hipy/knees <= 0.90x) (#361(2d)).")
     parser.add_argument("--obs-fr-hipy-frac", type=float, default=0.84, help="Obstacle fr_hipy thermal ceiling as fraction of Factory obstacle RMS (#321).")
     parser.add_argument("--obs-knee-frac", type=float, default=0.94, help="Obstacle fr_knee/hr_knee thermal ceiling fraction (#324).")
+    parser.add_argument("--obs-wheel-frac", type=float, default=0.94, help="Obstacle wheel thermal ceiling fraction under --obs-cool-v2 (#361(2d)).")
+    parser.add_argument("--obs-x0-range", type=float, default=0.03, help="Obstacle spawn x0 range [-r, +r] (#361(2d)).")
 
     # Reward weights (Stage-2v4)
     parser.add_argument("--thermal-weight", type=float, default=2.4)
@@ -2086,6 +2291,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         yaw_unload_weight=float(args.yaw_unload_weight),
         obs_fr_hipy_frac=float(args.obs_fr_hipy_frac),
         obs_knee_frac=float(args.obs_knee_frac),
+        obs_wheel_frac=float(args.obs_wheel_frac),
+        obs_cool_v2=bool(args.obs_cool_v2),
+        obs_x0_range=float(args.obs_x0_range),
+        dr_mode=str(args.dr_mode),
+        soft_startup_yaw=bool(args.soft_startup_yaw),
+        stiction_closed_loop=bool(args.stiction_closed_loop),
+        y_stress_yaw_boost=float(args.y_stress_yaw_boost),
         factory_overall_rms=tuple(float(x) for x in fac_rms["overall"]),
         factory_zl_rms=tuple(float(x) for x in fac_rms["zl"]),
         factory_sweep_rms=tuple(float(x) for x in fac_rms["sweep"]),
@@ -2101,22 +2313,30 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         initializer=_init_worker,
         initargs=(str(assets["s10_xml"]), str(assets["track_xml"]), str(assets["mesh_dir"])),
     ) as pool:
-        # 2. Collect GPU-resident Multi-x0 Obstacle + Balanced Clean-Nominal Replay Buffer (~6-8 s!)
+        # 2. Collect GPU-resident Multi-x0 Obstacle + Balanced Clean-Nominal Replay Buffer (skip when BC disabled!)
         t_rep = time.perf_counter()
-        replay_specs = build_replay_specs(seed=args.seed + 10000, obs_hinge=float(args.obs_hinge))
-        teacher_map = {
-            "obstacle": obs_teacher_weights,
-            "wz50": wz50_teacher_weights,
-            "factory": factory_weights,
-        }
-        replay_jobs = [(sp, teacher_map[sp.teacher], None) for sp in replay_specs]
-        replay_chunks = pool.map(_collect_replay_worker, replay_jobs)
-        base_rep_obs = np.concatenate([c["obs"] for c in replay_chunks], axis=0)
-        base_rep_act = np.concatenate([c["act"] for c in replay_chunks], axis=0)
-        base_rep_w = np.concatenate([c["weight"] for c in replay_chunks], axis=0)
-        base_rep_h = np.concatenate([c["hinge"] for c in replay_chunks], axis=0)
-        base_rep_is_obs = np.concatenate([c["is_obs"] for c in replay_chunks], axis=0)
-        rep_falls = sum(1 for c in replay_chunks if c["fallen"])
+        if args.bc_steps > 0 and args.replay_bc_coef > 0.0:
+            replay_specs = build_replay_specs(seed=args.seed + 10000, obs_hinge=float(args.obs_hinge))
+            teacher_map = {
+                "obstacle": obs_teacher_weights,
+                "wz50": wz50_teacher_weights,
+                "factory": factory_weights,
+            }
+            replay_jobs = [(sp, teacher_map[sp.teacher], None) for sp in replay_specs]
+            replay_chunks = pool.map(_collect_replay_worker, replay_jobs)
+            base_rep_obs = np.concatenate([c["obs"] for c in replay_chunks], axis=0)
+            base_rep_act = np.concatenate([c["act"] for c in replay_chunks], axis=0)
+            base_rep_w = np.concatenate([c["weight"] for c in replay_chunks], axis=0)
+            base_rep_h = np.concatenate([c["hinge"] for c in replay_chunks], axis=0)
+            base_rep_is_obs = np.concatenate([c["is_obs"] for c in replay_chunks], axis=0)
+            rep_falls = sum(1 for c in replay_chunks if c["fallen"])
+        else:
+            base_rep_obs = np.zeros((0, OBS_DIM), dtype=np.float32)
+            base_rep_act = np.zeros((0, ACTION_DIM), dtype=np.float32)
+            base_rep_w = np.zeros((0,), dtype=np.float32)
+            base_rep_h = np.zeros((0,), dtype=np.float32)
+            base_rep_is_obs = np.zeros((0,), dtype=np.bool_)
+            rep_falls = 0
 
         # Live DAgger ring-buffer (appended every --dagger-interval iters without mutating base_rep)
         dagger_obs_ring = np.zeros((0, OBS_DIM), dtype=np.float32)
@@ -2165,7 +2385,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             f"total={n_replay} (obstacle={n_obs_rep}, nominal={n_nom_rep}, dagger_falls={rep_falls})",
             flush=True,
         )
-        if n_replay == 0:
+        if n_replay == 0 and args.bc_steps > 0 and args.replay_bc_coef > 0.0:
             raise RuntimeError("Replay buffer is empty — check teacher ONNX and MuJoCo assets.")
 
         best_score = -1e18
@@ -2204,6 +2424,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             ep_plan = build_stratified_episode_plan(
                 args.episodes_per_iter, plan_rng, low_noise_scale=float(args.low_noise_scale),
                 focus=[s.strip() for s in str(args.focus_regimes).split(",") if s.strip()] or None,
+                clean_frac=float(args.clean_frac),
             )
             jobs = [
                 (
