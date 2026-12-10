@@ -101,11 +101,34 @@ M20_CFG = {
     "default_joint_pos": _M20_DEFAULT_POS,
     "action_scale":      _M20_ACTION_SCALE,
 }
+
+# S10: 12 leg joints + 4 wheel joints = 16 total (matches s10_policy_runner.hpp)
+_S10_STIFFNESS  = [80.0] * 12 + [0.0] * 4
+_S10_DAMPING    = [2.0 ] * 12 + [0.8] * 4
+_S10_DEFAULT_POS = [
+     0.05, -0.35,  0.65,   # fl: hipx, hipy, knee
+    -0.05, -0.35,  0.65,   # fr: hipx, hipy, knee
+     0.05,  0.35, -0.65,   # hl: hipx, hipy, knee
+    -0.05,  0.35, -0.65,   # hr: hipx, hipy, knee
+     0.0,   0.0,   0.0,  0.0,  # wheels
+]
+_S10_ACTION_SCALE = [0.125, 0.25, 0.25] * 4 + [5.0] * 4
+
+S10_CFG = {
+    "joint_names":       _M20_JOINT_NAMES,
+    "link_names":        None,
+    "base_link":         "base_link",
+    "stiffness":         _S10_STIFFNESS,
+    "damping":           _S10_DAMPING,
+    "default_joint_pos": _S10_DEFAULT_POS,
+    "action_scale":      _S10_ACTION_SCALE,
+}
 # fmt: on
 
 ROBOT_CONFIGS = {
     "lite3": LITE3_CFG,
     "m20":   M20_CFG,
+    "s10":   S10_CFG,
 }
 
 
@@ -178,6 +201,12 @@ def main() -> None:
     )
     parser.add_argument("--output_path", required=True, help="Output .onnx file path.")
     parser.add_argument(
+        "--opset",
+        type=int,
+        default=None,
+        help="ONNX opset version (defaults to 18 for s10, 11 for lite3/m20).",
+    )
+    parser.add_argument(
         "--no_metadata",
         action="store_true",
         default=False,
@@ -218,24 +247,44 @@ def main() -> None:
     actor.eval()
 
     # --- export to ONNX ---
+    opset = args.opset if args.opset is not None else (18 if args.robot == "s10" else 11)
     dummy_obs = torch.zeros(1, obs_dim)
     torch.onnx.export(
         actor,
         dummy_obs,
         args.output_path,
         export_params=True,
-        opset_version=11,
+        opset_version=opset,
         input_names=["obs"],
         output_names=["actions"],
         dynamic_axes={},
+        dynamo=False,
     )
-    print(f"[INFO] ONNX saved: {args.output_path}")
+    print(f"[INFO] ONNX saved (opset={opset}): {args.output_path}")
 
     # --- attach metadata ---
     if not args.no_metadata:
         robot_cfg = ROBOT_CONFIGS[args.robot]
         _attach_metadata(args.output_path, robot_cfg, args.checkpoint_path)
         print("[INFO] Robot metadata attached.")
+
+    # --- optional ONNXRuntime parity check ---
+    try:
+        import numpy as np
+        import onnxruntime as ort
+
+        sess = ort.InferenceSession(args.output_path, providers=["CPUExecutionProvider"])
+        rng = np.random.default_rng(0)
+        x = rng.standard_normal((1, obs_dim)).astype(np.float32)
+        with torch.no_grad():
+            y_pt = actor(torch.from_numpy(x)).numpy()
+        y_ort = sess.run(["actions"], {"obs": x})[0]
+        max_diff = float(np.max(np.abs(y_pt - y_ort)))
+        print(f"[INFO] ONNXRuntime parity max_abs_diff={max_diff:.3e}")
+        if max_diff >= 1e-4:
+            raise RuntimeError(f"ONNX export mismatch: max_abs_diff={max_diff:.3e}")
+    except ImportError:
+        pass
 
     print("[INFO] Done.")
 
