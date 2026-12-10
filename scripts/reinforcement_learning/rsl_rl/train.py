@@ -36,6 +36,78 @@ parser.add_argument(
 parser.add_argument("--seed", type=int, default=None, help="Seed used for the environment")
 parser.add_argument("--max_iterations", type=int, default=None, help="RL Policy training iterations.")
 parser.add_argument(
+    "--init_onnx",
+    type=str,
+    default=None,
+    help="Optional path to an ONNX policy file to warm-start the actor network losslessly.",
+)
+parser.add_argument(
+    "--init_std",
+    type=float,
+    default=None,
+    help="Optional initial action noise std to set after --init_onnx warm-start.",
+)
+parser.add_argument(
+    "--max_std",
+    type=float,
+    default=None,
+    help="Optional upper clamp on action noise std during fine-tuning (forces deterministic self-exciting gait).",
+)
+parser.add_argument(
+    "--critic_warmup_iters",
+    type=int,
+    default=0,
+    help="Optional number of critic-only warmup iterations (actor frozen) after --init_onnx.",
+)
+parser.add_argument(
+    "--actor_lr",
+    type=float,
+    default=None,
+    help="Optional fixed actor learning rate for warm-start fine-tuning (keeps critic LR independent).",
+)
+parser.add_argument(
+    "--input_layer_lr_mult",
+    type=float,
+    default=1.0,
+    help="Optional LR multiplier for the actor's first Linear layer (helps sharpen small-command sensitivity).",
+)
+parser.add_argument(
+    "--critic_lr",
+    type=float,
+    default=None,
+    help="Optional critic learning rate during warmup & warm-start fine-tuning.",
+)
+parser.add_argument(
+    "--anchor_onnx",
+    type=str,
+    default=None,
+    help="Optional separate ONNX reference policy for speed-gated anchoring (defaults to --init_onnx).",
+)
+parser.add_argument(
+    "--anchor_coef",
+    type=float,
+    default=0.0,
+    help="Optional speed-gated L2 action-mean anchor coefficient toward reference ONNX on normal/high speeds.",
+)
+parser.add_argument(
+    "--anchor_cmd_low",
+    type=float,
+    default=0.25,
+    help="Command magnitude below which anchor weight is 0.0 (full PPO freedom for low speeds).",
+)
+parser.add_argument(
+    "--anchor_cmd_high",
+    type=float,
+    default=0.50,
+    help="Command magnitude above which anchor weight is 1.0 (preserves normal/high-speed behavior).",
+)
+parser.add_argument(
+    "--calibrated_anchor",
+    action="store_true",
+    default=False,
+    help="Use command-calibrated teacher guidance across low speeds (DAgger-in-PPO Stage 1 warm-start).",
+)
+parser.add_argument(
     "--distributed", action="store_true", default=False, help="Run training with multiple GPUs or nodes."
 )
 # append RSL-RL cli arguments
@@ -196,13 +268,103 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
         print(f"[INFO]: Loading model checkpoint from: {resume_path}")
         # load previously trained model
         runner.load(resume_path)
+    elif args_cli.init_onnx:
+        tools_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "tools"))
+        if tools_dir not in sys.path:
+            sys.path.insert(0, tools_dir)
+        from init_s10_from_onnx import install_speed_gated_anchor, load_onnx_into_rsl_rl_runner
+
+        load_onnx_into_rsl_rl_runner(runner, args_cli.init_onnx, init_std=args_cli.init_std)
+        if args_cli.anchor_coef > 0.0:
+            anchor_path = args_cli.anchor_onnx if args_cli.anchor_onnx is not None else args_cli.init_onnx
+            install_speed_gated_anchor(
+                runner,
+                anchor_path,
+                anchor_coef=args_cli.anchor_coef,
+                cmd_low=args_cli.anchor_cmd_low,
+                cmd_high=args_cli.anchor_cmd_high,
+                max_std=args_cli.max_std,
+                calibrated_anchor=args_cli.calibrated_anchor,
+            )
+        # Ensure full gait/torque regularization from iter 0 when fine-tuning a pre-trained policy
+        import rl_training.tasks.manager_based.locomotion.velocity.mdp.rewards as vel_rewards
+
+        vel_rewards.gait_level = 1.0
 
     # dump the configuration into log-directory
     dump_yaml(os.path.join(log_dir, "params", "env.yaml"), env_cfg)
     dump_yaml(os.path.join(log_dir, "params", "agent.yaml"), agent_cfg)
-    
+
+    did_critic_warmup = False
+    # optional critic-only warmup to prevent value-estimation shock to warm-started actor
+    if args_cli.init_onnx and args_cli.critic_warmup_iters > 0:
+        actor_mod = getattr(runner.alg, "actor", None) or getattr(runner.alg, "policy", None)
+        critic_mod = getattr(runner.alg, "critic", None)
+        if actor_mod is not None:
+            saved_lr = float(runner.alg.learning_rate)
+            saved_schedule = getattr(runner.alg, "schedule", "adaptive")
+            warmup_lr = float(args_cli.critic_lr) if args_cli.critic_lr is not None else 1.0e-3
+            print(
+                f"[INFO] Critic warmup for {args_cli.critic_warmup_iters} iterations "
+                f"(actor frozen, fixed critic lr={warmup_lr:.2e})..."
+            )
+            runner.alg.schedule = "fixed"
+            runner.alg.learning_rate = warmup_lr
+            for pg in runner.alg.optimizer.param_groups:
+                pg["lr"] = warmup_lr
+            for p in actor_mod.parameters():
+                p.requires_grad_(False)
+            runner.learn(num_learning_iterations=args_cli.critic_warmup_iters, init_at_random_ep_len=True)
+            did_critic_warmup = True
+            for p in actor_mod.parameters():
+                p.requires_grad_(True)
+
+            target_actor_lr = float(args_cli.actor_lr) if args_cli.actor_lr is not None else saved_lr
+            target_critic_lr = float(args_cli.critic_lr) if args_cli.critic_lr is not None else max(saved_lr, 5.0e-4)
+            target_schedule = "fixed" if args_cli.actor_lr is not None else saved_schedule
+            runner.alg.schedule = target_schedule
+            runner.alg.learning_rate = target_actor_lr
+
+            if critic_mod is not None and (args_cli.actor_lr is not None or args_cli.critic_lr is not None):
+                # Keep independent actor/critic learning rates and preserve warmed critic Adam moments
+                old_opt = runner.alg.optimizer
+                critic_states = {p: old_opt.state[p] for p in critic_mod.parameters() if p in old_opt.state}
+                first_layer_params: list[torch.nn.Parameter] = []
+                if args_cli.input_layer_lr_mult != 1.0 and hasattr(actor_mod, "mlp"):
+                    for m in actor_mod.mlp.modules():
+                        if isinstance(m, torch.nn.Linear):
+                            first_layer_params = list(m.parameters())
+                            break
+                first_ids = {id(p) for p in first_layer_params}
+                other_actor_params = [p for p in actor_mod.parameters() if id(p) not in first_ids]
+                param_groups = []
+                if first_layer_params:
+                    param_groups.append(
+                        {
+                            "params": first_layer_params,
+                            "lr": target_actor_lr * float(args_cli.input_layer_lr_mult),
+                            "fixed_lr": False,
+                        }
+                    )
+                param_groups.append({"params": other_actor_params, "lr": target_actor_lr, "fixed_lr": False})
+                param_groups.append({"params": list(critic_mod.parameters()), "lr": target_critic_lr, "fixed_lr": True})
+                new_opt = torch.optim.Adam(param_groups)
+                for p, st in critic_states.items():
+                    new_opt.state[p] = st
+                runner.alg.optimizer = new_opt
+            else:
+                for pg in runner.alg.optimizer.param_groups:
+                    pg["lr"] = target_actor_lr
+                for p in actor_mod.parameters():
+                    runner.alg.optimizer.state.pop(p, None)
+
+            print(
+                f"[INFO] Critic warmup complete; unfroze actor with actor_lr={target_actor_lr:.2e}, "
+                f"critic_lr={target_critic_lr:.2e} (schedule={target_schedule})."
+            )
+
     # run training
-    runner.learn(num_learning_iterations=agent_cfg.max_iterations, init_at_random_ep_len=True)
+    runner.learn(num_learning_iterations=agent_cfg.max_iterations, init_at_random_ep_len=not did_critic_warmup)
 
     # close the simulator
     env.close()
