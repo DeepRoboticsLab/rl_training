@@ -152,25 +152,38 @@ def load_official_actor(onnx_path: Path) -> S10ActorMLP:
 
 
 class CalibratedTeacher:
-    """CoM-compensated symmetrized-low-speed + raw-cruise Official S10 teacher."""
+    """CoM-compensated all-speed symmetrized Official S10 teacher with optional cruise thermal specialist."""
 
-    def __init__(self, official_actor: S10ActorMLP) -> None:
+    def __init__(self, official_actor: S10ActorMLP, thermal_actor: S10ActorMLP | None = None) -> None:
         self.ref = official_actor
         self.ref.eval()
         for p in self.ref.parameters():
             p.requires_grad_(False)
+        self.thermal = thermal_actor
+        if self.thermal is not None:
+            self.thermal.eval()
+            for p in self.thermal.parameters():
+                p.requires_grad_(False)
 
     @torch.no_grad()
     def __call__(self, obs: torch.Tensor) -> torch.Tensor:
         obs_r = obs.clone()
         obs_r[:, 6:9] = calibrated_remap_s10_commands(obs_r[:, 6:9])
         a_raw = self.ref(obs_r)
-        a_sym = 0.5 * (a_raw + mirror_s10_actions(self.ref(mirror_s10_policy_obs(obs_r))))
+        out = 0.5 * (a_raw + mirror_s10_actions(self.ref(mirror_s10_policy_obs(obs_r))))
         cmd_mag = torch.linalg.norm(obs[:, 6:9], dim=1, keepdim=True)
-        cruise_w = _smoothstep((cmd_mag - 0.25) / 0.20)
-        out = (1.0 - cruise_w) * a_sym + cruise_w * a_raw
         wheel_scale = _smoothstep((cmd_mag - 0.006) / 0.014)
         out[:, 12:16] = out[:, 12:16] * wheel_scale
+        if self.thermal is not None:
+            a_hi = self.thermal(obs)
+            vx = torch.abs(obs[:, 6:7])
+            vy = torch.abs(obs[:, 7:8])
+            wz = torch.abs(obs[:, 8:9])
+            w_x = _smoothstep((vx - 0.25) / 0.15)
+            w_turn = 1.0 - _smoothstep((wz - 0.12) / 0.15)
+            w_y = 1.0 - _smoothstep((vy - 0.08) / 0.08)
+            w_hi = w_x * w_turn * w_y
+            out = (1.0 - w_hi) * out + w_hi * a_hi
         return out
 
 
@@ -352,6 +365,10 @@ def build_flat_specs(full: bool = True) -> list[tuple[tuple[float, float, float]
     if full:
         for wz in [-0.30, 0.30, -0.50, 0.50]:
             specs.append(((0.50, 0.0, wz), -1.0, 0.0))
+        specs.append(((0.50, 0.0, 0.15), -1.0, 0.0))
+        specs.append(((0.50, 0.0, -0.15), -1.0, 0.0))
+        specs.append(((0.80, 0.0, 0.20), -1.0, 0.0))
+        specs.append(((0.80, 0.0, -0.20), -1.0, 0.0))
         specs.append(((0.20, 0.0, 0.15), -1.0, 0.0))
         specs.append(((0.20, 0.0, -0.15), -1.0, 0.0))
     for c in [(0.05, 0.0, 0.0), (0.0, 0.05, 0.0), (0.0, 0.0, 0.05)]:
@@ -512,6 +529,7 @@ def export_verified_onnx(student: S10ActorMLP, out_onnx: Path) -> float:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--official-onnx", type=Path, default=OFFICIAL_ONNX)
+    parser.add_argument("--thermal-teacher-onnx", type=Path, default=None)
     parser.add_argument("--out", type=Path, default=EVAL_DIR / "weights" / "best_s10_policy.onnx")
     parser.add_argument("--gpu-python", type=Path, default=None)
     parser.add_argument("--epochs-r1", type=int, default=300)
@@ -521,7 +539,8 @@ def main() -> None:
 
     torch.set_num_threads(8)
     official_actor = load_official_actor(args.official_onnx)
-    teacher = CalibratedTeacher(official_actor)
+    thermal_actor = load_official_actor(args.thermal_teacher_onnx) if args.thermal_teacher_onnx is not None else None
+    teacher = CalibratedTeacher(official_actor, thermal_actor=thermal_actor)
     student = load_official_actor(args.official_onnx)
 
     all_terrains_r1 = {

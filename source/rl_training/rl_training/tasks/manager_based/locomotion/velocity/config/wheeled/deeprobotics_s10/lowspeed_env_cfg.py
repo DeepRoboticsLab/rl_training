@@ -53,11 +53,15 @@ def _resolve_default_anchor_onnx() -> str:
     env_path = os.environ.get("S10_ANCHOR_ONNX_PATH", "").strip()
     if env_path:
         return env_path
-    rel_candidate = Path("sdk_deploy/src/S10_sdk_deploy/policy/policy.onnx")
-    for parent in Path(__file__).resolve().parents[:13]:
-        candidate = parent / rel_candidate
-        if candidate.is_file():
-            return str(candidate)
+    rel_candidates = (
+        Path("sdk_deploy/src/S10_sdk_deploy/policy/policy.onnx"),
+        Path("scripts/s10_lowspeed/weights/best_s10_policy.onnx"),
+    )
+    for rel_candidate in rel_candidates:
+        for parent in Path(__file__).resolve().parents[:13]:
+            candidate = parent / rel_candidate
+            if candidate.is_file():
+                return str(candidate)
     return ""
 
 
@@ -128,10 +132,12 @@ class DeeproboticsS10LowSpeedRewardsCfg(DeeproboticsS10RewardsCfg):
         params={
             "command_name": "base_velocity",
             "onnx_path": _resolve_default_anchor_onnx(),
-            "min_lin_x": 0.30,
-            "max_lin_y": 0.15,
-            "min_ang_z": 0.35,
+            "min_lin_x": 0.25,
+            "max_lin_y": 0.20,
+            "min_ang_z": 0.30,
             "symmetrize_ref": True,
+            "low_speed_scale": 0.0,
+            "cruise_scale": 1.0,
         },
     )
 
@@ -303,14 +309,14 @@ class DeeproboticsS10LowSpeedEnvCfg(DeeproboticsS10RoughEnvCfg):
         self.scene.terrain.terrain_generator.curriculum = True
         self.scene.terrain.max_init_terrain_level = 9
         sub_terrains = self.scene.terrain.terrain_generator.sub_terrains
-        sub_terrains["flat"] = terrain_gen.MeshPlaneTerrainCfg(proportion=0.25)
+        sub_terrains["flat"] = terrain_gen.MeshPlaneTerrainCfg(proportion=0.20)
         sub_terrains["pyramid_stairs"].proportion = 0.05
         sub_terrains["pyramid_stairs"].step_height_range = (0.04, 0.18)
         sub_terrains["pyramid_stairs"].step_width = 0.28
         sub_terrains["pyramid_stairs_inv"].proportion = 0.05
         sub_terrains["pyramid_stairs_inv"].step_height_range = (0.04, 0.15)
         sub_terrains["pyramid_stairs_inv"].step_width = 0.28
-        sub_terrains["boxes"].proportion = 0.15
+        sub_terrains["boxes"].proportion = 0.20
         sub_terrains["boxes"].grid_height_range = (0.03, 0.14)
         sub_terrains["boxes"].grid_width = 0.36
         sub_terrains["random_rough"].proportion = 0.20
@@ -354,9 +360,9 @@ class DeeproboticsS10LowSpeedEnvCfg(DeeproboticsS10RoughEnvCfg):
         self.rewards.low_speed_flat_orientation_l2.weight = -10.0
         self.rewards.ang_vel_xy_l2.weight = -0.06
 
-        # Match Official operating height band (~0.415 m) without stiffening rough-cobble legs
+        # Thermal-optimized standing/rolling height band (~0.40 m) without stiffening rough-cobble legs
         self.rewards.base_height_l2.weight = -1.5
-        self.rewards.base_height_l2.params["target_height"] = 0.415
+        self.rewards.base_height_l2.params["target_height"] = 0.40
 
         # Remove 0.05/0.10 deadzones in stand-still, posture, and foot-slide terms.
         self.rewards.stand_still.func = stand_still_all_axes
@@ -451,13 +457,13 @@ class DeeproboticsS10LowSpeedEnvCfg(DeeproboticsS10RoughEnvCfg):
         self.rewards.feet_slide_ang_z_cmd.params["cmd_lin_threshold"] = 0.02
         self.rewards.feet_slide_ang_z_cmd.params["cmd_ang_threshold"] = 0.25
 
-        # Crisp narrow vx + stepping-friendly vy/wz tracking + forward rough-terrain anchor
+        # Crisp narrow vx + stepping-friendly vy/wz tracking + symmetrized forward thermal anchor
         self.rewards.track_lin_vel_xy_low_speed_net.weight = 8.0
         self.rewards.track_lin_vel_y_low_speed_net.weight = 16.0
         self.rewards.track_ang_vel_z_low_speed_net.weight = 24.0
         self.rewards.track_ang_vel_z_exp.weight = 5.0
         self.rewards.track_ang_vel_z_exp.params["std"] = math.sqrt(0.15)
-        self.rewards.nominal_policy_anchor.weight = -25.0
+        self.rewards.nominal_policy_anchor.weight = -24.0
         self.rewards.feet_stumble.weight = -0.5
 
         self.rewards.action_rate_l2.weight = -0.03
@@ -473,7 +479,7 @@ class DeeproboticsS10LowSpeedEnvCfg(DeeproboticsS10RoughEnvCfg):
         self.rewards.joint_torques_wheel_l2.params["asset_cfg"].joint_names = self.wheel_joint_names
         self.rewards.joint_acc_wheel_l2.weight = -5.0e-8
 
-        # Immediate steady thermal polish (curriculum weight=1.0 -> -0.22 low-speed, -0.066 nominal).
+        # Immediate steady thermal optimization (curriculum weight=1.0 -> -0.22 stand/low-vx, -0.066 cruise).
         self.rewards.thermal_steady_state_lse.weight = -0.22
         self.rewards.thermal_steady_state_lse.params["asset_cfg"].joint_names = self.joint_names
 
@@ -494,7 +500,7 @@ class DeeproboticsS10LowSpeedPPORunnerCfg(DeeproboticsS10RoughPPORunnerCfg):
         self.save_interval = 10
         self.experiment_name = "deeprobotics_s10_lowspeed"
         self.actor["distribution_cfg"]["init_std"] = 0.08
-        self.algorithm.learning_rate = 2.5e-5
+        self.algorithm.learning_rate = 2.0e-5
         self.algorithm.desired_kl = 0.006
         self.algorithm.entropy_coef = 0.001
         self.algorithm.symmetry_cfg = RslRlSymmetryCfg(
@@ -504,5 +510,5 @@ class DeeproboticsS10LowSpeedPPORunnerCfg(DeeproboticsS10RoughPPORunnerCfg):
                 "rl_training.tasks.manager_based.locomotion.velocity.config.wheeled."
                 "deeprobotics_s10.symmetry:data_augmentation_s10_lr"
             ),
-            mirror_loss_coeff=3.0,
+            mirror_loss_coeff=1.5,
         )

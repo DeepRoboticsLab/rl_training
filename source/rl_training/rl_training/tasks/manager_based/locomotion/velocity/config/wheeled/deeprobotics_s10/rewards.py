@@ -812,6 +812,8 @@ class NominalPolicyAnchor(ManagerTermBase):
         max_lin_y: float = 0.10,
         min_ang_z: float | None = None,
         symmetrize_ref: bool = False,
+        low_speed_scale: float = 0.0,
+        cruise_scale: float = 1.0,
     ) -> torch.Tensor:
         if self.ref_mlp is None:
             return torch.zeros(env.num_envs, device=env.device)
@@ -834,4 +836,10 @@ class NominalPolicyAnchor(ManagerTermBase):
             gate = (gate_x | gate_z).float()
         else:
             gate = gate_x.float()
+        if low_speed_scale > 0.0 or cruise_scale != 1.0:
+            gate = torch.where(
+                gate > 0.5,
+                torch.full_like(gate, float(cruise_scale)),
+                torch.full_like(gate, float(low_speed_scale)),
+            )
         return torch.mean(torch.square(env.action_manager.action - ref_action), dim=1) * gate
