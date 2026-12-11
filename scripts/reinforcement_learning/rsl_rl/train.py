@@ -38,6 +38,15 @@ parser.add_argument("--max_iterations", type=int, default=None, help="RL Policy 
 parser.add_argument(
     "--distributed", action="store_true", default=False, help="Run training with multiple GPUs or nodes."
 )
+parser.add_argument(
+    "--warmstart_onnx", type=str, default=None, help="Optional ONNX actor weights path for warm-start fine-tuning."
+)
+parser.add_argument(
+    "--critic_warmup_iters",
+    type=int,
+    default=0,
+    help="Optional iterations to train critic with actor frozen after warm-start.",
+)
 # append RSL-RL cli arguments
 cli_args.add_rsl_rl_args(parser)
 # append AppLauncher cli args
@@ -196,13 +205,42 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
         print(f"[INFO]: Loading model checkpoint from: {resume_path}")
         # load previously trained model
         runner.load(resume_path)
+    elif args_cli.warmstart_onnx is not None:
+        from rl_training.tasks.manager_based.locomotion.velocity.config.wheeled.deeprobotics_s10.warmstart_utils import (
+            load_onnx_actor_weights,
+        )
+
+        init_std = float(
+            getattr(agent_cfg, "actor", {}).get("distribution_cfg", {}).get("init_std", 0.20)
+            if isinstance(getattr(agent_cfg, "actor", None), dict)
+            else 0.20
+        )
+        max_err = load_onnx_actor_weights(runner, args_cli.warmstart_onnx, init_std=init_std)
+        print(f"[INFO]: Warm-started actor from ONNX: {args_cli.warmstart_onnx} (init_std={init_std}, max_ort_err={max_err:.3e})")
 
     # dump the configuration into log-directory
     dump_yaml(os.path.join(log_dir, "params", "env.yaml"), env_cfg)
     dump_yaml(os.path.join(log_dir, "params", "agent.yaml"), agent_cfg)
-    
+
+    # optional critic warmup with actor frozen
+    if args_cli.critic_warmup_iters > 0:
+        from rl_training.tasks.manager_based.locomotion.velocity.config.wheeled.deeprobotics_s10.warmstart_utils import (
+            set_actor_trainable,
+        )
+
+        print(f"[INFO]: Running critic warmup for {args_cli.critic_warmup_iters} iterations (actor frozen).")
+        set_actor_trainable(runner, False)
+        runner.learn(num_learning_iterations=args_cli.critic_warmup_iters, init_at_random_ep_len=True)
+        set_actor_trainable(runner, True)
+        runner.alg.learning_rate = float(agent_cfg.algorithm.learning_rate)
+        for pg in runner.alg.optimizer.param_groups:
+            pg["lr"] = runner.alg.learning_rate
+
     # run training
-    runner.learn(num_learning_iterations=agent_cfg.max_iterations, init_at_random_ep_len=True)
+    runner.learn(
+        num_learning_iterations=agent_cfg.max_iterations,
+        init_at_random_ep_len=(args_cli.critic_warmup_iters == 0),
+    )
 
     # close the simulator
     env.close()

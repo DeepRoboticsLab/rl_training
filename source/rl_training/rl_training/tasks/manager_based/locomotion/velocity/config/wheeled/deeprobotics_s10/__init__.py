@@ -15,3 +15,13 @@ gym.register(
         "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:DeeproboticsS10RoughPPORunnerCfg",
     },
 )
+
+gym.register(
+    id="Rough-Deeprobotics-S10-LowSpeed-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.lowspeed_env_cfg:DeeproboticsS10LowSpeedEnvCfg",
+        "rsl_rl_cfg_entry_point": f"{__name__}.lowspeed_env_cfg:DeeproboticsS10LowSpeedPPORunnerCfg",
+    },
+)
