@@ -1,0 +1,3258 @@
+{
+  "onnx": "policies\\s10_bounty1\\policy.onnx",
+  "elapsed_s": 43.1,
+  "contract": {
+    "bytes": 785192,
+    "nodes": 7,
+    "ops": [
+      "Elu",
+      "Gemm"
+    ],
+    "in_shape": [
+      1,
+      57
+    ],
+    "out_shape": [
+      1,
+      16
+    ],
+    "latency_ms": 0.0257,
+    "pure_mlp": true,
+    "contract_pass": true
+  },
+  "airborne_kinematics": {
+    "pass": false,
+    "min_p75_vy_mm": 56.3,
+    "min_peak_vy_mm": 57.2,
+    "max_scrub_vy_pct": 15.9,
+    "min_peak_wz_mm": 42.3,
+    "reasons": [
+      "clean_vy=(+0.0425,-0.0602)",
+      "clean_vy_dyaw=(-4.1,-6.5)",
+      "max_scrub_vy=15.9%(>13%)"
+    ],
+    "clean_vy_p005": {
+      "name": "clean_vy_p005",
+      "cmd": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.012,
+      "mean_vy": 0.0425,
+      "mean_wz": -0.0031,
+      "dx": 0.1618,
+      "dy": 0.485,
+      "dyaw_deg": -4.14,
+      "roll_rms_deg": 1.04,
+      "total_tau_sq": 280.2,
+      "max_joint_rms_nm": 6.37,
+      "p50_lift_mm": [
+        67.9,
+        61.4,
+        79.4,
+        67.4
+      ],
+      "p75_lift_mm": [
+        68.5,
+        62.9,
+        80.4,
+        67.5
+      ],
+      "peak_lift_mm": [
+        71.8,
+        64.2,
+        80.7,
+        67.7
+      ],
+      "air_pct": [
+        55.2,
+        47.2,
+        50.2,
+        59.8
+      ],
+      "swing_hz": [
+        2.0,
+        2.12,
+        2.12,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.1226,
+        0.1447,
+        0.1001,
+        0.1151
+      ],
+      "scrub_pct": 15.9
+    },
+    "clean_vy_m005": {
+      "name": "clean_vy_m005",
+      "cmd": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0009,
+      "mean_vy": -0.0602,
+      "mean_wz": -0.0044,
+      "dx": -0.0531,
+      "dy": -0.5842,
+      "dyaw_deg": -6.51,
+      "roll_rms_deg": 1.03,
+      "total_tau_sq": 325.8,
+      "max_joint_rms_nm": 6.8,
+      "p50_lift_mm": [
+        55.9,
+        62.5,
+        58.2,
+        74.8
+      ],
+      "p75_lift_mm": [
+        56.3,
+        63.1,
+        58.6,
+        77.7
+      ],
+      "peak_lift_mm": [
+        57.2,
+        63.6,
+        59.0,
+        79.4
+      ],
+      "air_pct": [
+        54.2,
+        51.8,
+        47.2,
+        54.0
+      ],
+      "swing_hz": [
+        2.25,
+        2.25,
+        2.25,
+        2.25
+      ],
+      "stance_slip_rms": [
+        0.1746,
+        0.1392,
+        0.1293,
+        0.095
+      ],
+      "scrub_pct": 15.2
+    },
+    "clean_wz_p005": {
+      "name": "clean_wz_p005",
+      "cmd": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.0099,
+      "mean_vy": -0.0052,
+      "mean_wz": 0.0431,
+      "dx": 0.0941,
+      "dy": -0.0204,
+      "dyaw_deg": 22.12,
+      "roll_rms_deg": 1.67,
+      "total_tau_sq": 232.9,
+      "max_joint_rms_nm": 5.59,
+      "p50_lift_mm": [
+        53.6,
+        45.0,
+        48.0,
+        52.6
+      ],
+      "p75_lift_mm": [
+        54.0,
+        45.1,
+        48.8,
+        56.4
+      ],
+      "peak_lift_mm": [
+        55.5,
+        45.9,
+        49.5,
+        57.9
+      ],
+      "air_pct": [
+        56.0,
+        46.8,
+        42.8,
+        59.0
+      ],
+      "swing_hz": [
+        2.12,
+        2.12,
+        2.12,
+        2.12
+      ],
+      "stance_slip_rms": [
+        0.1256,
+        0.1466,
+        0.1347,
+        0.0864
+      ],
+      "scrub_pct": 16.7
+    },
+    "clean_wz_m005": {
+      "name": "clean_wz_m005",
+      "cmd": [
+        0.0,
+        0.0,
+        -0.05
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0051,
+      "mean_vy": -0.0041,
+      "mean_wz": -0.0438,
+      "dx": -0.1039,
+      "dy": 0.0393,
+      "dyaw_deg": -25.18,
+      "roll_rms_deg": 0.66,
+      "total_tau_sq": 226.6,
+      "max_joint_rms_nm": 5.69,
+      "p50_lift_mm": [
+        40.8,
+        50.7,
+        61.8,
+        51.0
+      ],
+      "p75_lift_mm": [
+        41.6,
+        51.4,
+        62.7,
+        51.5
+      ],
+      "peak_lift_mm": [
+        42.3,
+        52.3,
+        63.6,
+        52.6
+      ],
+      "air_pct": [
+        44.8,
+        58.8,
+        58.8,
+        50.2
+      ],
+      "swing_hz": [
+        2.25,
+        2.25,
+        2.25,
+        2.25
+      ],
+      "stance_slip_rms": [
+        0.1531,
+        0.0961,
+        0.0963,
+        0.114
+      ],
+      "scrub_pct": 16.2
+    }
+  },
+  "stress_matrix": {
+    "passed": 24,
+    "total": 36,
+    "pass_rate_pct": 66.7,
+    "pass": false,
+    "fails": [
+      "stress_mu_0.4_vy_p005: v=+0.0599, dyaw=-8.6d",
+      "stress_mu_0.8_vy_m005: v=-0.0584, dyaw=-7.6d",
+      "stress_mu_1.4_vy_m005: v=-0.0582, dyaw=-5.7d",
+      "stress_soft_mat_mu1.4_vy_p005: v=+0.0408, dyaw=-7.2d",
+      "stress_stiction_0.60_vy_m005: v=-0.0494, dyaw=-6.5d",
+      "stress_delay_10ms_vy_m005: v=-0.0593, dyaw=-10.0d",
+      "stress_mu_1.8_wz_p005: wz=+0.0416, drift=0.079m",
+      "stress_mu_1.8_wz_m005: wz=-0.0482, drift=0.129m",
+      "stress_delay_20ms_wz_p005: wz=+0.0581, drift=0.072m",
+      "stress_delay_20ms_wz_m005: wz=-0.0505, drift=0.112m",
+      "stress_real_rubber_floor_wz_p005: wz=+0.0505, drift=0.089m",
+      "stress_real_rubber_floor_wz_m005: wz=-0.0271, drift=0.119m"
+    ]
+  },
+  "sweeps": {
+    "vy_pts": [
+      0.03,
+      0.05,
+      0.07,
+      0.1,
+      0.15,
+      0.25,
+      0.4
+    ],
+    "vy_meas": [
+      0.0307,
+      0.0425,
+      0.058,
+      0.0873,
+      0.1524,
+      0.2814,
+      0.4326
+    ],
+    "vy_mono": true,
+    "wz_pts": [
+      0.03,
+      0.05,
+      0.1,
+      0.25,
+      0.5
+    ],
+    "wz_meas": [
+      0.0374,
+      0.0431,
+      0.0883,
+      0.1883,
+      0.4444
+    ],
+    "wz_mono": true,
+    "pass": true
+  },
+  "all_trials": {
+    "clean_vy_p005": {
+      "name": "clean_vy_p005",
+      "cmd": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.012,
+      "mean_vy": 0.0425,
+      "mean_wz": -0.0031,
+      "dx": 0.1618,
+      "dy": 0.485,
+      "dyaw_deg": -4.14,
+      "roll_rms_deg": 1.04,
+      "total_tau_sq": 280.2,
+      "max_joint_rms_nm": 6.37,
+      "p50_lift_mm": [
+        67.9,
+        61.4,
+        79.4,
+        67.4
+      ],
+      "p75_lift_mm": [
+        68.5,
+        62.9,
+        80.4,
+        67.5
+      ],
+      "peak_lift_mm": [
+        71.8,
+        64.2,
+        80.7,
+        67.7
+      ],
+      "air_pct": [
+        55.2,
+        47.2,
+        50.2,
+        59.8
+      ],
+      "swing_hz": [
+        2.0,
+        2.12,
+        2.12,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.1226,
+        0.1447,
+        0.1001,
+        0.1151
+      ],
+      "scrub_pct": 15.9
+    },
+    "clean_vy_m005": {
+      "name": "clean_vy_m005",
+      "cmd": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0009,
+      "mean_vy": -0.0602,
+      "mean_wz": -0.0044,
+      "dx": -0.0531,
+      "dy": -0.5842,
+      "dyaw_deg": -6.51,
+      "roll_rms_deg": 1.03,
+      "total_tau_sq": 325.8,
+      "max_joint_rms_nm": 6.8,
+      "p50_lift_mm": [
+        55.9,
+        62.5,
+        58.2,
+        74.8
+      ],
+      "p75_lift_mm": [
+        56.3,
+        63.1,
+        58.6,
+        77.7
+      ],
+      "peak_lift_mm": [
+        57.2,
+        63.6,
+        59.0,
+        79.4
+      ],
+      "air_pct": [
+        54.2,
+        51.8,
+        47.2,
+        54.0
+      ],
+      "swing_hz": [
+        2.25,
+        2.25,
+        2.25,
+        2.25
+      ],
+      "stance_slip_rms": [
+        0.1746,
+        0.1392,
+        0.1293,
+        0.095
+      ],
+      "scrub_pct": 15.2
+    },
+    "clean_wz_p005": {
+      "name": "clean_wz_p005",
+      "cmd": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.0099,
+      "mean_vy": -0.0052,
+      "mean_wz": 0.0431,
+      "dx": 0.0941,
+      "dy": -0.0204,
+      "dyaw_deg": 22.12,
+      "roll_rms_deg": 1.67,
+      "total_tau_sq": 232.9,
+      "max_joint_rms_nm": 5.59,
+      "p50_lift_mm": [
+        53.6,
+        45.0,
+        48.0,
+        52.6
+      ],
+      "p75_lift_mm": [
+        54.0,
+        45.1,
+        48.8,
+        56.4
+      ],
+      "peak_lift_mm": [
+        55.5,
+        45.9,
+        49.5,
+        57.9
+      ],
+      "air_pct": [
+        56.0,
+        46.8,
+        42.8,
+        59.0
+      ],
+      "swing_hz": [
+        2.12,
+        2.12,
+        2.12,
+        2.12
+      ],
+      "stance_slip_rms": [
+        0.1256,
+        0.1466,
+        0.1347,
+        0.0864
+      ],
+      "scrub_pct": 16.7
+    },
+    "clean_wz_m005": {
+      "name": "clean_wz_m005",
+      "cmd": [
+        0.0,
+        0.0,
+        -0.05
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0051,
+      "mean_vy": -0.0041,
+      "mean_wz": -0.0438,
+      "dx": -0.1039,
+      "dy": 0.0393,
+      "dyaw_deg": -25.18,
+      "roll_rms_deg": 0.66,
+      "total_tau_sq": 226.6,
+      "max_joint_rms_nm": 5.69,
+      "p50_lift_mm": [
+        40.8,
+        50.7,
+        61.8,
+        51.0
+      ],
+      "p75_lift_mm": [
+        41.6,
+        51.4,
+        62.7,
+        51.5
+      ],
+      "peak_lift_mm": [
+        42.3,
+        52.3,
+        63.6,
+        52.6
+      ],
+      "air_pct": [
+        44.8,
+        58.8,
+        58.8,
+        50.2
+      ],
+      "swing_hz": [
+        2.25,
+        2.25,
+        2.25,
+        2.25
+      ],
+      "stance_slip_rms": [
+        0.1531,
+        0.0961,
+        0.0963,
+        0.114
+      ],
+      "scrub_pct": 16.2
+    },
+    "stress_mu_0.4_vy_p005": {
+      "name": "stress_mu_0.4_vy_p005",
+      "cmd": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0104,
+      "mean_vy": 0.0599,
+      "mean_wz": -0.0056,
+      "dx": -0.0365,
+      "dy": 0.6256,
+      "dyaw_deg": -8.63,
+      "roll_rms_deg": 1.22,
+      "total_tau_sq": 282.8,
+      "max_joint_rms_nm": 7.18,
+      "p50_lift_mm": [
+        68.7,
+        64.0,
+        61.9,
+        62.6
+      ],
+      "p75_lift_mm": [
+        69.1,
+        64.6,
+        62.7,
+        63.3
+      ],
+      "peak_lift_mm": [
+        69.7,
+        66.8,
+        64.8,
+        64.9
+      ],
+      "air_pct": [
+        59.8,
+        47.2,
+        48.5,
+        63.5
+      ],
+      "swing_hz": [
+        1.88,
+        1.88,
+        1.88,
+        1.88
+      ],
+      "stance_slip_rms": [
+        0.1101,
+        0.1347,
+        0.0803,
+        0.1441
+      ],
+      "scrub_pct": 19.3
+    },
+    "stress_mu_0.4_vy_m005": {
+      "name": "stress_mu_0.4_vy_m005",
+      "cmd": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0429,
+      "mean_vy": -0.0505,
+      "mean_wz": -0.004,
+      "dx": -0.426,
+      "dy": -0.479,
+      "dyaw_deg": -5.07,
+      "roll_rms_deg": 1.51,
+      "total_tau_sq": 318.6,
+      "max_joint_rms_nm": 7.11,
+      "p50_lift_mm": [
+        58.1,
+        65.7,
+        47.9,
+        72.8
+      ],
+      "p75_lift_mm": [
+        58.4,
+        66.0,
+        48.5,
+        73.3
+      ],
+      "peak_lift_mm": [
+        60.6,
+        66.5,
+        49.2,
+        73.8
+      ],
+      "air_pct": [
+        55.2,
+        52.8,
+        47.5,
+        57.0
+      ],
+      "swing_hz": [
+        2.12,
+        2.0,
+        2.0,
+        2.12
+      ],
+      "stance_slip_rms": [
+        0.2074,
+        0.2099,
+        0.1028,
+        0.1079
+      ],
+      "scrub_pct": 21.4
+    },
+    "stress_mu_0.8_vy_p005": {
+      "name": "stress_mu_0.8_vy_p005",
+      "cmd": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0037,
+      "mean_vy": 0.046,
+      "mean_wz": -0.0052,
+      "dx": 0.0146,
+      "dy": 0.5271,
+      "dyaw_deg": -4.35,
+      "roll_rms_deg": 0.95,
+      "total_tau_sq": 273.9,
+      "max_joint_rms_nm": 6.26,
+      "p50_lift_mm": [
+        70.3,
+        68.0,
+        70.6,
+        63.0
+      ],
+      "p75_lift_mm": [
+        71.0,
+        68.2,
+        71.8,
+        64.8
+      ],
+      "peak_lift_mm": [
+        72.5,
+        70.1,
+        72.6,
+        66.4
+      ],
+      "air_pct": [
+        56.5,
+        47.2,
+        47.8,
+        60.5
+      ],
+      "swing_hz": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.1448,
+        0.1477,
+        0.1052,
+        0.1075
+      ],
+      "scrub_pct": 17.7
+    },
+    "stress_mu_0.8_vy_m005": {
+      "name": "stress_mu_0.8_vy_m005",
+      "cmd": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0051,
+      "mean_vy": -0.0584,
+      "mean_wz": -0.0056,
+      "dx": -0.0993,
+      "dy": -0.5682,
+      "dyaw_deg": -7.57,
+      "roll_rms_deg": 1.1,
+      "total_tau_sq": 314.7,
+      "max_joint_rms_nm": 6.57,
+      "p50_lift_mm": [
+        55.8,
+        63.0,
+        55.9,
+        75.8
+      ],
+      "p75_lift_mm": [
+        56.9,
+        63.9,
+        56.0,
+        78.0
+      ],
+      "peak_lift_mm": [
+        57.2,
+        64.1,
+        56.9,
+        79.8
+      ],
+      "air_pct": [
+        54.0,
+        52.8,
+        47.8,
+        54.2
+      ],
+      "swing_hz": [
+        2.25,
+        2.12,
+        2.25,
+        2.25
+      ],
+      "stance_slip_rms": [
+        0.173,
+        0.1402,
+        0.1198,
+        0.0874
+      ],
+      "scrub_pct": 15.1
+    },
+    "stress_mu_1.4_vy_p005": {
+      "name": "stress_mu_1.4_vy_p005",
+      "cmd": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.0049,
+      "mean_vy": 0.0433,
+      "mean_wz": -0.0036,
+      "dx": 0.0751,
+      "dy": 0.4924,
+      "dyaw_deg": -3.7,
+      "roll_rms_deg": 0.98,
+      "total_tau_sq": 285.8,
+      "max_joint_rms_nm": 6.34,
+      "p50_lift_mm": [
+        68.3,
+        63.6,
+        77.2,
+        67.6
+      ],
+      "p75_lift_mm": [
+        69.2,
+        64.1,
+        78.3,
+        68.5
+      ],
+      "peak_lift_mm": [
+        71.3,
+        65.9,
+        79.9,
+        68.7
+      ],
+      "air_pct": [
+        54.0,
+        47.2,
+        48.2,
+        59.5
+      ],
+      "swing_hz": [
+        2.0,
+        2.12,
+        2.12,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.1439,
+        0.1456,
+        0.1038,
+        0.1137
+      ],
+      "scrub_pct": 17.2
+    },
+    "stress_mu_1.4_vy_m005": {
+      "name": "stress_mu_1.4_vy_m005",
+      "cmd": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0032,
+      "mean_vy": -0.0582,
+      "mean_wz": -0.0019,
+      "dx": -0.0723,
+      "dy": -0.5705,
+      "dyaw_deg": -5.69,
+      "roll_rms_deg": 1.01,
+      "total_tau_sq": 328.8,
+      "max_joint_rms_nm": 6.91,
+      "p50_lift_mm": [
+        55.9,
+        62.1,
+        58.6,
+        74.3
+      ],
+      "p75_lift_mm": [
+        56.6,
+        62.4,
+        59.0,
+        76.1
+      ],
+      "peak_lift_mm": [
+        57.2,
+        63.1,
+        60.4,
+        78.6
+      ],
+      "air_pct": [
+        53.5,
+        51.2,
+        46.8,
+        54.2
+      ],
+      "swing_hz": [
+        2.25,
+        2.25,
+        2.25,
+        2.25
+      ],
+      "stance_slip_rms": [
+        0.1818,
+        0.1319,
+        0.1178,
+        0.0833
+      ],
+      "scrub_pct": 14.7
+    },
+    "stress_mu_1.8_vy_p005": {
+      "name": "stress_mu_1.8_vy_p005",
+      "cmd": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.0104,
+      "mean_vy": 0.0408,
+      "mean_wz": -0.0022,
+      "dx": 0.1411,
+      "dy": 0.467,
+      "dyaw_deg": -4.19,
+      "roll_rms_deg": 1.12,
+      "total_tau_sq": 291.5,
+      "max_joint_rms_nm": 6.28,
+      "p50_lift_mm": [
+        66.9,
+        61.3,
+        78.5,
+        67.7
+      ],
+      "p75_lift_mm": [
+        67.9,
+        62.1,
+        79.7,
+        71.0
+      ],
+      "peak_lift_mm": [
+        69.3,
+        63.0,
+        80.0,
+        71.7
+      ],
+      "air_pct": [
+        51.5,
+        48.5,
+        48.2,
+        58.5
+      ],
+      "swing_hz": [
+        2.0,
+        2.12,
+        2.12,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.1235,
+        0.1427,
+        0.124,
+        0.0874
+      ],
+      "scrub_pct": 17.0
+    },
+    "stress_mu_1.8_vy_m005": {
+      "name": "stress_mu_1.8_vy_m005",
+      "cmd": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0057,
+      "mean_vy": -0.057,
+      "mean_wz": -0.0009,
+      "dx": -0.0982,
+      "dy": -0.5552,
+      "dyaw_deg": -5.37,
+      "roll_rms_deg": 1.0,
+      "total_tau_sq": 333.4,
+      "max_joint_rms_nm": 6.95,
+      "p50_lift_mm": [
+        55.8,
+        61.4,
+        58.4,
+        72.8
+      ],
+      "p75_lift_mm": [
+        56.5,
+        61.6,
+        59.7,
+        74.0
+      ],
+      "peak_lift_mm": [
+        56.8,
+        62.1,
+        61.3,
+        75.1
+      ],
+      "air_pct": [
+        52.5,
+        50.2,
+        47.0,
+        51.0
+      ],
+      "swing_hz": [
+        2.25,
+        2.25,
+        2.25,
+        2.25
+      ],
+      "stance_slip_rms": [
+        0.1794,
+        0.1683,
+        0.1285,
+        0.0797
+      ],
+      "scrub_pct": 16.2
+    },
+    "stress_soft_mat_mu1.4_vy_p005": {
+      "name": "stress_soft_mat_mu1.4_vy_p005",
+      "cmd": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.009,
+      "mean_vy": 0.0408,
+      "mean_wz": -0.0083,
+      "dx": -0.0471,
+      "dy": 0.4882,
+      "dyaw_deg": -7.19,
+      "roll_rms_deg": 1.18,
+      "total_tau_sq": 274.7,
+      "max_joint_rms_nm": 5.94,
+      "p50_lift_mm": [
+        64.4,
+        55.9,
+        76.3,
+        69.6
+      ],
+      "p75_lift_mm": [
+        65.8,
+        56.5,
+        76.9,
+        71.3
+      ],
+      "peak_lift_mm": [
+        66.2,
+        57.2,
+        77.6,
+        71.6
+      ],
+      "air_pct": [
+        50.5,
+        49.0,
+        50.8,
+        57.2
+      ],
+      "swing_hz": [
+        2.0,
+        2.12,
+        2.12,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.163,
+        0.127,
+        0.1471,
+        0.119
+      ],
+      "scrub_pct": 19.6
+    },
+    "stress_soft_mat_mu1.4_vy_m005": {
+      "name": "stress_soft_mat_mu1.4_vy_m005",
+      "cmd": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.0049,
+      "mean_vy": -0.0614,
+      "mean_wz": 0.0121,
+      "dx": 0.0365,
+      "dy": -0.6051,
+      "dyaw_deg": 1.99,
+      "roll_rms_deg": 1.01,
+      "total_tau_sq": 328.1,
+      "max_joint_rms_nm": 6.52,
+      "p50_lift_mm": [
+        51.7,
+        57.2,
+        55.3,
+        74.4
+      ],
+      "p75_lift_mm": [
+        52.2,
+        59.0,
+        56.0,
+        76.2
+      ],
+      "peak_lift_mm": [
+        53.3,
+        60.4,
+        56.7,
+        78.0
+      ],
+      "air_pct": [
+        52.8,
+        51.5,
+        47.2,
+        53.2
+      ],
+      "swing_hz": [
+        2.38,
+        2.25,
+        2.25,
+        2.38
+      ],
+      "stance_slip_rms": [
+        0.1979,
+        0.1761,
+        0.1662,
+        0.1121
+      ],
+      "scrub_pct": 18.0
+    },
+    "stress_stiction_0.35_vy_p005": {
+      "name": "stress_stiction_0.35_vy_p005",
+      "cmd": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0135,
+      "mean_vy": 0.0427,
+      "mean_wz": 0.0041,
+      "dx": -0.1335,
+      "dy": 0.4228,
+      "dyaw_deg": 0.71,
+      "roll_rms_deg": 0.96,
+      "total_tau_sq": 280.4,
+      "max_joint_rms_nm": 6.42,
+      "p50_lift_mm": [
+        62.9,
+        57.2,
+        67.1,
+        58.0
+      ],
+      "p75_lift_mm": [
+        63.7,
+        58.8,
+        68.0,
+        60.5
+      ],
+      "peak_lift_mm": [
+        64.9,
+        61.4,
+        70.4,
+        61.8
+      ],
+      "air_pct": [
+        55.2,
+        47.8,
+        47.8,
+        60.0
+      ],
+      "swing_hz": [
+        2.0,
+        1.88,
+        1.88,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.1258,
+        0.1325,
+        0.0871,
+        0.1187
+      ],
+      "scrub_pct": 16.6
+    },
+    "stress_stiction_0.35_vy_m005": {
+      "name": "stress_stiction_0.35_vy_m005",
+      "cmd": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0098,
+      "mean_vy": -0.0515,
+      "mean_wz": -0.0054,
+      "dx": -0.133,
+      "dy": -0.5078,
+      "dyaw_deg": -4.81,
+      "roll_rms_deg": 1.13,
+      "total_tau_sq": 334.0,
+      "max_joint_rms_nm": 6.77,
+      "p50_lift_mm": [
+        50.7,
+        55.8,
+        48.8,
+        66.9
+      ],
+      "p75_lift_mm": [
+        50.9,
+        55.9,
+        49.3,
+        67.7
+      ],
+      "peak_lift_mm": [
+        51.5,
+        56.3,
+        50.3,
+        69.5
+      ],
+      "air_pct": [
+        54.2,
+        51.8,
+        46.8,
+        53.5
+      ],
+      "swing_hz": [
+        2.25,
+        2.12,
+        2.12,
+        2.25
+      ],
+      "stance_slip_rms": [
+        0.1755,
+        0.1595,
+        0.1132,
+        0.0755
+      ],
+      "scrub_pct": 15.8
+    },
+    "stress_stiction_0.60_vy_p005": {
+      "name": "stress_stiction_0.60_vy_p005",
+      "cmd": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0122,
+      "mean_vy": 0.0394,
+      "mean_wz": 0.0057,
+      "dx": -0.1514,
+      "dy": 0.4171,
+      "dyaw_deg": -0.95,
+      "roll_rms_deg": 1.06,
+      "total_tau_sq": 281.2,
+      "max_joint_rms_nm": 6.47,
+      "p50_lift_mm": [
+        50.0,
+        44.1,
+        54.4,
+        49.0
+      ],
+      "p75_lift_mm": [
+        50.4,
+        44.6,
+        54.8,
+        49.5
+      ],
+      "peak_lift_mm": [
+        52.9,
+        47.9,
+        54.8,
+        49.6
+      ],
+      "air_pct": [
+        53.0,
+        48.5,
+        48.2,
+        60.8
+      ],
+      "swing_hz": [
+        2.0,
+        1.88,
+        1.88,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.148,
+        0.13,
+        0.1061,
+        0.0791
+      ],
+      "scrub_pct": 18.2
+    },
+    "stress_stiction_0.60_vy_m005": {
+      "name": "stress_stiction_0.60_vy_m005",
+      "cmd": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0188,
+      "mean_vy": -0.0494,
+      "mean_wz": -0.0089,
+      "dx": -0.2094,
+      "dy": -0.4792,
+      "dyaw_deg": -6.45,
+      "roll_rms_deg": 1.25,
+      "total_tau_sq": 347.2,
+      "max_joint_rms_nm": 6.83,
+      "p50_lift_mm": [
+        40.6,
+        45.7,
+        35.5,
+        53.5
+      ],
+      "p75_lift_mm": [
+        40.9,
+        45.7,
+        35.7,
+        53.7
+      ],
+      "peak_lift_mm": [
+        41.2,
+        45.9,
+        36.1,
+        54.4
+      ],
+      "air_pct": [
+        57.2,
+        51.2,
+        45.0,
+        53.0
+      ],
+      "swing_hz": [
+        2.12,
+        2.12,
+        2.12,
+        2.25
+      ],
+      "stance_slip_rms": [
+        0.1102,
+        0.1443,
+        0.1003,
+        0.0783
+      ],
+      "scrub_pct": 14.3
+    },
+    "stress_delay_10ms_vy_p005": {
+      "name": "stress_delay_10ms_vy_p005",
+      "cmd": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.003,
+      "mean_vy": 0.0468,
+      "mean_wz": 0.0037,
+      "dx": 0.0569,
+      "dy": 0.5307,
+      "dyaw_deg": -1.66,
+      "roll_rms_deg": 0.85,
+      "total_tau_sq": 279.0,
+      "max_joint_rms_nm": 6.03,
+      "p50_lift_mm": [
+        69.7,
+        67.1,
+        75.6,
+        64.9
+      ],
+      "p75_lift_mm": [
+        71.0,
+        67.9,
+        75.9,
+        66.3
+      ],
+      "peak_lift_mm": [
+        73.1,
+        69.2,
+        76.3,
+        67.3
+      ],
+      "air_pct": [
+        54.8,
+        51.0,
+        47.8,
+        59.5
+      ],
+      "swing_hz": [
+        1.88,
+        2.0,
+        2.0,
+        1.88
+      ],
+      "stance_slip_rms": [
+        0.127,
+        0.1369,
+        0.0822,
+        0.0954
+      ],
+      "scrub_pct": 16.4
+    },
+    "stress_delay_10ms_vy_m005": {
+      "name": "stress_delay_10ms_vy_m005",
+      "cmd": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0007,
+      "mean_vy": -0.0593,
+      "mean_wz": -0.0134,
+      "dx": -0.0742,
+      "dy": -0.5723,
+      "dyaw_deg": -10.0,
+      "roll_rms_deg": 1.11,
+      "total_tau_sq": 324.1,
+      "max_joint_rms_nm": 6.91,
+      "p50_lift_mm": [
+        57.9,
+        67.1,
+        63.2,
+        75.5
+      ],
+      "p75_lift_mm": [
+        58.9,
+        69.1,
+        63.6,
+        77.2
+      ],
+      "peak_lift_mm": [
+        60.4,
+        69.5,
+        64.1,
+        78.2
+      ],
+      "air_pct": [
+        56.0,
+        50.5,
+        46.8,
+        55.2
+      ],
+      "swing_hz": [
+        2.12,
+        2.0,
+        2.12,
+        2.12
+      ],
+      "stance_slip_rms": [
+        0.1592,
+        0.1301,
+        0.1351,
+        0.0537
+      ],
+      "scrub_pct": 14.3
+    },
+    "stress_delay_20ms_vy_p005": {
+      "name": "stress_delay_20ms_vy_p005",
+      "cmd": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.0001,
+      "mean_vy": 0.0546,
+      "mean_wz": 0.012,
+      "dx": 0.0238,
+      "dy": 0.6284,
+      "dyaw_deg": 4.42,
+      "roll_rms_deg": 0.91,
+      "total_tau_sq": 331.0,
+      "max_joint_rms_nm": 6.3,
+      "p50_lift_mm": [
+        73.5,
+        66.3,
+        70.6,
+        69.4
+      ],
+      "p75_lift_mm": [
+        74.5,
+        68.2,
+        71.5,
+        70.4
+      ],
+      "peak_lift_mm": [
+        74.9,
+        70.3,
+        72.1,
+        71.0
+      ],
+      "air_pct": [
+        51.8,
+        52.5,
+        49.0,
+        56.2
+      ],
+      "swing_hz": [
+        1.88,
+        1.88,
+        1.88,
+        1.88
+      ],
+      "stance_slip_rms": [
+        0.0956,
+        0.0799,
+        0.0459,
+        0.0753
+      ],
+      "scrub_pct": 11.8
+    },
+    "stress_delay_20ms_vy_m005": {
+      "name": "stress_delay_20ms_vy_m005",
+      "cmd": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0119,
+      "mean_vy": -0.0607,
+      "mean_wz": 0.0016,
+      "dx": -0.1447,
+      "dy": -0.577,
+      "dyaw_deg": -4.38,
+      "roll_rms_deg": 0.96,
+      "total_tau_sq": 374.9,
+      "max_joint_rms_nm": 7.6,
+      "p50_lift_mm": [
+        56.8,
+        75.2,
+        75.8,
+        80.6
+      ],
+      "p75_lift_mm": [
+        57.2,
+        75.6,
+        76.5,
+        80.9
+      ],
+      "peak_lift_mm": [
+        59.2,
+        76.9,
+        77.9,
+        81.5
+      ],
+      "air_pct": [
+        52.8,
+        47.8,
+        46.5,
+        54.5
+      ],
+      "swing_hz": [
+        2.12,
+        2.12,
+        2.12,
+        2.12
+      ],
+      "stance_slip_rms": [
+        0.1342,
+        0.1345,
+        0.1325,
+        0.0481
+      ],
+      "scrub_pct": 12.5
+    },
+    "stress_kp_m15pct_vy_p005": {
+      "name": "stress_kp_m15pct_vy_p005",
+      "cmd": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.0071,
+      "mean_vy": 0.0422,
+      "mean_wz": 0.0061,
+      "dx": 0.0518,
+      "dy": 0.4411,
+      "dyaw_deg": 0.79,
+      "roll_rms_deg": 0.99,
+      "total_tau_sq": 242.3,
+      "max_joint_rms_nm": 6.0,
+      "p50_lift_mm": [
+        51.1,
+        46.3,
+        49.6,
+        41.4
+      ],
+      "p75_lift_mm": [
+        52.3,
+        48.8,
+        50.5,
+        43.8
+      ],
+      "peak_lift_mm": [
+        52.5,
+        50.1,
+        51.6,
+        44.9
+      ],
+      "air_pct": [
+        56.2,
+        47.2,
+        45.8,
+        60.0
+      ],
+      "swing_hz": [
+        1.88,
+        1.88,
+        1.88,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.1174,
+        0.1574,
+        0.0639,
+        0.0917
+      ],
+      "scrub_pct": 16.7
+    },
+    "stress_kp_m15pct_vy_m005": {
+      "name": "stress_kp_m15pct_vy_m005",
+      "cmd": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0077,
+      "mean_vy": -0.0536,
+      "mean_wz": -0.0065,
+      "dx": -0.0908,
+      "dy": -0.5087,
+      "dyaw_deg": -4.48,
+      "roll_rms_deg": 1.39,
+      "total_tau_sq": 274.4,
+      "max_joint_rms_nm": 6.2,
+      "p50_lift_mm": [
+        35.1,
+        42.3,
+        31.3,
+        50.5
+      ],
+      "p75_lift_mm": [
+        36.2,
+        42.8,
+        31.7,
+        51.4
+      ],
+      "peak_lift_mm": [
+        36.4,
+        43.2,
+        32.8,
+        53.3
+      ],
+      "air_pct": [
+        53.5,
+        52.0,
+        45.0,
+        53.0
+      ],
+      "swing_hz": [
+        2.12,
+        2.0,
+        2.0,
+        2.12
+      ],
+      "stance_slip_rms": [
+        0.1672,
+        0.1425,
+        0.0961,
+        0.062
+      ],
+      "scrub_pct": 15.5
+    },
+    "stress_payload_3kg_vy_p005": {
+      "name": "stress_payload_3kg_vy_p005",
+      "cmd": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0022,
+      "mean_vy": 0.045,
+      "mean_wz": -0.003,
+      "dx": 0.0056,
+      "dy": 0.5214,
+      "dyaw_deg": -3.1,
+      "roll_rms_deg": 1.3,
+      "total_tau_sq": 339.0,
+      "max_joint_rms_nm": 7.35,
+      "p50_lift_mm": [
+        65.7,
+        61.2,
+        69.7,
+        64.5
+      ],
+      "p75_lift_mm": [
+        67.4,
+        64.7,
+        70.0,
+        65.3
+      ],
+      "peak_lift_mm": [
+        68.4,
+        66.8,
+        71.6,
+        65.9
+      ],
+      "air_pct": [
+        54.5,
+        47.0,
+        45.2,
+        60.8
+      ],
+      "swing_hz": [
+        2.0,
+        2.12,
+        2.12,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.1105,
+        0.1487,
+        0.0895,
+        0.1147
+      ],
+      "scrub_pct": 17.8
+    },
+    "stress_payload_3kg_vy_m005": {
+      "name": "stress_payload_3kg_vy_m005",
+      "cmd": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0043,
+      "mean_vy": -0.0565,
+      "mean_wz": 0.0142,
+      "dx": -0.0177,
+      "dy": -0.5536,
+      "dyaw_deg": 4.21,
+      "roll_rms_deg": 1.41,
+      "total_tau_sq": 387.5,
+      "max_joint_rms_nm": 7.62,
+      "p50_lift_mm": [
+        49.0,
+        60.6,
+        54.5,
+        74.6
+      ],
+      "p75_lift_mm": [
+        49.6,
+        61.7,
+        55.2,
+        75.1
+      ],
+      "peak_lift_mm": [
+        51.0,
+        62.9,
+        55.5,
+        76.8
+      ],
+      "air_pct": [
+        52.2,
+        50.5,
+        43.8,
+        55.0
+      ],
+      "swing_hz": [
+        2.25,
+        2.25,
+        2.25,
+        2.25
+      ],
+      "stance_slip_rms": [
+        0.1364,
+        0.1751,
+        0.1134,
+        0.0795
+      ],
+      "scrub_pct": 15.6
+    },
+    "stress_real_rubber_nodelay_vy_p005": {
+      "name": "stress_real_rubber_nodelay_vy_p005",
+      "cmd": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0104,
+      "mean_vy": 0.0402,
+      "mean_wz": 0.0024,
+      "dx": -0.1341,
+      "dy": 0.4419,
+      "dyaw_deg": -2.63,
+      "roll_rms_deg": 1.02,
+      "total_tau_sq": 289.9,
+      "max_joint_rms_nm": 6.47,
+      "p50_lift_mm": [
+        50.7,
+        45.7,
+        58.6,
+        49.7
+      ],
+      "p75_lift_mm": [
+        51.5,
+        46.7,
+        59.0,
+        50.5
+      ],
+      "peak_lift_mm": [
+        53.2,
+        48.4,
+        59.3,
+        52.8
+      ],
+      "air_pct": [
+        51.5,
+        48.0,
+        48.5,
+        59.5
+      ],
+      "swing_hz": [
+        1.88,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.1439,
+        0.1283,
+        0.0919,
+        0.1057
+      ],
+      "scrub_pct": 17.0
+    },
+    "stress_real_rubber_nodelay_vy_m005": {
+      "name": "stress_real_rubber_nodelay_vy_m005",
+      "cmd": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0122,
+      "mean_vy": -0.0532,
+      "mean_wz": -0.0055,
+      "dx": -0.1477,
+      "dy": -0.5196,
+      "dyaw_deg": -4.7,
+      "roll_rms_deg": 1.12,
+      "total_tau_sq": 341.1,
+      "max_joint_rms_nm": 6.95,
+      "p50_lift_mm": [
+        40.1,
+        44.8,
+        38.5,
+        54.4
+      ],
+      "p75_lift_mm": [
+        40.5,
+        45.0,
+        39.1,
+        54.8
+      ],
+      "peak_lift_mm": [
+        41.0,
+        45.3,
+        39.3,
+        55.5
+      ],
+      "air_pct": [
+        53.2,
+        50.8,
+        45.2,
+        51.5
+      ],
+      "swing_hz": [
+        2.25,
+        2.12,
+        2.12,
+        2.25
+      ],
+      "stance_slip_rms": [
+        0.1785,
+        0.1605,
+        0.1189,
+        0.073
+      ],
+      "scrub_pct": 16.2
+    },
+    "stress_real_rubber_floor_vy_p005": {
+      "name": "stress_real_rubber_floor_vy_p005",
+      "cmd": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.006,
+      "mean_vy": 0.0469,
+      "mean_wz": 0.0095,
+      "dx": -0.0924,
+      "dy": 0.496,
+      "dyaw_deg": 1.1,
+      "roll_rms_deg": 1.23,
+      "total_tau_sq": 317.0,
+      "max_joint_rms_nm": 6.81,
+      "p50_lift_mm": [
+        50.4,
+        45.1,
+        51.3,
+        49.8
+      ],
+      "p75_lift_mm": [
+        51.5,
+        46.7,
+        52.3,
+        52.0
+      ],
+      "peak_lift_mm": [
+        52.8,
+        50.2,
+        52.6,
+        55.5
+      ],
+      "air_pct": [
+        50.8,
+        48.5,
+        45.2,
+        59.5
+      ],
+      "swing_hz": [
+        1.88,
+        1.75,
+        1.75,
+        1.88
+      ],
+      "stance_slip_rms": [
+        0.1007,
+        0.1109,
+        0.056,
+        0.0826
+      ],
+      "scrub_pct": 15.5
+    },
+    "stress_real_rubber_floor_vy_m005": {
+      "name": "stress_real_rubber_floor_vy_m005",
+      "cmd": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0106,
+      "mean_vy": -0.0582,
+      "mean_wz": -0.004,
+      "dx": -0.0879,
+      "dy": -0.5496,
+      "dyaw_deg": -1.93,
+      "roll_rms_deg": 1.24,
+      "total_tau_sq": 383.0,
+      "max_joint_rms_nm": 7.5,
+      "p50_lift_mm": [
+        39.7,
+        53.6,
+        49.5,
+        58.5
+      ],
+      "p75_lift_mm": [
+        40.9,
+        54.8,
+        50.3,
+        59.1
+      ],
+      "peak_lift_mm": [
+        42.3,
+        55.9,
+        51.4,
+        60.3
+      ],
+      "air_pct": [
+        53.8,
+        48.5,
+        43.8,
+        51.8
+      ],
+      "swing_hz": [
+        2.12,
+        2.12,
+        2.12,
+        2.12
+      ],
+      "stance_slip_rms": [
+        0.1429,
+        0.1256,
+        0.1064,
+        0.0479
+      ],
+      "scrub_pct": 14.2
+    },
+    "stress_real_harsh_floor_vy_p005": {
+      "name": "stress_real_harsh_floor_vy_p005",
+      "cmd": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0084,
+      "mean_vy": 0.0465,
+      "mean_wz": -0.0001,
+      "dx": -0.1029,
+      "dy": 0.4908,
+      "dyaw_deg": -2.72,
+      "roll_rms_deg": 1.59,
+      "total_tau_sq": 384.7,
+      "max_joint_rms_nm": 7.73,
+      "p50_lift_mm": [
+        66.8,
+        57.9,
+        60.1,
+        69.8
+      ],
+      "p75_lift_mm": [
+        67.5,
+        62.0,
+        61.2,
+        71.6
+      ],
+      "peak_lift_mm": [
+        68.9,
+        67.9,
+        61.4,
+        76.7
+      ],
+      "air_pct": [
+        50.5,
+        48.5,
+        41.0,
+        58.2
+      ],
+      "swing_hz": [
+        1.75,
+        1.75,
+        1.75,
+        1.75
+      ],
+      "stance_slip_rms": [
+        0.0847,
+        0.1025,
+        0.0377,
+        0.0808
+      ],
+      "scrub_pct": 14.5
+    },
+    "stress_real_harsh_floor_vy_m005": {
+      "name": "stress_real_harsh_floor_vy_m005",
+      "cmd": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0179,
+      "mean_vy": -0.0535,
+      "mean_wz": 0.014,
+      "dx": -0.1201,
+      "dy": -0.5361,
+      "dyaw_deg": 5.48,
+      "roll_rms_deg": 1.26,
+      "total_tau_sq": 442.2,
+      "max_joint_rms_nm": 8.37,
+      "p50_lift_mm": [
+        54.0,
+        72.1,
+        71.3,
+        72.4
+      ],
+      "p75_lift_mm": [
+        54.9,
+        74.0,
+        72.0,
+        75.5
+      ],
+      "peak_lift_mm": [
+        55.9,
+        74.3,
+        72.5,
+        76.1
+      ],
+      "air_pct": [
+        50.5,
+        47.0,
+        43.2,
+        50.2
+      ],
+      "swing_hz": [
+        2.12,
+        2.12,
+        2.12,
+        2.12
+      ],
+      "stance_slip_rms": [
+        0.1157,
+        0.1325,
+        0.1055,
+        0.043
+      ],
+      "scrub_pct": 13.1
+    },
+    "stress_mu_1.8_wz_p005": {
+      "name": "stress_mu_1.8_wz_p005",
+      "cmd": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.0083,
+      "mean_vy": -0.0046,
+      "mean_wz": 0.0416,
+      "dx": 0.0759,
+      "dy": -0.0216,
+      "dyaw_deg": 21.67,
+      "roll_rms_deg": 1.67,
+      "total_tau_sq": 237.5,
+      "max_joint_rms_nm": 5.68,
+      "p50_lift_mm": [
+        54.4,
+        44.2,
+        45.6,
+        51.1
+      ],
+      "p75_lift_mm": [
+        54.6,
+        45.3,
+        45.9,
+        52.8
+      ],
+      "peak_lift_mm": [
+        55.0,
+        45.6,
+        47.5,
+        53.5
+      ],
+      "air_pct": [
+        55.2,
+        46.8,
+        41.5,
+        57.8
+      ],
+      "swing_hz": [
+        2.12,
+        2.12,
+        2.12,
+        2.12
+      ],
+      "stance_slip_rms": [
+        0.1419,
+        0.1334,
+        0.1141,
+        0.0776
+      ],
+      "scrub_pct": 16.6
+    },
+    "stress_mu_1.8_wz_m005": {
+      "name": "stress_mu_1.8_wz_m005",
+      "cmd": [
+        0.0,
+        0.0,
+        -0.05
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0081,
+      "mean_vy": -0.0046,
+      "mean_wz": -0.0482,
+      "dx": -0.1242,
+      "dy": 0.035,
+      "dyaw_deg": -27.23,
+      "roll_rms_deg": 0.69,
+      "total_tau_sq": 227.8,
+      "max_joint_rms_nm": 5.6,
+      "p50_lift_mm": [
+        40.8,
+        49.6,
+        62.7,
+        49.8
+      ],
+      "p75_lift_mm": [
+        41.3,
+        49.9,
+        63.0,
+        51.0
+      ],
+      "peak_lift_mm": [
+        41.5,
+        50.3,
+        63.4,
+        52.0
+      ],
+      "air_pct": [
+        43.5,
+        56.5,
+        56.0,
+        48.5
+      ],
+      "swing_hz": [
+        2.12,
+        2.25,
+        2.25,
+        2.12
+      ],
+      "stance_slip_rms": [
+        0.1546,
+        0.0934,
+        0.0972,
+        0.1222
+      ],
+      "scrub_pct": 17.5
+    },
+    "stress_delay_20ms_wz_p005": {
+      "name": "stress_delay_20ms_wz_p005",
+      "cmd": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.0086,
+      "mean_vy": -0.0001,
+      "mean_wz": 0.0581,
+      "dx": 0.0686,
+      "dy": 0.0227,
+      "dyaw_deg": 30.25,
+      "roll_rms_deg": 1.63,
+      "total_tau_sq": 287.7,
+      "max_joint_rms_nm": 6.22,
+      "p50_lift_mm": [
+        53.8,
+        51.7,
+        57.0,
+        51.7
+      ],
+      "p75_lift_mm": [
+        55.2,
+        52.2,
+        58.4,
+        52.8
+      ],
+      "peak_lift_mm": [
+        56.6,
+        53.0,
+        60.4,
+        54.6
+      ],
+      "air_pct": [
+        52.2,
+        46.5,
+        44.2,
+        55.5
+      ],
+      "swing_hz": [
+        2.12,
+        2.0,
+        2.0,
+        2.12
+      ],
+      "stance_slip_rms": [
+        0.1098,
+        0.1623,
+        0.1406,
+        0.0729
+      ],
+      "scrub_pct": 14.2
+    },
+    "stress_delay_20ms_wz_m005": {
+      "name": "stress_delay_20ms_wz_m005",
+      "cmd": [
+        0.0,
+        0.0,
+        -0.05
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.003,
+      "mean_vy": 0.0047,
+      "mean_wz": -0.0505,
+      "dx": -0.0099,
+      "dy": 0.1117,
+      "dyaw_deg": -28.03,
+      "roll_rms_deg": 0.44,
+      "total_tau_sq": 270.6,
+      "max_joint_rms_nm": 7.0,
+      "p50_lift_mm": [
+        47.5,
+        55.7,
+        61.8,
+        56.1
+      ],
+      "p75_lift_mm": [
+        47.7,
+        56.1,
+        61.9,
+        56.2
+      ],
+      "peak_lift_mm": [
+        48.3,
+        56.4,
+        62.3,
+        56.9
+      ],
+      "air_pct": [
+        46.0,
+        58.2,
+        54.0,
+        49.5
+      ],
+      "swing_hz": [
+        2.0,
+        2.12,
+        2.12,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.1015,
+        0.0381,
+        0.0672,
+        0.0767
+      ],
+      "scrub_pct": 10.8
+    },
+    "stress_real_rubber_floor_wz_p005": {
+      "name": "stress_real_rubber_floor_wz_p005",
+      "cmd": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.0081,
+      "mean_vy": -0.0021,
+      "mean_wz": 0.0505,
+      "dx": 0.0864,
+      "dy": 0.0231,
+      "dyaw_deg": 31.25,
+      "roll_rms_deg": 1.9,
+      "total_tau_sq": 283.4,
+      "max_joint_rms_nm": 6.41,
+      "p50_lift_mm": [
+        36.7,
+        32.9,
+        30.2,
+        30.8
+      ],
+      "p75_lift_mm": [
+        36.8,
+        33.0,
+        30.3,
+        31.0
+      ],
+      "peak_lift_mm": [
+        37.4,
+        33.2,
+        30.9,
+        32.0
+      ],
+      "air_pct": [
+        56.0,
+        44.8,
+        40.0,
+        56.0
+      ],
+      "swing_hz": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.1119,
+        0.1547,
+        0.0763,
+        0.0403
+      ],
+      "scrub_pct": 16.1
+    },
+    "stress_real_rubber_floor_wz_m005": {
+      "name": "stress_real_rubber_floor_wz_m005",
+      "cmd": [
+        0.0,
+        0.0,
+        -0.05
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0028,
+      "mean_vy": 0.0102,
+      "mean_wz": -0.0271,
+      "dx": -0.0152,
+      "dy": 0.1183,
+      "dyaw_deg": -15.37,
+      "roll_rms_deg": 0.5,
+      "total_tau_sq": 279.0,
+      "max_joint_rms_nm": 6.77,
+      "p50_lift_mm": [
+        21.6,
+        36.7,
+        39.3,
+        37.1
+      ],
+      "p75_lift_mm": [
+        21.7,
+        38.5,
+        41.2,
+        38.0
+      ],
+      "peak_lift_mm": [
+        23.7,
+        39.1,
+        41.8,
+        38.2
+      ],
+      "air_pct": [
+        40.8,
+        58.0,
+        52.2,
+        47.0
+      ],
+      "swing_hz": [
+        2.12,
+        2.12,
+        2.12,
+        2.12
+      ],
+      "stance_slip_rms": [
+        0.1417,
+        0.0856,
+        0.0564,
+        0.1028
+      ],
+      "scrub_pct": 15.7
+    },
+    "stress_real_harsh_floor_wz_p005": {
+      "name": "stress_real_harsh_floor_wz_p005",
+      "cmd": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0043,
+      "mean_vy": 0.0004,
+      "mean_wz": 0.0551,
+      "dx": -0.0438,
+      "dy": -0.0015,
+      "dyaw_deg": 30.99,
+      "roll_rms_deg": 2.14,
+      "total_tau_sq": 351.7,
+      "max_joint_rms_nm": 7.15,
+      "p50_lift_mm": [
+        52.3,
+        52.3,
+        45.6,
+        44.0
+      ],
+      "p75_lift_mm": [
+        52.8,
+        52.4,
+        47.7,
+        45.1
+      ],
+      "peak_lift_mm": [
+        54.1,
+        53.4,
+        49.0,
+        46.0
+      ],
+      "air_pct": [
+        53.5,
+        47.2,
+        37.2,
+        54.5
+      ],
+      "swing_hz": [
+        2.0,
+        2.12,
+        2.12,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.1125,
+        0.1443,
+        0.0778,
+        0.0539
+      ],
+      "scrub_pct": 15.2
+    },
+    "stress_real_harsh_floor_wz_m005": {
+      "name": "stress_real_harsh_floor_wz_m005",
+      "cmd": [
+        0.0,
+        0.0,
+        -0.05
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.0006,
+      "mean_vy": 0.0056,
+      "mean_wz": -0.04,
+      "dx": 0.0174,
+      "dy": 0.0516,
+      "dyaw_deg": -21.51,
+      "roll_rms_deg": 0.56,
+      "total_tau_sq": 322.7,
+      "max_joint_rms_nm": 7.62,
+      "p50_lift_mm": [
+        39.9,
+        52.3,
+        57.0,
+        58.5
+      ],
+      "p75_lift_mm": [
+        40.9,
+        52.5,
+        57.4,
+        59.5
+      ],
+      "peak_lift_mm": [
+        41.8,
+        53.1,
+        57.8,
+        59.9
+      ],
+      "air_pct": [
+        38.0,
+        58.0,
+        51.5,
+        45.2
+      ],
+      "swing_hz": [
+        2.0,
+        2.12,
+        2.12,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.1214,
+        0.0799,
+        0.0406,
+        0.147
+      ],
+      "scrub_pct": 15.9
+    },
+    "sweep_vy_003": {
+      "name": "sweep_vy_003",
+      "cmd": [
+        0.0,
+        0.03,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.0145,
+      "mean_vy": 0.0307,
+      "mean_wz": 0.0051,
+      "dx": 0.1622,
+      "dy": 0.3758,
+      "dyaw_deg": 0.39,
+      "roll_rms_deg": 1.01,
+      "total_tau_sq": 272.1,
+      "max_joint_rms_nm": 5.99,
+      "p50_lift_mm": [
+        62.1,
+        56.1,
+        75.3,
+        67.9
+      ],
+      "p75_lift_mm": [
+        62.9,
+        58.0,
+        75.7,
+        68.5
+      ],
+      "peak_lift_mm": [
+        64.7,
+        62.0,
+        76.2,
+        69.3
+      ],
+      "air_pct": [
+        52.2,
+        48.5,
+        51.8,
+        59.2
+      ],
+      "swing_hz": [
+        2.12,
+        2.12,
+        2.12,
+        2.12
+      ],
+      "stance_slip_rms": [
+        0.1451,
+        0.1344,
+        0.1128,
+        0.1487
+      ],
+      "scrub_pct": 17.7
+    },
+    "sweep_vy_007": {
+      "name": "sweep_vy_007",
+      "cmd": [
+        0.0,
+        0.07,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0023,
+      "mean_vy": 0.058,
+      "mean_wz": -0.0123,
+      "dx": 0.0499,
+      "dy": 0.6524,
+      "dyaw_deg": -7.74,
+      "roll_rms_deg": 1.01,
+      "total_tau_sq": 292.0,
+      "max_joint_rms_nm": 6.65,
+      "p50_lift_mm": [
+        73.3,
+        66.6,
+        82.2,
+        63.3
+      ],
+      "p75_lift_mm": [
+        75.2,
+        67.5,
+        82.9,
+        64.5
+      ],
+      "peak_lift_mm": [
+        76.1,
+        68.3,
+        83.4,
+        66.7
+      ],
+      "air_pct": [
+        55.2,
+        46.0,
+        46.0,
+        60.0
+      ],
+      "swing_hz": [
+        2.0,
+        2.12,
+        2.12,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.1623,
+        0.1621,
+        0.1328,
+        0.0913
+      ],
+      "scrub_pct": 18.2
+    },
+    "sweep_vy_010": {
+      "name": "sweep_vy_010",
+      "cmd": [
+        0.0,
+        0.1,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.016,
+      "mean_vy": 0.0873,
+      "mean_wz": -0.0079,
+      "dx": -0.058,
+      "dy": 0.9695,
+      "dyaw_deg": -7.11,
+      "roll_rms_deg": 1.22,
+      "total_tau_sq": 309.7,
+      "max_joint_rms_nm": 7.05,
+      "p50_lift_mm": [
+        77.8,
+        69.9,
+        85.4,
+        61.8
+      ],
+      "p75_lift_mm": [
+        80.2,
+        70.7,
+        87.3,
+        62.6
+      ],
+      "peak_lift_mm": [
+        80.5,
+        71.8,
+        88.4,
+        64.1
+      ],
+      "air_pct": [
+        57.0,
+        46.5,
+        47.0,
+        59.8
+      ],
+      "swing_hz": [
+        2.12,
+        2.0,
+        2.0,
+        2.12
+      ],
+      "stance_slip_rms": [
+        0.159,
+        0.1842,
+        0.1206,
+        0.1067
+      ],
+      "scrub_pct": 18.5
+    },
+    "sweep_vy_015": {
+      "name": "sweep_vy_015",
+      "cmd": [
+        0.0,
+        0.15,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0369,
+      "mean_vy": 0.1524,
+      "mean_wz": 0.0148,
+      "dx": -0.3018,
+      "dy": 1.5945,
+      "dyaw_deg": 2.32,
+      "roll_rms_deg": 1.49,
+      "total_tau_sq": 355.9,
+      "max_joint_rms_nm": 7.76,
+      "p50_lift_mm": [
+        83.3,
+        70.9,
+        96.9,
+        58.2
+      ],
+      "p75_lift_mm": [
+        84.6,
+        73.7,
+        98.4,
+        62.8
+      ],
+      "peak_lift_mm": [
+        84.8,
+        76.7,
+        100.3,
+        63.7
+      ],
+      "air_pct": [
+        55.5,
+        50.0,
+        49.0,
+        58.2
+      ],
+      "swing_hz": [
+        2.25,
+        2.12,
+        2.12,
+        2.25
+      ],
+      "stance_slip_rms": [
+        0.1664,
+        0.167,
+        0.1318,
+        0.1205
+      ],
+      "scrub_pct": 17.6
+    },
+    "sweep_vy_025": {
+      "name": "sweep_vy_025",
+      "cmd": [
+        0.0,
+        0.25,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0722,
+      "mean_vy": 0.2814,
+      "mean_wz": 0.0309,
+      "dx": -0.8945,
+      "dy": 2.6944,
+      "dyaw_deg": 14.14,
+      "roll_rms_deg": 2.12,
+      "total_tau_sq": 485.4,
+      "max_joint_rms_nm": 9.25,
+      "p50_lift_mm": [
+        86.8,
+        70.7,
+        103.1,
+        61.6
+      ],
+      "p75_lift_mm": [
+        87.4,
+        71.2,
+        104.6,
+        63.2
+      ],
+      "peak_lift_mm": [
+        89.2,
+        73.0,
+        106.5,
+        64.6
+      ],
+      "air_pct": [
+        55.0,
+        51.8,
+        53.0,
+        60.8
+      ],
+      "swing_hz": [
+        2.5,
+        2.38,
+        2.38,
+        2.5
+      ],
+      "stance_slip_rms": [
+        0.1847,
+        0.2978,
+        0.1575,
+        0.1547
+      ],
+      "scrub_pct": 17.0
+    },
+    "sweep_vy_040": {
+      "name": "sweep_vy_040",
+      "cmd": [
+        0.0,
+        0.4,
+        0.0
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.1665,
+      "mean_vy": 0.4326,
+      "mean_wz": 0.0157,
+      "dx": -1.4774,
+      "dy": 4.3008,
+      "dyaw_deg": -2.73,
+      "roll_rms_deg": 2.97,
+      "total_tau_sq": 665.0,
+      "max_joint_rms_nm": 11.08,
+      "p50_lift_mm": [
+        84.7,
+        53.9,
+        88.2,
+        71.1
+      ],
+      "p75_lift_mm": [
+        87.8,
+        56.8,
+        90.7,
+        72.2
+      ],
+      "peak_lift_mm": [
+        88.5,
+        59.1,
+        94.0,
+        74.8
+      ],
+      "air_pct": [
+        54.0,
+        53.5,
+        55.5,
+        66.5
+      ],
+      "swing_hz": [
+        2.75,
+        2.88,
+        2.88,
+        2.75
+      ],
+      "stance_slip_rms": [
+        0.2347,
+        0.3135,
+        0.1409,
+        0.207
+      ],
+      "scrub_pct": 14.4
+    },
+    "sweep_wz_003": {
+      "name": "sweep_wz_003",
+      "cmd": [
+        0.0,
+        0.0,
+        0.03
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.0065,
+      "mean_vy": 0.0094,
+      "mean_wz": 0.0374,
+      "dx": 0.0477,
+      "dy": 0.1008,
+      "dyaw_deg": 17.1,
+      "roll_rms_deg": 1.68,
+      "total_tau_sq": 232.5,
+      "max_joint_rms_nm": 5.66,
+      "p50_lift_mm": [
+        41.4,
+        41.2,
+        52.4,
+        59.1
+      ],
+      "p75_lift_mm": [
+        43.0,
+        42.0,
+        53.3,
+        60.1
+      ],
+      "peak_lift_mm": [
+        44.4,
+        42.9,
+        54.2,
+        61.0
+      ],
+      "air_pct": [
+        51.8,
+        46.0,
+        45.2,
+        61.8
+      ],
+      "swing_hz": [
+        2.25,
+        2.12,
+        2.12,
+        2.25
+      ],
+      "stance_slip_rms": [
+        0.0995,
+        0.1272,
+        0.1388,
+        0.1443
+      ],
+      "scrub_pct": 16.2
+    },
+    "sweep_wz_010": {
+      "name": "sweep_wz_010",
+      "cmd": [
+        0.0,
+        0.0,
+        0.1
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": 0.0289,
+      "mean_vy": 0.0067,
+      "mean_wz": 0.0883,
+      "dx": 0.2014,
+      "dy": 0.1665,
+      "dyaw_deg": 47.07,
+      "roll_rms_deg": 1.76,
+      "total_tau_sq": 295.6,
+      "max_joint_rms_nm": 6.46,
+      "p50_lift_mm": [
+        66.9,
+        45.8,
+        43.4,
+        46.3
+      ],
+      "p75_lift_mm": [
+        67.1,
+        45.9,
+        43.6,
+        46.4
+      ],
+      "peak_lift_mm": [
+        67.4,
+        46.0,
+        43.7,
+        47.2
+      ],
+      "air_pct": [
+        62.0,
+        47.8,
+        43.0,
+        57.0
+      ],
+      "swing_hz": [
+        2.38,
+        2.38,
+        2.38,
+        2.38
+      ],
+      "stance_slip_rms": [
+        0.1585,
+        0.1725,
+        0.1141,
+        0.0658
+      ],
+      "scrub_pct": 16.5
+    },
+    "sweep_wz_025": {
+      "name": "sweep_wz_025",
+      "cmd": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0396,
+      "mean_vy": -0.0217,
+      "mean_wz": 0.1883,
+      "dx": -0.0571,
+      "dy": -0.3885,
+      "dyaw_deg": 106.63,
+      "roll_rms_deg": 2.01,
+      "total_tau_sq": 342.7,
+      "max_joint_rms_nm": 8.14,
+      "p50_lift_mm": [
+        57.2,
+        37.4,
+        37.8,
+        70.4
+      ],
+      "p75_lift_mm": [
+        57.3,
+        38.1,
+        39.0,
+        70.9
+      ],
+      "peak_lift_mm": [
+        58.0,
+        39.0,
+        40.9,
+        72.2
+      ],
+      "air_pct": [
+        65.5,
+        39.2,
+        34.8,
+        75.5
+      ],
+      "swing_hz": [
+        2.38,
+        2.38,
+        2.38,
+        2.38
+      ],
+      "stance_slip_rms": [
+        0.145,
+        0.1532,
+        0.122,
+        0.1221
+      ],
+      "scrub_pct": 23.3
+    },
+    "sweep_wz_050": {
+      "name": "sweep_wz_050",
+      "cmd": [
+        0.0,
+        0.0,
+        0.5
+      ],
+      "standup_mode": "full_fsm",
+      "survived": true,
+      "mean_vx": -0.0158,
+      "mean_vy": 0.0046,
+      "mean_wz": 0.4444,
+      "dx": -0.0215,
+      "dy": -0.1067,
+      "dyaw_deg": 255.2,
+      "roll_rms_deg": 4.98,
+      "total_tau_sq": 419.9,
+      "max_joint_rms_nm": 8.57,
+      "p50_lift_mm": [
+        29.8,
+        30.4,
+        39.8,
+        144.7
+      ],
+      "p75_lift_mm": [
+        30.3,
+        31.4,
+        41.8,
+        146.7
+      ],
+      "peak_lift_mm": [
+        31.4,
+        33.7,
+        45.4,
+        154.6
+      ],
+      "air_pct": [
+        60.8,
+        29.5,
+        32.5,
+        87.8
+      ],
+      "swing_hz": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "stance_slip_rms": [
+        0.0319,
+        0.1087,
+        0.1024,
+        0.5291
+      ],
+      "scrub_pct": 14.4
+    }
+  },
+  "four_gates": {
+    "all_passed": true,
+    "checks": {
+      "gate1_si_vx_005": {
+        "pass": true,
+        "detail": "vx+=+0.0522 m/s (dyaw=-0.7\u00b0), vx-=-0.0596 m/s (dyaw=+0.9\u00b0)"
+      },
+      "gate1_si_vy_005_straight": {
+        "pass": true,
+        "detail": "vy+=+0.0423 (dir=+71.5\u00b0, dyaw=-4.1\u00b0), vy-=-0.0597 (dir=-95.2\u00b0, dyaw=-6.5\u00b0)"
+      },
+      "gate1_si_wz_005_inplace": {
+        "pass": true,
+        "detail": "wz+=+0.0421 rad/s (drift=0.096m), wz-=-0.0435 rad/s (drift=0.111m)"
+      },
+      "gate1_steer_dual_caliber": {
+        "pass": true,
+        "detail": "steer_y(0.025)->vy=+0.0288, steer_z(0.030)->wz=+0.0371"
+      },
+      "gate1_zero_hold": {
+        "pass": true,
+        "detail": "10s drift=0.0172m"
+      },
+      "gate2_obstacles": {
+        "pass": true,
+        "detail": "obs_official_track: 8.90->12.69m; obs_stairs_08cm: 1.42->4.90m; obs_stairs_12cm: 0.60->0.94m; obs_stairs_16cm: 0.60->0.52m; obs_boxes_12cm: 0.47->6.21m; obs_slope_15deg: 6.61->8.81m"
+      },
+      "gate3_gait_smoothness": {
+        "pass": true,
+        "detail": "nom_roll=0.26->0.55\u00b0, jerk=0.0001->0.0001, max_air_ratio=0.61"
+      },
+      "gate4_joint_heating": {
+        "pass": true,
+        "detail": "zero_hold: \u2211\u03c4\u00b2 191->68(<=201), maxJ 5.99->4.87Nm(<=6.80) | si_lin_x_pos_005: \u2211\u03c4\u00b2 187->73(<=197), maxJ 5.97->4.84Nm(<=6.80) | si_lin_x_neg_005: \u2211\u03c4\u00b2 195->72(<=205), maxJ 5.99->4.84Nm(<=6.80) | si_lin_y_pos_005: \u2211\u03c4\u00b2 186->280(<=385), maxJ 6.00->6.37Nm(<=9.80) | si_lin_y_neg_005: \u2211\u03c4\u00b2 203->326(<=385), maxJ 5.96->6.80Nm(<=9.80) | si_ang_z_pos_005: \u2211\u03c4\u00b2 199->233(<=235), maxJ 6.37->5.59Nm(<=9.35) | si_ang_z_neg_005: \u2211\u03c4\u00b2 178->227(<=235), maxJ 5.62->5.69Nm(<=9.35) | nominal_vx_050: \u2211\u03c4\u00b2 182->172(<=191), maxJ 6.74->5.01Nm(<=7.41) | nominal_vy_040: \u2211\u03c4\u00b2 952->663(<=1000), maxJ 18.62->11.03Nm(<=20.48)"
+      }
+    },
+    "passed_count": 8,
+    "total_count": 8
+  },
+  "comprehensive_summary": {
+    "onnx_path": "policies\\s10_bounty1\\policy.onnx",
+    "onnx_bytes": 785192,
+    "ort_latency_ms": 0.0506,
+    "platform": "Windows-AMD64",
+    "elapsed_s": 7.0,
+    "n_scenarios": 42,
+    "n_falls": 2,
+    "active_total_tau_sq": 588.2,
+    "active_per_joint_rms_nm": {
+      "fl_hipx_joint": 7.0668,
+      "fl_hipy_joint": 7.8637,
+      "fl_knee_joint": 5.4477,
+      "fl_wheel_joint": 2.0796,
+      "fr_hipx_joint": 5.5385,
+      "fr_hipy_joint": 7.3948,
+      "fr_knee_joint": 5.7545,
+      "fr_wheel_joint": 1.8735,
+      "hl_hipx_joint": 7.6292,
+      "hl_hipy_joint": 9.8254,
+      "hl_knee_joint": 6.0674,
+      "hl_wheel_joint": 2.3505,
+      "hr_hipx_joint": 5.679,
+      "hr_hipy_joint": 7.9243,
+      "hr_knee_joint": 4.7363,
+      "hr_wheel_joint": 2.4238
+    },
+    "active_per_joint_tau_sq": {
+      "fl_hipx_joint": 49.939,
+      "fl_hipy_joint": 61.838,
+      "fl_knee_joint": 29.677,
+      "fl_wheel_joint": 4.325,
+      "fr_hipx_joint": 30.675,
+      "fr_hipy_joint": 54.683,
+      "fr_knee_joint": 33.114,
+      "fr_wheel_joint": 3.51,
+      "hl_hipx_joint": 58.205,
+      "hl_hipy_joint": 96.539,
+      "hl_knee_joint": 36.813,
+      "hl_wheel_joint": 5.525,
+      "hr_hipx_joint": 32.251,
+      "hr_hipy_joint": 62.794,
+      "hr_knee_joint": 22.432,
+      "hr_wheel_joint": 5.875
+    }
+  },
+  "baseline_active_tau_sq": 622.61,
+  "active_thermal_delta_pct": -5.53,
+  "cooler_joints_vs_official": 6,
+  "obs_summary": {
+    "obs_boxes_12cm_060": {
+      "surv": true,
+      "max_x": 2.8237,
+      "base_max_x": 0.6928
+    },
+    "obs_boxes_12cm_150": {
+      "surv": true,
+      "max_x": 12.5446,
+      "base_max_x": 5.7202
+    },
+    "obs_boxes_12cm_180": {
+      "surv": true,
+      "max_x": 17.8079,
+      "base_max_x": 13.9792
+    },
+    "obs_stairs_08cm_060": {
+      "surv": true,
+      "max_x": 3.2966,
+      "base_max_x": 2.8047
+    },
+    "obs_stairs_12cm_060": {
+      "surv": true,
+      "max_x": 2.5023,
+      "base_max_x": 0.8618
+    },
+    "obs_stairs_12cm_150": {
+      "surv": false,
+      "max_x": 1.2809,
+      "base_max_x": 2.2444
+    },
+    "obs_stairs_16cm_120": {
+      "surv": false,
+      "max_x": 1.3602,
+      "base_max_x": 0.9068
+    },
+    "obs_slope_18deg_060": {
+      "surv": true,
+      "max_x": 8.2835,
+      "base_max_x": 6.5374
+    },
+    "obs_slope_22deg_080": {
+      "surv": true,
+      "max_x": 9.254,
+      "base_max_x": 7.9563
+    },
+    "obs_cobbles_060": {
+      "surv": true,
+      "max_x": 7.4315,
+      "base_max_x": 5.0809
+    }
+  }
+}
