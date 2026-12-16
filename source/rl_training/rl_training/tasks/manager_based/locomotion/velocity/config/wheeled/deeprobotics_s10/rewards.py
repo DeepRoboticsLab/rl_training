@@ -100,9 +100,11 @@ def track_lin_vel_xy_lowspeed_fine(
     fade_width: float = 0.04,
     sigma_floor: float = 0.025,
     sigma_ratio: float = 0.45,
+    yaw_gate_sigma: float = 0.06,
+    vx_gate_sigma: float = 0.05,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
 ) -> torch.Tensor:
-    """Axis-gated Laplace+Gaussian fine XY tracking (gated strictly on ||cmd_xy||)."""
+    """Axis-gated Laplace+Gaussian fine XY tracking with multiplicative anti-yaw gating on pure lateral commands."""
     asset: RigidObject = env.scene[asset_cfg.name]
     cmd = env.command_manager.get_command(command_name)
     cmd_xy = torch.linalg.norm(cmd[:, :2], dim=1)
@@ -111,8 +113,13 @@ def track_lin_vel_xy_lowspeed_fine(
     err_sq = torch.sum(torch.square(cmd[:, :2] - asset.data.root_lin_vel_b[:, :2]), dim=1)
     err_norm = torch.sqrt(err_sq + 1e-12)
     kernel = 0.5 * torch.exp(-err_sq / torch.square(sigma)) + 0.5 * torch.exp(-err_norm / sigma)
+    # Suppress yaw/longitudinal drift specifically during pure lateral low-speed commands without hurting pure yaw.
+    pure_y = (torch.abs(cmd[:, 1]) >= min_cmd) & (torch.abs(cmd[:, 0]) < 0.01) & (torch.abs(cmd[:, 2]) < 0.01)
+    yaw_ok = torch.exp(-torch.square(asset.data.root_ang_vel_b[:, 2]) / (yaw_gate_sigma**2))
+    vx_ok = torch.exp(-torch.square(asset.data.root_lin_vel_b[:, 0]) / (vx_gate_sigma**2))
+    anti_yaw = torch.where(pure_y, yaw_ok * vx_ok, torch.ones_like(kernel))
     upright = torch.clamp(-asset.data.projected_gravity_b[:, 2], 0.0, 0.7) / 0.7
-    return gate * kernel * upright
+    return gate * kernel * anti_yaw * upright
 
 
 def track_ang_vel_z_lowspeed_fine(
@@ -193,9 +200,11 @@ def lowspeed_axis_direction_progress(
     max_cmd: float = 0.30,
     other_axis_tol: float = 0.015,
     min_denom: float = 0.02,
+    yaw_gate_sigma: float = 0.06,
+    xy_gate_sigma: float = 0.05,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
 ) -> torch.Tensor:
-    """Signed linear direction-progress reward for single-axis low-speed vy & wz."""
+    """Non-negative anti-yaw gated direction progress for single-axis low-speed vy & wz."""
     asset: RigidObject = env.scene[asset_cfg.name]
     cmd = env.command_manager.get_command(command_name)
     vy_c, wz_c = cmd[:, 1], cmd[:, 2]
@@ -204,8 +213,11 @@ def lowspeed_axis_direction_progress(
     xy_norm = torch.linalg.norm(cmd[:, :2], dim=1)
     pure_y = (vy_abs >= min_cmd) & (vy_abs <= max_cmd) & (xz_norm < other_axis_tol)
     pure_z = (wz_abs >= min_cmd) & (wz_abs <= max_cmd) & (xy_norm < other_axis_tol)
-    prog_y = torch.clamp((asset.data.root_lin_vel_b[:, 1] * torch.sign(vy_c)) / torch.clamp(vy_abs, min=min_denom), -1.0, 1.0)
-    prog_z = torch.clamp((asset.data.root_ang_vel_b[:, 2] * torch.sign(wz_c)) / torch.clamp(wz_abs, min=min_denom), -1.0, 1.0)
+    prog_y = torch.clamp((asset.data.root_lin_vel_b[:, 1] * torch.sign(vy_c)) / torch.clamp(vy_abs, min=min_denom), 0.0, 1.0)
+    prog_y = prog_y * torch.exp(-torch.square(asset.data.root_ang_vel_b[:, 2]) / (yaw_gate_sigma**2))
+    prog_z = torch.clamp((asset.data.root_ang_vel_b[:, 2] * torch.sign(wz_c)) / torch.clamp(wz_abs, min=min_denom), 0.0, 1.0)
+    xy_sq = torch.square(asset.data.root_lin_vel_b[:, 0]) + torch.square(asset.data.root_lin_vel_b[:, 1])
+    prog_z = prog_z * torch.exp(-xy_sq / (xy_gate_sigma**2))
     upright = torch.clamp(-asset.data.projected_gravity_b[:, 2], 0.0, 0.7) / 0.7
     return (prog_y * pure_y.float() + prog_z * pure_z.float()) * upright
 
@@ -317,3 +329,59 @@ def foot_impact_velocity_l2(
     first_contact = contact_sensor.compute_first_contact(env.step_dt)[:, sensor_cfg.body_ids].float()
     vz = asset.data.body_lin_vel_w[:, asset_cfg.body_ids, 2]
     return torch.sum(first_contact * torch.square(torch.clamp(-vz, min=0.0)), dim=1)
+
+
+class DiagonalTrotAirborne(ManagerTermBase):
+    """Encourage symmetric 4-wheel diagonal trotting clearance during low-speed vy/wz without single-wheel chatter."""
+
+    def __init__(self, cfg: RewTerm, env: ManagerBasedRLEnv):
+        super().__init__(cfg, env)
+        self.command_name: str = cfg.params["command_name"]
+        self.contact_sensor: ContactSensor = env.scene.sensors[cfg.params["sensor_cfg"].name]
+        self.body_ids = cfg.params["sensor_cfg"].body_ids
+        self.asset_cfg: SceneEntityCfg = cfg.params["asset_cfg"]
+        self.min_cmd: float = cfg.params.get("min_cmd", 0.015)
+        self.max_cmd: float = cfg.params.get("max_cmd", 0.35)
+        self.other_tol: float = cfg.params.get("other_tol", 0.015)
+        self.target_clearance_m: float = cfg.params.get("target_clearance_m", 0.025)
+        self.air_ema = torch.zeros(env.num_envs, 4, device=env.device)
+
+    def reset(self, env_ids: torch.Tensor | None = None) -> None:
+        if env_ids is not None and len(env_ids) > 0:
+            self.air_ema[env_ids] = 0.0
+
+    def __call__(self, env: ManagerBasedRLEnv, **kwargs) -> torch.Tensor:
+        cmd = env.command_manager.get_command(self.command_name)
+        pure_y = (torch.abs(cmd[:, 1]) >= self.min_cmd) & (torch.abs(cmd[:, 1]) <= self.max_cmd) & (
+            torch.linalg.norm(torch.stack((cmd[:, 0], cmd[:, 2]), dim=1), dim=1) < self.other_tol
+        )
+        pure_z = (torch.abs(cmd[:, 2]) >= self.min_cmd) & (torch.abs(cmd[:, 2]) <= self.max_cmd) & (
+            torch.linalg.norm(cmd[:, :2], dim=1) < self.other_tol
+        )
+        gate = (pure_y | pure_z).float()
+
+        forces = torch.linalg.norm(self.contact_sensor.data.net_forces_w[:, self.body_ids], dim=-1)
+        in_c = forces > 1.0
+        air = ~in_c
+        air_f = air.float()
+        self.air_ema = 0.96 * self.air_ema + 0.04 * air_f
+
+        asset: Articulation = env.scene[self.asset_cfg.name]
+        wheel_z = asset.data.body_pos_w[:, self.asset_cfg.body_ids, 2]
+        in_c_f = in_c.float()
+        grounded_cnt = in_c_f.sum(dim=-1, keepdim=True)
+        fallback_z = env.scene.env_origins[:, 2:3] + 0.081
+        ref_z = torch.where(
+            grounded_cnt > 0.5,
+            (wheel_z * in_c_f).sum(dim=-1, keepdim=True) / grounded_cnt.clamp(min=1.0),
+            fallback_z,
+        )
+        clearance = torch.clamp(wheel_z - ref_z, min=0.0) * air_f
+
+        pair_a = (air[:, 0] & air[:, 3] & in_c[:, 1] & in_c[:, 2]).float()
+        pair_b = (air[:, 1] & air[:, 2] & in_c[:, 0] & in_c[:, 3]).float()
+        clr_a = torch.clamp(torch.minimum(clearance[:, 0], clearance[:, 3]) / max(self.target_clearance_m, 1e-4), 0.0, 1.0)
+        clr_b = torch.clamp(torch.minimum(clearance[:, 1], clearance[:, 2]) / max(self.target_clearance_m, 1e-4), 0.0, 1.0)
+        diag_score = pair_a * clr_a + pair_b * clr_b
+        min_duty = torch.min(torch.clamp(self.air_ema, 0.0, 0.30), dim=1).values / 0.30
+        return gate * (0.60 * diag_score + 0.40 * min_duty)

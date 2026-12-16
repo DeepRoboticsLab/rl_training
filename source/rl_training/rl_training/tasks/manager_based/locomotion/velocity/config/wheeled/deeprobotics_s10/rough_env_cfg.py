@@ -18,6 +18,7 @@ from rl_training.tasks.manager_based.locomotion.velocity.velocity_env_cfg import
 )
 
 from .rewards import (
+    DiagonalTrotAirborne,
     FeetAirTimeTouchdown,
     ProlongedAirPenalty,
     foot_impact_velocity_l2,
@@ -69,13 +70,15 @@ class DeeproboticsS10RewardsCfg(RewardsCfg):
 
     track_lin_vel_xy_lowspeed_fine = RewTerm(
         func=track_lin_vel_xy_lowspeed_fine,
-        weight=6.0,
+        weight=10.0,
         params={
             "command_name": "base_velocity",
             "min_cmd": 0.015,
             "max_cmd": 0.30,
             "sigma_floor": 0.025,
-            "sigma_ratio": 0.45,
+            "sigma_ratio": 0.42,
+            "yaw_gate_sigma": 0.06,
+            "vx_gate_sigma": 0.05,
         },
     )
 
@@ -93,8 +96,25 @@ class DeeproboticsS10RewardsCfg(RewardsCfg):
 
     lowspeed_axis_direction_progress = RewTerm(
         func=lowspeed_axis_direction_progress,
-        weight=2.5,
-        params={"command_name": "base_velocity", "min_cmd": 0.015, "max_cmd": 0.30},
+        weight=4.5,
+        params={
+            "command_name": "base_velocity",
+            "min_cmd": 0.015,
+            "max_cmd": 0.30,
+            "yaw_gate_sigma": 0.06,
+            "xy_gate_sigma": 0.05,
+        },
+    )
+
+    diagonal_trot_airborne = RewTerm(
+        func=DiagonalTrotAirborne,
+        weight=3.0,
+        params={
+            "command_name": "base_velocity",
+            "sensor_cfg": SceneEntityCfg("contact_forces", body_names=".*_wheel"),
+            "asset_cfg": SceneEntityCfg("robot", body_names=".*_wheel"),
+            "target_clearance_m": 0.025,
+        },
     )
 
     lowspeed_cross_axis_drift_l2 = RewTerm(
@@ -256,6 +276,13 @@ class DeeproboticsS10RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
             f"^(?!.*{self.base_link_name}).*"
         ]
         self.events.randomize_com_positions.params["asset_cfg"].body_names = [self.base_link_name]
+        # Official S10.xml base_link has inertial pos_y = +0.0573 m; span [-0.065, +0.025] so
+        # training covers both symmetric real hardware (COM_y = 0.0) and S10.xml (+0.0573 m).
+        self.events.randomize_com_positions.params["com_range"] = {
+            "x": (-0.03, 0.03),
+            "y": (-0.065, 0.025),
+            "z": (-0.02, 0.02),
+        }
         self.events.randomize_apply_external_force_torque.params["asset_cfg"].body_names = [self.base_link_name]
 
         # ------------------------------Sub-terrains------------------------------
@@ -327,8 +354,8 @@ class DeeproboticsS10RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         sub_terrains["hf_pyramid_slope_inv"].platform_width = 2.0
         sub_terrains["hf_pyramid_slope_inv"].inverted = True
 
-        self.events.randomize_rigid_body_material.params["static_friction_range"] = [0.5, 1.5]
-        self.events.randomize_rigid_body_material.params["dynamic_friction_range"] = [0.5, 1.5]
+        self.events.randomize_rigid_body_material.params["static_friction_range"] = [0.5, 1.55]
+        self.events.randomize_rigid_body_material.params["dynamic_friction_range"] = [0.5, 1.55]
         self.events.randomize_rigid_body_material.params["restitution_range"] = [0.1, 0.15]
 
         # ------------------------------Rewards------------------------------
