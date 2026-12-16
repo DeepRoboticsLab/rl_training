@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import math
 import torch
 from typing import TYPE_CHECKING, Sequence
 
@@ -95,8 +96,15 @@ class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
 
     def _resample_command(self, env_ids: Sequence[int]):
         super()._resample_command(env_ids)
-        # set small commands to zero
-        self.vel_command_b[env_ids, :2] *= (torch.norm(self.vel_command_b[env_ids, :2], dim=1) > 0.2).unsqueeze(1)
+        # Apply legacy 0.2 m/s deadzone ONLY when small_cmd_deadzone > 0 (disabled for S10 low-speed mode)
+        if self.cfg.small_cmd_deadzone > 0.0:
+            self.vel_command_b[env_ids, :2] *= (
+                torch.norm(self.vel_command_b[env_ids, :2], dim=1) > self.cfg.small_cmd_deadzone
+            ).unsqueeze(1)
+
+        if self.cfg.enable_low_speed_buckets:
+            self._resample_stratified_low_speed(env_ids)
+            return
 
         # ---- Fixed-proportion special-case samples ----
         # These override the sampled command for a fixed fraction of envs,
@@ -177,6 +185,109 @@ class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
                 self.heading_target[ids_only_ang] = r_h.uniform_(*self.cfg.ranges.heading)
 
 
+
+    def _resample_stratified_low_speed(self, env_ids: Sequence[int]):
+        """Stratified command sampler eliminating the 0.2 m/s deadzone for S10 Bounty #1.
+
+        Default split:
+          -  5% exact zero (0, 0, 0)
+          - 30% single-axis low-speed (10% vx, 10% vy, 10% wz; log-uniform [0.025, 0.25]
+                with 45% density focus on [0.04, 0.08], random +/- sign)
+          - 15% multi-axis low-speed (total 3D norm log-uniform [0.03, 0.25])
+          - 50% nominal/high-speed full range (no deadzone zeroing)
+        """
+        n = len(env_ids)
+        if n == 0:
+            return
+        slot = torch.rand(n, device=self.device)
+        p_zero = self.cfg.rel_zero_vel_envs
+        p_ls = p_zero + self.cfg.rel_low_single_axis_envs
+        p_lm = p_ls + self.cfg.rel_low_multi_axis_envs
+
+        mask_zero = slot < p_zero
+        mask_ls = (slot >= p_zero) & (slot < p_ls)
+        mask_lm = (slot >= p_ls) & (slot < p_lm)
+        mask_nom = slot >= p_lm
+
+        ids_zero = env_ids[mask_zero]
+        ids_ls = env_ids[mask_ls]
+        ids_lm = env_ids[mask_lm]
+        ids_nom = env_ids[mask_nom]
+
+        # 1) Exact zero (5%)
+        if len(ids_zero) > 0:
+            self.vel_command_b[ids_zero, :] = 0.0
+            self.is_standing_env[ids_zero] = True
+            self.is_heading_env[ids_zero] = False
+
+        # 2) Single-axis low-speed (42% -> 20% X, 40% Y, 40% Z, strictly 50/50 +/-)
+        if len(ids_ls) > 0:
+            k = len(ids_ls)
+            p_ax = self.cfg.low_single_axis_probs
+            u_ax = torch.rand(k, device=self.device)
+            axis_choice = torch.where(
+                u_ax < p_ax[0],
+                torch.zeros(k, dtype=torch.long, device=self.device),
+                torch.where(
+                    u_ax < p_ax[0] + p_ax[1],
+                    torch.ones(k, dtype=torch.long, device=self.device),
+                    torch.full((k,), 2, dtype=torch.long, device=self.device),
+                ),
+            )
+            use_focus = torch.rand(k, device=self.device) < self.cfg.low_focus_prob
+            log_mag = torch.exp(
+                torch.empty(k, device=self.device).uniform_(
+                    math.log(self.cfg.low_single_min), math.log(self.cfg.low_single_max)
+                )
+            )
+            focus_mag = torch.empty(k, device=self.device).uniform_(
+                self.cfg.low_focus_min, self.cfg.low_focus_max
+            )
+            mag = torch.where(use_focus, focus_mag, log_mag)
+            signs = torch.where(
+                torch.rand(k, device=self.device) < 0.5,
+                -torch.ones(k, device=self.device),
+                torch.ones(k, device=self.device),
+            )
+            sampled = torch.zeros((k, 3), device=self.device)
+            sampled[torch.arange(k, device=self.device), axis_choice] = mag * signs
+            self.vel_command_b[ids_ls] = sampled
+            self.is_standing_env[ids_ls] = False
+            self.is_heading_env[ids_ls] = False
+
+        # 3) Multi-axis low-speed (15%)
+        if len(ids_lm) > 0:
+            k = len(ids_lm)
+            dirs = torch.randn((k, 3), device=self.device)
+            dirs = dirs / torch.linalg.norm(dirs, dim=-1, keepdim=True).clamp(min=1e-6)
+            norms = torch.exp(
+                torch.empty((k, 1), device=self.device).uniform_(
+                    math.log(self.cfg.low_multi_min), math.log(self.cfg.low_multi_max)
+                )
+            )
+            self.vel_command_b[ids_lm] = dirs * norms
+            self.is_standing_env[ids_lm] = False
+            self.is_heading_env[ids_lm] = False
+
+        # 4) Nominal/high-speed full range (50%, preserving single-axis nominal skills)
+        if len(ids_nom) > 0:
+            k = len(ids_nom)
+            vx = torch.empty(k, device=self.device).uniform_(*self._full_ranges_lin_vel_x)
+            vy = torch.empty(k, device=self.device).uniform_(*self._full_ranges_lin_vel_y)
+            wz = torch.empty(k, device=self.device).uniform_(*self._full_ranges_ang_vel_z)
+            sub = torch.rand(k, device=self.device)
+            only_x = sub < 0.20
+            only_y = (sub >= 0.20) & (sub < 0.40)
+            only_z = (sub >= 0.40) & (sub < 0.55)
+            vy = torch.where(only_x | only_z, torch.zeros_like(vy), vy)
+            wz = torch.where(only_x | only_y, torch.zeros_like(wz), wz)
+            vx = torch.where(only_y | only_z, torch.zeros_like(vx), vx)
+            self.vel_command_b[ids_nom, 0] = vx
+            self.vel_command_b[ids_nom, 1] = vy
+            self.vel_command_b[ids_nom, 2] = wz
+            self.is_standing_env[ids_nom] = False
+            self.is_heading_env[ids_nom] = False
+
 @configclass
 class UniformThresholdVelocityCommandCfg(mdp.UniformVelocityCommandCfg):
     """Configuration for the uniform threshold velocity command generator."""
@@ -210,6 +321,23 @@ class UniformThresholdVelocityCommandCfg(mdp.UniformVelocityCommandCfg):
     vx and vy are forced to zero; heading is sampled from the full range.
     Not affected by the command-level curriculum.
     """
+
+    small_cmd_deadzone: float = 0.2
+    """XY norm deadzone below which commands are zeroed (set 0.0 for low-speed S10 training)."""
+
+    enable_low_speed_buckets: bool = False
+    """If True, use stratified 5% zero / 30% low single-axis / 15% low multi-axis / 50% nominal sampling."""
+
+    rel_low_single_axis_envs: float = 0.42
+    rel_low_multi_axis_envs: float = 0.10
+    low_single_axis_probs: tuple[float, float, float] = (0.20, 0.40, 0.40)
+    low_single_min: float = 0.025
+    low_single_max: float = 0.28
+    low_focus_min: float = 0.04
+    low_focus_max: float = 0.09
+    low_focus_prob: float = 0.45
+    low_multi_min: float = 0.03
+    low_multi_max: float = 0.28
 
 
 class DiscreteCommandController(CommandTerm):
