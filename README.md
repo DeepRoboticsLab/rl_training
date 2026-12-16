@@ -127,19 +127,32 @@ Add `--keyboard` to the velocity-task playback command to control one robot.
 
 ### S10 low-speed locomotion
 
-Full Chinese documentation, exported ONNX weights (`obs [1, 57] -> actions [1, 16]`, drop-in compatible with `sdk_deploy`), and 1000 Hz MuJoCo four-gate evaluation reports are located in [`policies/s10_bounty1/`](./policies/s10_bounty1/README.md).
+Full Chinese documentation, native 7-node 4-layer ELU MLP weights (`785 KB`, `obs [1, 57] -> actions [1, 16]`, drop-in compatible with `sdk_deploy` with zero C++ changes), and 1000 Hz MuJoCo evaluation reports are located in [`policies/s10_bounty1/`](./policies/s10_bounty1/README.md).
 
 ```bash
-# 1. Run unit tests & 1000 Hz MuJoCo evaluation (no GPU required)
+# 1. Run unit tests & 1000 Hz MuJoCo evaluations (no GPU required)
 pytest tests/test_s10_bounty1.py -v
 python scripts/tools/eval_s10_bounty1_mujoco.py \
   --onnx policies/s10_bounty1/policy.onnx \
   --baseline-onnx /path/to/sdk_deploy/src/S10_sdk_deploy/policy/policy.onnx \
   --xml /path/to/sdk_deploy/src/S10_sdk_deploy/S10_description/s10_mjcf/mjcf/S10.xml \
   --workers 8
+python scripts/tools/eval_s10_v3_realhw_gate.py \
+  --onnx policies/s10_bounty1/policy.onnx \
+  --baseline /path/to/sdk_deploy/src/S10_sdk_deploy/policy/policy.onnx \
+  --xml /path/to/sdk_deploy/src/S10_sdk_deploy/S10_description/s10_mjcf/mjcf/S10.xml \
+  --workers 8
+python scripts/tools/eval_s10_v2_comprehensive.py \
+  --onnx policies/s10_bounty1/policy.onnx \
+  --baseline-onnx /path/to/sdk_deploy/src/S10_sdk_deploy/policy/policy.onnx \
+  --xml /path/to/sdk_deploy/src/S10_sdk_deploy/S10_description/s10_mjcf/mjcf/S10.xml \
+  --workers 8
 
-# 2. Full Stage-1 Isaac Lab warm-start PPO + Stage-2 Sim2Sim compilation
-bash scripts/tools/run_s10_bounty1_pipeline.sh
+# 2. Stage-1 Isaac Lab airborne/thermal/obstacle PPO + Stage-2 1000 Hz MuJoCo real-hardware ES/DAgger
+python scripts/reinforcement_learning/rsl_rl/train.py --task Rough-Deeprobotics-S10-RealHW-v0 --headless
+python scripts/reinforcement_learning/rsl_rl/train.py --task Rough-Deeprobotics-S10-ThermalCruise-v0 --headless
+python scripts/reinforcement_learning/rsl_rl/train.py --task Rough-Deeprobotics-S10-Obstacle-v0 --headless
+python scripts/tools/train_s10_v3_realhw_consolidate.py --help
 ```
 
 ### Lite3, M20, and S10 checkpoint export

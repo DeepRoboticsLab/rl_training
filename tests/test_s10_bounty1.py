@@ -44,11 +44,22 @@ def test_all_modified_python_files_parse_cleanly() -> None:
         RL_ROOT / "scripts" / "tools" / "export_onnx_fast.py",
         RL_ROOT / "scripts" / "tools" / "s10_onnx_warmstart.py",
         RL_ROOT / "scripts" / "tools" / "eval_s10_bounty1_mujoco.py",
+        RL_ROOT / "scripts" / "tools" / "eval_s10_v2_comprehensive.py",
+        RL_ROOT / "scripts" / "tools" / "eval_s10_v3_realhw_gate.py",
+        RL_ROOT / "scripts" / "tools" / "train_s10_v2_closedloop_dagger.py",
+        RL_ROOT / "scripts" / "tools" / "train_s10_v3_realhw_consolidate.py",
+        RL_ROOT / "scripts" / "tools" / "es_s10_v3_airborne_specialist.py",
+        RL_ROOT / "scripts" / "tools" / "es_s10_v3_vx_zero_interference.py",
         RL_ROOT / "scripts" / "tools" / "polish_s10_mujoco_ppo.py",
         RL_ROOT / "source" / "rl_training" / "rl_training" / "assets" / "deeprobotics.py",
         RL_ROOT / "source" / "rl_training" / "rl_training" / "tasks" / "manager_based" / "locomotion" / "velocity" / "mdp" / "commands.py",
+        RL_ROOT / "source" / "rl_training" / "rl_training" / "tasks" / "manager_based" / "locomotion" / "velocity" / "config" / "wheeled" / "deeprobotics_s10" / "__init__.py",
+        RL_ROOT / "source" / "rl_training" / "rl_training" / "tasks" / "manager_based" / "locomotion" / "velocity" / "config" / "wheeled" / "deeprobotics_s10" / "actions.py",
+        RL_ROOT / "source" / "rl_training" / "rl_training" / "tasks" / "manager_based" / "locomotion" / "velocity" / "config" / "wheeled" / "deeprobotics_s10" / "commands.py",
+        RL_ROOT / "source" / "rl_training" / "rl_training" / "tasks" / "manager_based" / "locomotion" / "velocity" / "config" / "wheeled" / "deeprobotics_s10" / "symmetry.py",
         RL_ROOT / "source" / "rl_training" / "rl_training" / "tasks" / "manager_based" / "locomotion" / "velocity" / "config" / "wheeled" / "deeprobotics_s10" / "rewards.py",
         RL_ROOT / "source" / "rl_training" / "rl_training" / "tasks" / "manager_based" / "locomotion" / "velocity" / "config" / "wheeled" / "deeprobotics_s10" / "rough_env_cfg.py",
+        RL_ROOT / "source" / "rl_training" / "rl_training" / "tasks" / "manager_based" / "locomotion" / "velocity" / "config" / "wheeled" / "deeprobotics_s10" / "agents" / "rsl_rl_ppo_cfg.py",
     ]
     for path in targets:
         assert path.is_file(), f"Missing target file: {path}"
@@ -269,6 +280,136 @@ def test_stage2_pure_gemm_elu_cmd_calibrated_mlp_contract_and_obstacle_identity(
     with torch.no_grad():
         max_hi_diff = torch.max(torch.abs(mlp_s2(x_obs) - actor_548(x_obs))).item()
     assert max_hi_diff < 1.0e-3
+
+
+def test_shared_mdp_commands_clean_and_s10_v2_modules_isolated() -> None:
+    """Verify S10 stratified commands live exclusively in deeprobotics_s10/commands.py and shared mdp/commands.py is clean."""
+    shared_src = (
+        RL_ROOT / "source" / "rl_training" / "rl_training" / "tasks" / "manager_based" / "locomotion" / "velocity" / "mdp" / "commands.py"
+    ).read_text(encoding="utf-8")
+    assert "rel_low_speed_lin_x_envs" not in shared_src
+    assert "S10StratifiedVelocityCommand" not in shared_src
+
+    s10_cmd_src = (
+        RL_ROOT / "source" / "rl_training" / "rl_training" / "tasks" / "manager_based" / "locomotion" / "velocity" / "config" / "wheeled" / "deeprobotics_s10" / "commands.py"
+    ).read_text(encoding="utf-8")
+    assert "class S10StratifiedVelocityCommand" in s10_cmd_src
+    assert "class S10StratifiedVelocityCommandCfg" in s10_cmd_src
+
+    s10_rew_src = (
+        RL_ROOT / "source" / "rl_training" / "rl_training" / "tasks" / "manager_based" / "locomotion" / "velocity" / "config" / "wheeled" / "deeprobotics_s10" / "rewards.py"
+    ).read_text(encoding="utf-8")
+    assert "class SteadyStateThermalLsePenalty" in s10_rew_src
+    assert "def straight_lr_torque_balance_l2" in s10_rew_src
+
+
+def test_v2_comprehensive_suite_structure_and_subspace_param() -> None:
+    """Verify V2 84-scenario dual-protocol suite layout and StructuredSubspaceParam zero-delta identity."""
+    import eval_s10_v2_comprehensive as v2_eval
+    import train_s10_v2_closedloop_dagger as v2_train
+
+    specs = v2_eval.build_v2_suite("dummy.onnx", "dummy.xml", include_dr42=True)
+    assert len(specs) == 84
+    groups = {}
+    for s in specs:
+        groups[s["group"]] = groups.get(s["group"], 0) + 1
+    assert groups["dr42"] == 42
+    assert groups["active_obs"] == 10
+    assert groups["dynamic"] == 11
+
+    mlp = ws.build_s10_actor_mlp(hidden_dims=(512, 256, 128)).eval()
+    base_w = v2_train.extract_numpy_weights_from_mlp(mlp)
+    sub = v2_train.StructuredSubspaceParam(base_w, head_only=False)
+    w_zero = sub.apply_delta(np.zeros(sub.dim, dtype=np.float32))
+    x = np.random.default_rng(11).normal(0, 1, size=(57,)).astype(np.float32)
+    y_base = v2_train.forward_numpy_mlp(base_w, x)
+    y_zero = v2_train.forward_numpy_mlp(w_zero, x)
+    assert np.allclose(y_base, y_zero, atol=1e-6)
+
+
+def test_deployed_s10_bounty1_native_onnx_contract() -> None:
+    """Verify the submitted rl_training/policies/s10_bounty1/policy.onnx is a native 4-layer [1,57]->[1,16] ELU MLP."""
+    pol_path = RL_ROOT / "policies" / "s10_bounty1" / "policy.onnx"
+    if not pol_path.is_file():
+        pytest.skip("policies/s10_bounty1/policy.onnx not present")
+
+    import onnx
+    import onnxruntime as ort
+
+    assert pol_path.stat().st_size < 820_000, f"Expected native ~785 KB 4-layer MLP, got {pol_path.stat().st_size} B"
+    model = onnx.load(str(pol_path))
+    op_types = {n.op_type for n in model.graph.node}
+    assert op_types == {"Gemm", "Elu"}, f"Unexpected ONNX op types: {op_types}"
+    assert len(model.graph.node) == 7, f"Expected 7-node native 4-layer ELU MLP, got {len(model.graph.node)} nodes"
+
+    sess = ort.InferenceSession(str(pol_path), providers=["CPUExecutionProvider"])
+    assert list(sess.get_inputs()[0].shape) == [1, 57]
+    assert list(sess.get_outputs()[0].shape) == [1, 16]
+    rng = np.random.default_rng(42)
+    for _ in range(16):
+        x = rng.normal(0, 0.5, size=(1, 57)).astype(np.float32)
+        y = sess.run(["actions"], {"obs": x})[0]
+        assert y.shape == (1, 16)
+        assert np.all(np.isfinite(y))
+
+
+def test_v3_orthogonal_layer0_zero_interference_and_gate_specs() -> None:
+    """Verify V3 orthogonal Layer-0 column subspaces are bit-exact invariant on disjoint command axes and V3 gate specs."""
+    import importlib.util
+
+    import es_s10_v3_airborne_specialist as es_v3
+    import es_s10_v3_vx_zero_interference as vx_v3
+    import eval_s10_v3_realhw_gate as v3_gate
+    import train_s10_v2_closedloop_dagger as v2_train
+
+    # 1) Load deeprobotics_s10/symmetry.py directly (no Isaac Sim dependency) and verify exact involution
+    sym_path = (
+        RL_ROOT / "source" / "rl_training" / "rl_training" / "tasks" / "manager_based" / "locomotion" / "velocity" / "config" / "wheeled" / "deeprobotics_s10" / "symmetry.py"
+    )
+    spec = importlib.util.spec_from_file_location("s10_symmetry_test", sym_path)
+    assert spec is not None and spec.loader is not None
+    sym_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sym_mod)
+
+    rng = np.random.default_rng(123)
+    obs_np = rng.normal(0, 1, size=(8, 57)).astype(np.float32)
+    act_np = rng.normal(0, 1, size=(8, 16)).astype(np.float32)
+    assert np.allclose(sym_mod.mirror_obs_np(sym_mod.mirror_obs_np(obs_np)), obs_np, atol=1e-6)
+    assert np.allclose(sym_mod.mirror_act_np(sym_mod.mirror_act_np(act_np)), act_np, atol=1e-6)
+    critic_t = torch.randn(8, 60)
+    assert torch.allclose(sym_mod.symmetrize_critic_obs(sym_mod.symmetrize_critic_obs(critic_t)), critic_t, atol=1e-6)
+
+    # 2) Verify orthogonal Layer-0 subspaces are bit-exact zero on disjoint command axes
+    mlp = ws.build_s10_actor_mlp(hidden_dims=(512, 256, 128)).eval()
+    base_w = v2_train.extract_numpy_weights_from_mlp(mlp)
+
+    p_vx = vx_v3.VxZeroInterferenceParam(base_w)
+    w_vx = p_vx.apply_delta(rng.normal(0, 0.2, size=(p_vx.dim,)).astype(np.float32))
+    x_no_vx = rng.normal(0, 1, size=(57,)).astype(np.float32)
+    x_no_vx[6] = 0.0
+    assert np.array_equal(v2_train.forward_numpy_mlp(base_w, x_no_vx), v2_train.forward_numpy_mlp(w_vx, x_no_vx))
+
+    p_vywz = es_v3.VyWzZeroInterferenceParam(base_w)
+    w_vywz = p_vywz.apply_delta(rng.normal(0, 0.2, size=(p_vywz.dim,)).astype(np.float32))
+    x_no_vywz = rng.normal(0, 1, size=(57,)).astype(np.float32)
+    x_no_vywz[7:9] = 0.0
+    assert np.array_equal(v2_train.forward_numpy_mlp(base_w, x_no_vywz), v2_train.forward_numpy_mlp(w_vywz, x_no_vywz))
+
+    # 3) Verify V3 Real-Hardware Gate stress matrix layout (4 clean + 36 harsh stress + 10 sweep = 50)
+    specs = v3_gate.build_v3_stress_specs()
+    assert len(specs) == 50
+    assert sum(1 for s in specs if s["name"].startswith("clean_")) == 4
+    assert sum(1 for s in specs if s["name"].startswith("stress_")) == 36
+    assert sum(1 for s in specs if s["name"].startswith("sweep_")) == 10
+
+    pol_path = RL_ROOT / "policies" / "s10_bounty1" / "policy.onnx"
+    if pol_path.is_file():
+        contract = v3_gate.audit_onnx_contract(str(pol_path))
+        assert contract["contract_pass"] is True
+        assert contract["nodes"] == 7
+        assert contract["ops"] == ["Elu", "Gemm"]
+
+
 
 
 

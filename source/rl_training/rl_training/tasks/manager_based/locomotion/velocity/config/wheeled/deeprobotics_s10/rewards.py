@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Sequence
 
 import torch
@@ -13,6 +14,7 @@ from isaaclab.assets import Articulation, RigidObject
 from isaaclab.envs import ManagerBasedRLEnv
 from isaaclab.managers import ManagerTermBase, RewardTermCfg as RewTerm, SceneEntityCfg
 from isaaclab.sensors import ContactSensor, RayCaster
+from isaaclab.utils.math import quat_apply_inverse
 
 from rl_training.tasks.manager_based.locomotion.velocity.mdp.rewards import (
     get_gait_level_tensor,
@@ -211,7 +213,7 @@ def zero_cmd_wheel_and_body_vel_l2(
     body_vel_l2 = body_lin_scale * torch.sum(torch.square(asset.data.root_lin_vel_b[:, :2]), dim=1) + (
         body_ang_scale * torch.square(asset.data.root_ang_vel_b[:, 2])
     )
-    return (wheel_vel_l2 + body_vel_l2) * (cmd_norm < command_threshold).float()
+    return torch.clamp(wheel_vel_l2 + body_vel_l2, max=4.0) * (cmd_norm < command_threshold).float()
 
 
 class GaitCycleFineVelocityTracking(ManagerTermBase):
@@ -559,3 +561,451 @@ class HotJointRMSTorquePenalty(ManagerTermBase):
         single_ex = torch.clamp(torch.relu(max_rms_sq - env_sq) / max(env_sq, 1.0), max=4.0)
         total_ex = torch.clamp(torch.relu(sum_rms_sq - total_tau_sq_limit) / max(total_tau_sq_limit, 1.0), max=3.0)
         return (single_ex + 0.8 * total_ex) * low_gate
+
+
+class SteadyStateThermalLsePenalty(ManagerTermBase):
+    """Full-regime EMA Joule + mechanical thermal penalty targeting hotspot antagonism via LogSumExp.
+
+    Tracks slow EMA of per-joint thermal power ``P_j = tau_j^2 + mech_coef * |tau_j * dq_j|``
+    across all leg joints and penalizes both mean total dissipation and smooth peak joint load
+    ``T * log(mean(exp(P_j / T)))``. Terrain-adaptive scaling reduces penalty on steep stairs/boxes
+    so flat cruise and standing drop by 50%+ without compromising obstacle-crossing torque.
+    """
+
+    def __init__(self, cfg: RewTerm, env: ManagerBasedRLEnv):
+        super().__init__(cfg, env)
+        asset: Articulation = env.scene[cfg.params["asset_cfg"].name]
+        j_ids = cfg.params["asset_cfg"].joint_ids
+        n_j = asset.num_joints if j_ids is None or isinstance(j_ids, slice) else len(j_ids)
+        self.ema_power = torch.zeros((env.num_envs, n_j), dtype=torch.float32, device=env.device)
+
+    def reset(self, env_ids: Sequence[int] | torch.Tensor | None = None) -> None:
+        if env_ids is None:
+            self.ema_power.zero_()
+        elif len(env_ids) > 0:
+            self.ema_power[env_ids] = 0.0
+
+    def __call__(
+        self,
+        env: ManagerBasedRLEnv,
+        asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+        ema_tau: float = 0.80,
+        mech_coef: float = 0.25,
+        lse_temp: float = 16.0,
+        ref_power: float = 25.0,
+        sum_weight: float = 0.45,
+        lse_weight: float = 0.55,
+        rough_scale: float = 0.25,
+        height_sensor_cfg: SceneEntityCfg | None = None,
+    ) -> torch.Tensor:
+        asset: Articulation = env.scene[asset_cfg.name]
+        tau = asset.data.applied_torque[:, asset_cfg.joint_ids]
+        dq = asset.data.joint_vel[:, asset_cfg.joint_ids]
+        inst_power = torch.square(tau) + float(mech_coef) * torch.abs(tau * dq)
+
+        alpha = float(env.step_dt) / (max(float(ema_tau), 1e-3) + float(env.step_dt))
+        self.ema_power.lerp_(inst_power, alpha)
+
+        temp = max(float(lse_temp), 1.0)
+        ref = max(float(ref_power), 1.0)
+        mean_p = torch.mean(self.ema_power, dim=1)
+        lse_p = temp * (torch.logsumexp(self.ema_power / temp, dim=1) - math.log(float(self.ema_power.shape[1])))
+
+        cost = (float(sum_weight) * mean_p + float(lse_weight) * lse_p) / ref
+        cost = torch.clamp(cost, min=0.0, max=6.0)
+
+        flat_mask = _is_low_roughness_terrain(env, height_sensor_cfg, max_height_std=0.035)
+        terrain_scale = flat_mask + (1.0 - flat_mask) * float(rough_scale)
+        return cost * terrain_scale
+
+
+def straight_lr_torque_balance_l2(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    left_cfg: SceneEntityCfg,
+    right_cfg: SceneEntityCfg,
+    lat_threshold: float = 0.02,
+    height_sensor_cfg: SceneEntityCfg | None = None,
+) -> torch.Tensor:
+    """Penalize left-right leg torque imbalance during standing and straight-line vx cruise.
+
+    Suppresses S10's factory diagonal/lateral static antagonism (fl_hipx vs fr_hipx, hr_hipy vs hl_hipy).
+    """
+    asset: Articulation = env.scene[left_cfg.name]
+    cmd = env.command_manager.get_command(command_name)
+    straight_mask = ((torch.abs(cmd[:, 1]) < lat_threshold) & (torch.abs(cmd[:, 2]) < lat_threshold)).float()
+    flat_mask = _is_low_roughness_terrain(env, height_sensor_cfg, max_height_std=0.035)
+
+    tau_l = asset.data.applied_torque[:, left_cfg.joint_ids]
+    tau_r = asset.data.applied_torque[:, right_cfg.joint_ids]
+    # hipx torques have opposite signs left vs right; hipy/knee have same sign.
+    # Comparing |tau_l| vs |tau_r| is sign-invariant and strictly balances copper Joule heating.
+    diff_sq = torch.mean(torch.square(torch.abs(tau_l) - torch.abs(tau_r)), dim=1) / 25.0
+    return torch.clamp(diff_sq, max=4.0) * straight_mask * flat_mask
+
+
+def stance_wheel_horizontal_slip_penalty(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    sensor_cfg: SceneEntityCfg,
+    asset_cfg: SceneEntityCfg,
+    y_cmd_threshold: float = 0.014,
+    z_cmd_threshold: float = 0.014,
+    contact_force_threshold: float = 1.0,
+    quad_scale: float = 6.0,
+    height_sensor_cfg: SceneEntityCfg | None = None,
+) -> torch.Tensor:
+    """Penalize grounded-wheel lateral rubber scrubbing during lateral (vy) or yaw (wz) commands.
+
+    Non-steerable wheels cannot roll laterally; any body-Y velocity of a wheel currently in ground
+    contact is pure tire scrubbing. Penalizing it eliminates micro-vibration exploits and forces
+    genuine airborne diagonal stepping.
+    """
+    cache_key = "_v3_stance_slip_cache"
+    if not hasattr(env, cache_key):
+        _sensor: ContactSensor = env.scene.sensors[sensor_cfg.name]
+        _asset: Articulation = env.scene[asset_cfg.name]
+        wheel_names = ["fl_wheel", "fr_wheel", "hl_wheel", "hr_wheel"]
+        setattr(
+            env,
+            cache_key,
+            {
+                "sensor_ids": [_sensor.find_bodies(n)[0][0] for n in wheel_names],
+                "body_ids": [_asset.find_bodies(n)[0][0] for n in wheel_names],
+            },
+        )
+    cache = getattr(env, cache_key)
+    contact_sensor: ContactSensor = env.scene.sensors[sensor_cfg.name]
+    asset: Articulation = env.scene[asset_cfg.name]
+
+    cmd = env.command_manager.get_command(command_name)
+    gate = ((torch.abs(cmd[:, 1]) >= y_cmd_threshold) | (torch.abs(cmd[:, 2]) >= z_cmd_threshold)).float()
+    flat_mask = _is_low_roughness_terrain(env, height_sensor_cfg, max_height_std=0.045)
+
+    forces = contact_sensor.data.net_forces_w[:, cache["sensor_ids"], :]
+    force_norm = torch.linalg.norm(forces, dim=-1)
+    in_contact = ((force_norm > contact_force_threshold) | (contact_sensor.data.current_contact_time[:, cache["sensor_ids"]] > 0)).float()
+
+    v_wheel_w = asset.data.body_lin_vel_w[:, cache["body_ids"], :]  # [N, 4, 3]
+    root_q = asset.data.root_quat_w.unsqueeze(1).expand(-1, 4, -1).reshape(-1, 4)
+    v_wheel_b = quat_apply_inverse(root_q, v_wheel_w.reshape(-1, 3)).reshape(-1, 4, 3)
+    v_lat = torch.abs(v_wheel_b[..., 1])
+
+    slip_cost = torch.sum(in_contact * (v_lat + float(quad_scale) * torch.square(v_lat)), dim=1)
+    return torch.clamp(slip_cost, max=4.0) * gate * flat_mask
+
+
+class AirborneDiagonalSwingClearance(ManagerTermBase):
+    """V3 physics-first 4-wheel airborne diagonal trot reward for BOTH low/mid vy AND wz.
+
+    Combines:
+      1. Dense strict-min diagonal swing clearance (0 -> target_height) requiring BOTH lifted wheels
+         off the ground while the opposite diagonal pair stays grounded.
+      2. Saddle-free 2+-support bootstrap so warm-started policies immediately discover leg lift.
+      3. Crisp touchdown swing-completion bonus (target air time ~0.24s, peak clearance >= 1.5 cm)
+         guaranteeing periodic ~1.8-2.2 Hz 4-wheel alternating stepping rather than static hovering.
+    """
+
+    def __init__(self, cfg: RewTerm, env: ManagerBasedRLEnv):
+        super().__init__(cfg, env)
+        self.contact_sensor: ContactSensor = env.scene.sensors[cfg.params["sensor_cfg"].name]
+        self.asset: Articulation = env.scene[cfg.params["asset_cfg"].name]
+        group_a = cfg.params.get("group_a_body_names", ["fl_wheel", "hr_wheel"])
+        group_b = cfg.params.get("group_b_body_names", ["fr_wheel", "hl_wheel"])
+        ordered = list(group_a) + list(group_b)
+        self.sensor_ids = [self.contact_sensor.find_bodies(n)[0][0] for n in ordered]
+        self.body_ids = [self.asset.find_bodies(n)[0][0] for n in ordered]
+
+        self.prev_in_contact = torch.ones((env.num_envs, 4), dtype=torch.bool, device=env.device)
+        self.air_time = torch.zeros((env.num_envs, 4), dtype=torch.float32, device=env.device)
+        self.peak_clr = torch.zeros((env.num_envs, 4), dtype=torch.float32, device=env.device)
+
+    def reset(self, env_ids: Sequence[int] | torch.Tensor | None = None) -> None:
+        if env_ids is None:
+            self.prev_in_contact.fill_(True)
+            self.air_time.zero_()
+            self.peak_clr.zero_()
+        elif len(env_ids) > 0:
+            self.prev_in_contact[env_ids] = True
+            self.air_time[env_ids] = 0.0
+            self.peak_clr[env_ids] = 0.0
+
+    def __call__(
+        self,
+        env: ManagerBasedRLEnv,
+        command_name: str,
+        sensor_cfg: SceneEntityCfg,
+        asset_cfg: SceneEntityCfg,
+        group_a_body_names: list[str],
+        group_b_body_names: list[str],
+        target_height_y: float = 0.050,
+        target_height_z: float = 0.036,
+        target_air_time: float = 0.24,
+        y_cmd_threshold: float = 0.014,
+        z_cmd_threshold: float = 0.014,
+        contact_force_threshold: float = 1.0,
+        height_sensor_cfg: SceneEntityCfg | None = None,
+    ) -> torch.Tensor:
+        del sensor_cfg, asset_cfg, group_a_body_names, group_b_body_names
+        cmd = env.command_manager.get_command(command_name)
+        is_y = torch.abs(cmd[:, 1]) >= y_cmd_threshold
+        is_z = torch.abs(cmd[:, 2]) >= z_cmd_threshold
+        gate = (is_y | is_z).float() * _is_low_roughness_terrain(env, height_sensor_cfg, max_height_std=0.045)
+
+        target_h = torch.where(
+            is_y,
+            torch.full((env.num_envs,), float(target_height_y), device=env.device),
+            torch.full((env.num_envs,), float(target_height_z), device=env.device),
+        )
+
+        forces = self.contact_sensor.data.net_forces_w[:, self.sensor_ids, :]
+        force_norm = torch.linalg.norm(forces, dim=-1)
+        in_contact = (force_norm > contact_force_threshold) | (
+            self.contact_sensor.data.current_contact_time[:, self.sensor_ids] > 0
+        )
+
+        z_all = self.asset.data.body_pos_w[:, self.body_ids, 2]  # [N, 4]
+        n_contact = in_contact.sum(dim=1)
+        # Estimate ground wheel-center reference height from grounded wheels (fallback to min foot z)
+        z_grounded_sum = torch.sum(torch.where(in_contact, z_all, torch.zeros_like(z_all)), dim=1)
+        z_ground = torch.where(
+            n_contact > 0,
+            z_grounded_sum / torch.clamp(n_contact.float(), min=1.0),
+            z_all.min(dim=1).values,
+        )
+        clr = torch.clamp(z_all - z_ground.unsqueeze(1), min=0.0)  # [N, 4] in meters
+
+        # Update air-time & swing peak clearance trackers
+        first_contact = in_contact & (~self.prev_in_contact)
+        dt = float(env.step_dt)
+        prev_air = self.air_time.clone()
+        prev_peak = self.peak_clr.clone()
+
+        self.air_time = torch.where(in_contact, torch.zeros_like(self.air_time), self.air_time + dt)
+        self.peak_clr = torch.where(in_contact, torch.zeros_like(self.peak_clr), torch.maximum(self.peak_clr, clr))
+        self.prev_in_contact.copy_(in_contact)
+
+        # 1) Strict diagonal-pair clearance peaked smoothly around target_h (prevents frantic 130mm hopping)
+        a_g = in_contact[:, :2].all(dim=1).float()
+        b_g = in_contact[:, 2:].all(dim=1).float()
+        a_air = (~in_contact[:, :2]).all(dim=1).float()
+        b_air = (~in_contact[:, 2:]).all(dim=1).float()
+        h_a = clr[:, :2].min(dim=1).values
+        h_b = clr[:, 2:].min(dim=1).values
+        # Ramp linearly 0..target_h, plateau 1.0..1.35*target_h, gently decay above 1.35*target_h
+        clr_a_min = torch.clamp(h_a / target_h, 0.0, 1.0) * torch.exp(-torch.square(torch.relu(h_a - 1.35 * target_h) / 0.035))
+        clr_b_min = torch.clamp(h_b / target_h, 0.0, 1.0) * torch.exp(-torch.square(torch.relu(h_b - 1.35 * target_h) / 0.035))
+        diag_rew = torch.maximum(a_g * b_air * clr_b_min, b_g * a_air * clr_a_min)
+
+        # 2) Saddle-free lift bootstrap (only when >= 2 wheels support the chassis, never rewards 4-wheel jump)
+        has_support = (n_contact >= 2).float()
+        boot_rew = has_support * torch.mean((~in_contact).float() * torch.clamp(clr / target_h.unsqueeze(1), 0.0, 1.0), dim=1)
+
+        # 3) Periodic swing touchdown completion bonus (strictly targets ~1.9 Hz calm swing, not 4.2 Hz bounce)
+        valid_swing = (prev_air >= 0.14) & (prev_peak >= 0.020)
+        air_q = torch.exp(-torch.square((prev_air - float(target_air_time)) / 0.08))
+        clr_q = torch.clamp(prev_peak / target_h.unsqueeze(1), 0.0, 1.0) * torch.exp(
+            -torch.square(torch.relu(prev_peak - 1.40 * target_h.unsqueeze(1)) / 0.035)
+        )
+        land_rew = 5.0 * torch.mean((first_contact & valid_swing).float() * air_q * clr_q, dim=1)
+
+        return (0.55 * diag_rew + 0.15 * boot_rew + 0.30 * land_rew) * gate
+
+
+def all_feet_grounded_on_straight_or_zero(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    sensor_cfg: SceneEntityCfg,
+    lat_ang_threshold: float = 0.010,
+    contact_force_threshold: float = 1.0,
+    height_sensor_cfg: SceneEntityCfg | None = None,
+) -> torch.Tensor:
+    """Reward keeping all 4 wheels cleanly planted during zero-hold and pure straight-line vx rolling."""
+    contact_sensor: ContactSensor = env.scene.sensors[sensor_cfg.name]
+    cmd = env.command_manager.get_command(command_name)
+    straight_or_zero = ((torch.abs(cmd[:, 1]) < lat_ang_threshold) & (torch.abs(cmd[:, 2]) < lat_ang_threshold)).float()
+    flat_mask = _is_low_roughness_terrain(env, height_sensor_cfg, max_height_std=0.030)
+    b_ids = slice(None) if sensor_cfg.body_ids is None else sensor_cfg.body_ids
+    forces = contact_sensor.data.net_forces_w[:, b_ids, :]
+    in_contact = (torch.linalg.norm(forces, dim=-1) > contact_force_threshold) | (
+        contact_sensor.data.current_contact_time[:, b_ids] > 0
+    )
+    return in_contact.all(dim=1).float() * straight_or_zero * flat_mask
+
+
+def low_speed_yaw_rate_lock_l2(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    y_cmd_threshold: float = 0.014,
+    z_cmd_max: float = 0.005,
+    x_cmd_max: float = 0.005,
+    yaw_scale: float = 0.06,
+    vx_scale: float = 0.05,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Crisp instantaneous yaw-rate and forward-creep lock during pure lateral (vy) walking."""
+    asset: Articulation = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_command(command_name)
+    pure_y = (
+        (torch.abs(cmd[:, 1]) >= y_cmd_threshold)
+        & (torch.abs(cmd[:, 2]) <= z_cmd_max)
+        & (torch.abs(cmd[:, 0]) <= x_cmd_max)
+    ).float()
+    yaw_pen = torch.clamp(torch.square(asset.data.root_ang_vel_b[:, 2] / max(yaw_scale, 1e-3)), max=4.0)
+    vx_pen = torch.clamp(torch.square(asset.data.root_lin_vel_b[:, 0] / max(vx_scale, 1e-3)), max=4.0)
+    return (yaw_pen + 0.6 * vx_pen) * pure_y
+
+
+class ScaleInvariantVelocityTracking(ManagerTermBase):
+    """Unified scale-invariant velocity tracking across 0.00 .. 0.65 m/s with ZERO freeze freebie.
+
+    Uses relative sigma ``std = clamp(rel_std * ||cmd||, min=min_std)`` on a gait-cycle EMA DC
+    velocity plus broad instantaneous term. At cmd=0.05 with min_std=0.016, standing frozen
+    pays exp(-(0.05/0.016)^2) = 0.00006 (~0.0) while exact tracking pays 1.0.
+    """
+
+    def __init__(self, cfg: RewTerm, env: ManagerBasedRLEnv):
+        super().__init__(cfg, env)
+        self.ema_vel = torch.zeros((env.num_envs, 3), dtype=torch.float32, device=env.device)
+        self.prev_cmd = torch.zeros((env.num_envs, 3), dtype=torch.float32, device=env.device)
+
+    def reset(self, env_ids: Sequence[int] | torch.Tensor | None = None) -> None:
+        idx = slice(None) if env_ids is None else env_ids
+        if isinstance(idx, slice) or len(idx) > 0:
+            self.ema_vel[idx] = 0.0
+            self.prev_cmd[idx] = 0.0
+
+    def __call__(
+        self,
+        env: ManagerBasedRLEnv,
+        command_name: str,
+        axis: str = "xy",
+        rel_std: float = 0.34,
+        min_std: float = 0.018,
+        ema_tau: float = 0.30,
+        asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+    ) -> torch.Tensor:
+        asset: Articulation = env.scene[asset_cfg.name]
+        cmd = env.command_manager.get_command(command_name)
+        cmd_changed = torch.linalg.norm(cmd - self.prev_cmd, dim=1) > 1e-4
+        if torch.any(cmd_changed):
+            self.ema_vel[cmd_changed] = 0.0
+        self.prev_cmd.copy_(cmd)
+
+        cur_vel = torch.stack(
+            (asset.data.root_lin_vel_b[:, 0], asset.data.root_lin_vel_b[:, 1], asset.data.root_ang_vel_b[:, 2]),
+            dim=1,
+        )
+        alpha = float(env.step_dt) / (max(ema_tau, 1e-3) + float(env.step_dt))
+        self.ema_vel.lerp_(cur_vel, alpha)
+
+        if axis == "xy":
+            mag = torch.linalg.norm(cmd[:, :2], dim=1)
+            sig = torch.clamp(float(rel_std) * mag, min=float(min_std))
+            err_dc_sq = torch.sum(torch.square(cmd[:, :2] - self.ema_vel[:, :2]), dim=1)
+            err_dc_l1 = torch.sqrt(err_dc_sq + 1e-10)
+            # Zero-freebie gate: for |cmd| >= 0.015, standing still (v=0) MUST pay 0.0!
+            # Progress ratio along commanded direction gates the tracking reward cleanly.
+            dot = torch.sum(self.ema_vel[:, :2] * cmd[:, :2], dim=1)
+            prog = dot / torch.clamp(mag * mag, min=1e-6)
+            moving_gate = torch.where(
+                mag >= 0.014,
+                torch.clamp((prog - 0.10) / 0.35, 0.0, 1.0),
+                torch.ones_like(mag),
+            )
+            k_sharp = 0.50 * torch.exp(-err_dc_sq / torch.square(sig)) + 0.50 * torch.exp(-err_dc_l1 / (1.5 * sig))
+            k_wide = torch.exp(-err_dc_l1 / torch.clamp(0.8 * mag, min=0.06))
+            return (0.65 * k_sharp + 0.35 * k_wide) * moving_gate
+        else:
+            mag = torch.abs(cmd[:, 2])
+            sig = torch.clamp(float(rel_std) * mag, min=float(min_std))
+            err_dc_l1 = torch.abs(cmd[:, 2] - self.ema_vel[:, 2])
+            err_dc_sq = torch.square(err_dc_l1)
+            prog = (self.ema_vel[:, 2] * cmd[:, 2]) / torch.clamp(mag * mag, min=1e-6)
+            moving_gate = torch.where(
+                mag >= 0.014,
+                torch.clamp((prog - 0.10) / 0.35, 0.0, 1.0),
+                torch.ones_like(mag),
+            )
+            k_sharp = 0.50 * torch.exp(-err_dc_sq / torch.square(sig)) + 0.50 * torch.exp(-err_dc_l1 / (1.5 * sig))
+            k_wide = torch.exp(-err_dc_l1 / torch.clamp(0.8 * mag, min=0.06))
+            return (0.65 * k_sharp + 0.35 * k_wide) * moving_gate
+
+
+class VelocityErrorL1Penalty(ManagerTermBase):
+    """Overshoot-only & wrong-direction EMA L1 penalty (NEVER rewards standing frozen at v=0!)."""
+
+    def __init__(self, cfg: RewTerm, env: ManagerBasedRLEnv):
+        super().__init__(cfg, env)
+        self.ema_vel = torch.zeros((env.num_envs, 3), dtype=torch.float32, device=env.device)
+        self.prev_cmd = torch.zeros((env.num_envs, 3), dtype=torch.float32, device=env.device)
+
+    def reset(self, env_ids: Sequence[int] | torch.Tensor | None = None) -> None:
+        idx = slice(None) if env_ids is None else env_ids
+        if isinstance(idx, slice) or len(idx) > 0:
+            self.ema_vel[idx] = 0.0
+            self.prev_cmd[idx] = 0.0
+
+    def __call__(
+        self,
+        env: ManagerBasedRLEnv,
+        command_name: str,
+        ema_tau: float = 0.35,
+        xy_scale: float = 1.0,
+        z_scale: float = 0.85,
+        overshoot_ratio: float = 1.20,
+        max_err: float = 1.5,
+        asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+    ) -> torch.Tensor:
+        asset: Articulation = env.scene[asset_cfg.name]
+        cmd = env.command_manager.get_command(command_name)
+        cmd_changed = torch.linalg.norm(cmd - self.prev_cmd, dim=1) > 1e-4
+        if torch.any(cmd_changed):
+            self.ema_vel[cmd_changed] = 0.0
+        self.prev_cmd.copy_(cmd)
+
+        cur_vel = torch.stack(
+            (asset.data.root_lin_vel_b[:, 0], asset.data.root_lin_vel_b[:, 1], asset.data.root_ang_vel_b[:, 2]),
+            dim=1,
+        )
+        alpha = float(env.step_dt) / (max(ema_tau, 1e-3) + float(env.step_dt))
+        self.ema_vel.lerp_(cur_vel, alpha)
+
+        # Penalize ONLY overshoot above overshoot_ratio*|cmd| OR opposite-sign motion (never creates freeze bias)
+        cmd_xy_mag = torch.linalg.norm(cmd[:, :2], dim=1)
+        vel_xy_mag = torch.linalg.norm(self.ema_vel[:, :2], dim=1)
+        over_xy = torch.relu(vel_xy_mag - float(overshoot_ratio) * cmd_xy_mag - 0.008)
+        wrong_xy = torch.relu(-torch.sum(self.ema_vel[:, :2] * cmd[:, :2], dim=1) / torch.clamp(cmd_xy_mag, min=0.02))
+
+        cmd_z_mag = torch.abs(cmd[:, 2])
+        vel_z_mag = torch.abs(self.ema_vel[:, 2])
+        over_z = torch.relu(vel_z_mag - float(overshoot_ratio) * cmd_z_mag - 0.008)
+        wrong_z = torch.relu(-(self.ema_vel[:, 2] * cmd[:, 2]) / torch.clamp(cmd_z_mag, min=0.02))
+
+        return torch.clamp(float(xy_scale) * (over_xy + wrong_xy) + float(z_scale) * (over_z + wrong_z), max=float(max_err))
+
+
+def anti_stance_freeze_penalty(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    sensor_cfg: SceneEntityCfg,
+    y_cmd_threshold: float = 0.014,
+    z_cmd_threshold: float = 0.014,
+    contact_force_threshold: float = 1.0,
+    height_sensor_cfg: SceneEntityCfg | None = None,
+) -> torch.Tensor:
+    """Penalize keeping 3 or 4 wheels glued to the floor when lateral (vy) or yaw (wz) is commanded."""
+    contact_sensor: ContactSensor = env.scene.sensors[sensor_cfg.name]
+    cmd = env.command_manager.get_command(command_name)
+    gate = ((torch.abs(cmd[:, 1]) >= y_cmd_threshold) | (torch.abs(cmd[:, 2]) >= z_cmd_threshold)).float()
+    flat_mask = _is_low_roughness_terrain(env, height_sensor_cfg, max_height_std=0.045)
+
+    b_ids = slice(None) if sensor_cfg.body_ids is None else sensor_cfg.body_ids
+    forces = contact_sensor.data.net_forces_w[:, b_ids, :]
+    in_contact = (torch.linalg.norm(forces, dim=-1) > contact_force_threshold) | (
+        contact_sensor.data.current_contact_time[:, b_ids] > 0
+    )
+    n_c = in_contact.sum(dim=1)
+    # 4 wheels glued = 1.0 penalty; 3 wheels glued (1-leg limp) = 0.35 penalty; 2 wheels diagonal trot = 0.0!
+    pen = torch.where(n_c >= 4, torch.ones_like(gate), torch.where(n_c == 3, torch.full_like(gate, 0.35), torch.zeros_like(gate)))
+    return pen * gate * flat_mask

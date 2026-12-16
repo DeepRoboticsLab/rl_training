@@ -1,7 +1,7 @@
 # Copyright (c) 2025 Deep Robotics
 # SPDX-License-Identifier: BSD 3-Clause
-#
-# Copyright (c) 2024-2025 Ziqi Fan
+# 
+# # Copyright (c) 2024-2025 Ziqi Fan
 # SPDX-License-Identifier: Apache-2.0
 
 from __future__ import annotations
@@ -23,8 +23,7 @@ class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
 
     Supports fixed-proportion special-case samples that always use the original (full)
     velocity ranges, preventing catastrophic forgetting of basic skills as the curriculum
-    narrows the command range, plus dedicated single-axis low-speed slots covering both
-    direct SI 0.05 (m/s | rad/s) and /STEER = 0.05 (0.075 / 0.025 / 0.030) operating points.
+    narrows the command range.
     """
 
     cfg: mdp.UniformThresholdVelocityCommandCfg
@@ -96,30 +95,25 @@ class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
 
     def _resample_command(self, env_ids: Sequence[int]):
         super()._resample_command(env_ids)
-        # set small commands to zero according to configurable threshold
-        self.vel_command_b[env_ids, :2] *= (
-            torch.norm(self.vel_command_b[env_ids, :2], dim=1) > self.cfg.small_cmd_threshold
-        ).unsqueeze(1)
+        # set small commands to zero
+        self.vel_command_b[env_ids, :2] *= (torch.norm(self.vel_command_b[env_ids, :2], dim=1) > 0.2).unsqueeze(1)
 
         # ---- Fixed-proportion special-case samples ----
         # These override the sampled command for a fixed fraction of envs,
         # always using the original (full) velocity ranges so they are not
-        # affected by curriculum narrowing. This prevents catastrophic
-        # forgetting of basic skills while adding dedicated low-speed single-axis slots.
+        # affected by curriculum narrowing.  This prevents catastrophic
+        # forgetting of basic skills.
         n = len(env_ids)
         if n == 0:
             return
 
         r = torch.empty(n, device=self.device)
-        # Assign each env a slot in [0, 1). Slots are laid out as:
+        # Assign each env a slot in [0, 1).  Slots are laid out as:
         #   [0,                          rel_zero_vel          ) -> zero velocity
-        #   [rel_zero_vel,              +rel_only_lin_y        ) -> only lin_y (full range)
-        #   [...,                       +rel_only_lin_x        ) -> only lin_x (full range)
-        #   [...,                       +rel_only_ang_z        ) -> only ang_z (heading)
-        #   [...,                       +rel_low_speed_lin_x   ) -> low-speed only lin_x
-        #   [...,                       +rel_low_speed_lin_y   ) -> low-speed only lin_y
-        #   [...,                       +rel_low_speed_ang_z   ) -> low-speed only ang_z
-        #   [...,                        1.0                   ) -> normal (no override)
+        #   [rel_zero_vel,              +rel_only_lin_y        ) -> only lin_y
+        #   [rel_zero_vel+rel_only_lin_y, +rel_only_lin_x      ) -> only lin_x
+        #   [...,                        +rel_only_ang_z        ) -> only ang_z
+        #   [...,                        1.0                    ) -> normal (no override)
         slot = r.uniform_(0.0, 1.0)
         cum = 0.0
 
@@ -143,65 +137,10 @@ class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
         mask_only_ang = (slot >= cum) & (slot < cum + rel_only_ang_z)
         cum += rel_only_ang_z
 
-        # --- Low-speed single-axis samples (direct rate without heading override) ---
-        rel_low_x = self.cfg.rel_low_speed_lin_x_envs
-        mask_low_x = (slot >= cum) & (slot < cum + rel_low_x)
-        cum += rel_low_x
-
-        rel_low_y = self.cfg.rel_low_speed_lin_y_envs
-        mask_low_y = (slot >= cum) & (slot < cum + rel_low_y)
-        cum += rel_low_y
-
-        rel_low_ang = self.cfg.rel_low_speed_ang_z_envs
-        mask_low_ang = (slot >= cum) & (slot < cum + rel_low_ang)
-        cum += rel_low_ang
-
         ids_zero = env_ids[mask_zero]
         ids_only_y = env_ids[mask_only_y]
         ids_only_x = env_ids[mask_only_x]
         ids_only_ang = env_ids[mask_only_ang]
-        ids_low_x = env_ids[mask_low_x]
-        ids_low_y = env_ids[mask_low_y]
-        ids_low_ang = env_ids[mask_low_ang]
-
-        # Terrain stratification: never assign zero/micro-speed lateral/yaw commands on steep stairs/slopes/boxes,
-        # where 22-deg gravity pull teaches the policy to lock all 4 wheels instead of micro-stepping!
-        if hasattr(self._env, "scene") and "height_scanner_base" in self._env.scene.sensors:
-            hs = self._env.scene.sensors["height_scanner_base"]
-            hs_hits = getattr(getattr(hs, "data", None), "ray_hits_w", None)
-        else:
-            hs_hits = None
-
-        if hs_hits is not None and hs_hits.numel() > 0:
-            rz = hs_hits[env_ids, :, 2]
-            valid = torch.isfinite(rz) & (torch.abs(rz) <= 1e4)
-            v_sum = torch.sum(valid, dim=1)
-            cnt = torch.clamp(v_sum, min=1)
-            sz = torch.where(valid, rz, torch.zeros_like(rz))
-            mz = (torch.sum(sz, dim=1) / cnt).unsqueeze(1)
-            std_z = torch.sqrt(torch.sum(torch.where(valid, torch.square(rz - mz), torch.zeros_like(rz)), dim=1) / cnt + 1e-8)
-            is_flat = (std_z <= 0.015) | (v_sum == 0)
-            is_rough = ~is_flat
-
-            # Concentrate micro-speed & zero-hold exclusively onto flat-ground envs (~2x density on flat!)
-            f_slot = torch.empty(n, device=self.device).uniform_(0.0, 1.0)
-            ids_zero = env_ids[is_flat & (f_slot < 0.11)]
-            ids_low_x = env_ids[is_flat & (f_slot >= 0.11) & (f_slot < 0.25)]
-            ids_low_y = env_ids[is_flat & (f_slot >= 0.25) & (f_slot < 0.53)]
-            ids_low_ang = env_ids[is_flat & (f_slot >= 0.53) & (f_slot < 0.81)]
-            ids_only_x = env_ids[(is_flat & (f_slot >= 0.81) & (f_slot < 0.89)) | (is_rough & (f_slot < 0.30))]
-            ids_only_y = env_ids[is_flat & (f_slot >= 0.89) & (f_slot < 0.95)]
-            ids_only_ang = env_ids[is_flat & (f_slot >= 0.95)]
-
-            # Ensure rough-terrain envs always receive nominal obstacle-climbing speed (||cmd_xy|| >= 0.35)
-            ids_rough_climb = env_ids[is_rough]
-            if len(ids_rough_climb) > 0:
-                small_rough = torch.norm(self.vel_command_b[ids_rough_climb, :2], dim=1) < 0.35
-                boost_ids = ids_rough_climb[small_rough]
-                if len(boost_ids) > 0:
-                    self.vel_command_b[boost_ids, 0] = torch.empty(len(boost_ids), device=self.device).uniform_(0.45, 1.25)
-                    self.vel_command_b[boost_ids, 1] = 0.0
-                    self.is_standing_env[boost_ids] = False
 
         # Apply zero velocity
         if len(ids_zero) > 0:
@@ -237,56 +176,12 @@ class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
             if self.cfg.heading_command:
                 self.heading_target[ids_only_ang] = r_h.uniform_(*self.cfg.ranges.heading)
 
-        def _sample_signed_magnitude(count: int, mag_range: tuple[float, float]) -> torch.Tensor:
-            unif_mags = torch.empty(count, device=self.device).uniform_(mag_range[0], mag_range[1])
-            focus_pts = torch.tensor([0.025, 0.030, 0.050, 0.050, 0.075], device=self.device)
-            focus_idx = torch.randint(0, focus_pts.numel(), (count,), device=self.device)
-            focus_jitter = torch.empty(count, device=self.device).uniform_(-0.003, 0.003)
-            focus_mags = torch.clamp(focus_pts[focus_idx] + focus_jitter, mag_range[0], mag_range[1])
-            use_focus = torch.rand(count, device=self.device) < 0.55
-            mags = torch.where(use_focus, focus_mags, unif_mags)
-            signs = torch.where(
-                torch.rand(count, device=self.device) < 0.5,
-                torch.ones(count, device=self.device),
-                -torch.ones(count, device=self.device),
-            )
-            return mags * signs
-
-        # Apply low-speed only-lin_x
-        if len(ids_low_x) > 0:
-            self.vel_command_b[ids_low_x, 0] = _sample_signed_magnitude(len(ids_low_x), self.cfg.low_speed_lin_x_range)
-            self.vel_command_b[ids_low_x, 1] = 0.0
-            self.vel_command_b[ids_low_x, 2] = 0.0
-            self.is_standing_env[ids_low_x] = False
-            self.is_heading_env[ids_low_x] = False
-
-        # Apply low-speed only-lin_y
-        if len(ids_low_y) > 0:
-            self.vel_command_b[ids_low_y, 0] = 0.0
-            self.vel_command_b[ids_low_y, 1] = _sample_signed_magnitude(len(ids_low_y), self.cfg.low_speed_lin_y_range)
-            self.vel_command_b[ids_low_y, 2] = 0.0
-            self.is_standing_env[ids_low_y] = False
-            self.is_heading_env[ids_low_y] = False
-
-        # Apply low-speed only-ang_z (direct angular rate without heading override)
-        if len(ids_low_ang) > 0:
-            self.vel_command_b[ids_low_ang, 0] = 0.0
-            self.vel_command_b[ids_low_ang, 1] = 0.0
-            self.vel_command_b[ids_low_ang, 2] = _sample_signed_magnitude(
-                len(ids_low_ang), self.cfg.low_speed_ang_z_range
-            )
-            self.is_standing_env[ids_low_ang] = False
-            self.is_heading_env[ids_low_ang] = False
-
 
 @configclass
 class UniformThresholdVelocityCommandCfg(mdp.UniformVelocityCommandCfg):
     """Configuration for the uniform threshold velocity command generator."""
 
     class_type: type = UniformThresholdVelocityCommand
-
-    small_cmd_threshold: float = 0.2
-    """Linear-velocity command norm below which sampled xy commands are zeroed out."""
 
     rel_zero_vel_envs: float = 0.07
     """Fraction of environments that always receive a zero-velocity command.
@@ -315,24 +210,6 @@ class UniformThresholdVelocityCommandCfg(mdp.UniformVelocityCommandCfg):
     vx and vy are forced to zero; heading is sampled from the full range.
     Not affected by the command-level curriculum.
     """
-
-    rel_low_speed_lin_x_envs: float = 0.0
-    """Fraction of environments that receive a pure low-speed lin_x command."""
-
-    rel_low_speed_lin_y_envs: float = 0.0
-    """Fraction of environments that receive a pure low-speed lin_y command."""
-
-    rel_low_speed_ang_z_envs: float = 0.0
-    """Fraction of environments that receive a pure low-speed ang_z command."""
-
-    low_speed_lin_x_range: tuple[float, float] = (0.02, 0.25)
-    """Unsigned magnitude range [min, max] for low-speed lin_x sampling."""
-
-    low_speed_lin_y_range: tuple[float, float] = (0.02, 0.25)
-    """Unsigned magnitude range [min, max] for low-speed lin_y sampling."""
-
-    low_speed_ang_z_range: tuple[float, float] = (0.02, 0.25)
-    """Unsigned magnitude range [min, max] for low-speed ang_z sampling."""
 
 
 class DiscreteCommandController(CommandTerm):
