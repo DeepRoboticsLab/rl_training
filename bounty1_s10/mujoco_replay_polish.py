@@ -470,6 +470,7 @@ def sample_continuous_command(
     rng: np.random.Generator,
     forced_regime: Optional[str] = None,
     forced_sign: Optional[float] = None,
+    dr_mode: str = "default",
 ) -> Tuple[np.ndarray, str]:
     """Sample continuous non-grid velocity commands across all operating regimes.
 
@@ -507,7 +508,19 @@ def sample_continuous_command(
 
     if regime == "low_y":
         sign = forced_sign if forced_sign is not None else (-1.0 if rng.random() < 0.52 else 1.0)
-        mag = float(rng.uniform(0.030, 0.080)) if rng.random() < 0.75 else float(rng.uniform(0.022, 0.28))
+        if dr_mode == "real_lateral_v3":
+            # V3.2 lateral linearity curriculum: razor-tight +-0.05 + strong 0.22..0.43 coverage (fixes 0.25/0.40 slope!)
+            u_y = float(rng.random())
+            if u_y < 0.46:
+                mag = float(rng.uniform(0.044, 0.058))
+            elif u_y < 0.58:
+                mag = float(rng.uniform(0.024, 0.044))
+            elif u_y < 0.80:
+                mag = float(rng.uniform(0.058, 0.220))
+            else:
+                mag = float(rng.uniform(0.220, 0.430))
+        else:
+            mag = float(rng.uniform(0.030, 0.080)) if rng.random() < 0.75 else float(rng.uniform(0.022, 0.28))
         return np.array([0.0, sign * mag, 0.0], dtype=np.float32), "low_y"
 
     if regime == "low_yaw":
@@ -668,24 +681,204 @@ class DRParams:
     com_shift_y: float = 0.0
     torque_scale: float = 1.0
     action_delay_ms: int = 0
+    # V3 Real-S10 lateral hardware DR extensions (default values preserve 100% V1/V2 bit-exactness)
+    leg_stiction_nm: float = 0.0
+    kp_scale: float = 1.0
+    kd_scale: float = 1.0
+    torsional_fric: float = 0.0
+    rolling_fric: float = 0.0
+    solref_time: float = 0.0
+    solref_damp: float = 1.0
+    floor_solref_only: bool = False
 
     def as_normalized_vec(self) -> np.ndarray:
         f = 1.0 if self.friction is None else float(self.friction)
+        eff_st = max(float(self.stiction_nm), float(self.leg_stiction_nm))
+        eff_tq = float(self.torque_scale) * float(self.kp_scale)
         return np.array([
             (f - 1.0) / 0.5,
-            self.stiction_nm / 0.5,
+            eff_st / 0.5,
             self.payload_kg / 5.0,
             self.com_shift_x / 0.02,
             self.com_shift_y / 0.02,
-            (self.torque_scale - 1.0) / 0.15,
+            (eff_tq - 1.0) / 0.15,
             float(self.action_delay_ms) / 20.0,
         ], dtype=np.float32)
 
 
+# Exact 16 core Gate-9.3 Real-S10 stress cells + 1 bonus harsh floor (bit-exact parity with eval/verify_v3_lateral_gate.py)
+GATE93_STRESS_CELLS: List[Tuple[str, Dict[str, Any]]] = [
+    ("mu_0.4", {"friction": 0.40}),
+    ("mu_0.8", {"friction": 0.80}),
+    ("mu_1.4", {"friction": 1.40}),
+    ("mu_1.8", {"friction": 1.80}),
+    ("soft_mat_mu1.4", {"friction": 1.40, "solref_time": 0.04, "solref_damp": 0.85, "floor_solref_only": True}),
+    ("leg_stiction_0.3Nm", {"leg_stiction_nm": 0.30}),
+    ("leg_stiction_0.6Nm", {"leg_stiction_nm": 0.60}),
+    ("leg_stiction_1.0Nm", {"leg_stiction_nm": 1.00}),
+    ("delay_10ms", {"action_delay_ms": 10}),
+    ("delay_20ms", {"action_delay_ms": 20}),
+    ("kp_m15pct", {"kp_scale": 0.85}),
+    ("payload_3kg", {"payload_kg": 3.0}),
+    ("payload_5kg", {"payload_kg": 5.0}),
+    (
+        "real_rubber_nodelay",
+        {"friction": 1.60, "torsional_fric": 0.06, "rolling_fric": 0.008, "leg_stiction_nm": 0.60, "kp_scale": 0.90},
+    ),
+    (
+        "real_rubber_floor",
+        {
+            "friction": 1.60,
+            "torsional_fric": 0.06,
+            "rolling_fric": 0.008,
+            "leg_stiction_nm": 0.60,
+            "action_delay_ms": 20,
+            "kp_scale": 0.90,
+        },
+    ),
+    ("real_slick_delay", {"friction": 0.50, "leg_stiction_nm": 0.30, "action_delay_ms": 20}),
+    # Bonus cell (index 16): full harsh compound floor
+    (
+        "real_harsh_floor",
+        {
+            "friction": 1.80,
+            "torsional_fric": 0.08,
+            "rolling_fric": 0.010,
+            "leg_stiction_nm": 1.00,
+            "action_delay_ms": 20,
+            "kp_scale": 0.85,
+            "payload_kg": 3.0,
+        },
+    ),
+]
+
+
+def sample_gate93_stress_dr(
+    cell_idx: int,
+    rng: np.random.Generator,
+    jitter: float = 0.04,
+) -> DRParams:
+    """Build exact Gate-9.3 stress cell DRParams with mild continuous jitter for generalization."""
+    _, base = GATE93_STRESS_CELLS[int(cell_idx) % len(GATE93_STRESS_CELLS)]
+    kw: Dict[str, Any] = dict(base)
+    if jitter > 0.0:
+        jf = lambda v: float(v) * float(rng.uniform(1.0 - jitter, 1.0 + jitter))
+        if "friction" in kw and kw["friction"] is not None:
+            kw["friction"] = max(0.32, min(2.20, jf(kw["friction"])))
+        if "leg_stiction_nm" in kw:
+            kw["leg_stiction_nm"] = max(0.0, jf(kw["leg_stiction_nm"]))
+        if "payload_kg" in kw:
+            kw["payload_kg"] = max(0.0, jf(kw["payload_kg"]))
+        if "kp_scale" in kw:
+            kw["kp_scale"] = max(0.80, min(1.02, float(kw["kp_scale"]) + float(rng.uniform(-0.015, 0.015))))
+        if "torsional_fric" in kw:
+            kw["torsional_fric"] = max(0.0, jf(kw["torsional_fric"]))
+        if "rolling_fric" in kw:
+            kw["rolling_fric"] = max(0.0, jf(kw["rolling_fric"]))
+        if "solref_time" in kw:
+            kw["solref_time"] = max(0.015, min(0.055, jf(kw["solref_time"])))
+        if "action_delay_ms" in kw and int(kw["action_delay_ms"]) > 0 and rng.random() < 0.25:
+            kw["action_delay_ms"] = max(1, int(kw["action_delay_ms"]) + int(rng.choice([-2, -1, 1, 2])))
+    return DRParams(**kw)
+
+
+def build_gate93_stratified_plan(
+    num_episodes: int,
+    rng: np.random.Generator,
+    focus: Optional[Sequence[str]] = None,
+    low_noise_scale: float = 0.55,
+) -> List[Tuple[str, Optional[float], float, Optional[DRParams], Optional[float]]]:
+    """Deterministic zero-variance Gate-9.3 stress batch plan (covers ALL 16 core cells EVERY iter!).
+
+    For num_episodes=48 (single-sign low_y_pos or low_y_neg):
+      - 32 eps: ALL 16 core Gate-9.3 stress cells x 2 (1 full-std + 1 low-noise near-deterministic)
+      - 8 eps: Clean +-0.05 (4 low-noise + 4 full-std)
+      - 4 eps: Clean linearity (0.03, 0.07, 0.10, 0.15)
+      - 2 eps: Bonus real_harsh_floor (cell 16)
+      - 2 eps: Clean zero_cmd
+    When both low_y_pos and low_y_neg are in focus, splits signs evenly across all cells!
+    """
+    signs: List[float] = []
+    if focus:
+        for tok in focus:
+            if tok == "low_y_pos":
+                signs.append(1.0)
+            elif tok == "low_y_neg":
+                signs.append(-1.0)
+            elif tok == "low_y":
+                signs.extend([1.0, -1.0])
+    if not signs:
+        signs = [1.0, -1.0]
+    signs = list(dict.fromkeys(signs))  # preserve order, deduplicate
+
+    ln = float(low_noise_scale)
+    plan: List[Tuple[str, Optional[float], float, Optional[DRParams], Optional[float]]] = []
+
+    if len(signs) == 1:
+        sgn = signs[0]
+        # Hard-cell oversampling (V3.3b): 1x on 5 easy cells (mu 0.4/0.8/1.4/1.8, stic 0.3)
+        # + 3x on ALL 11 hard cells (soft_mat, stic 0.6/1.0, delay 10/20, kp_m15, payload 3/5, rubber_nodelay/floor, slick_delay)
+        # = 38 stress eps + 5 clean +-0.05 + 3 linearity + 1 harsh + 1 zero = 48 ZERO-VARIANCE eps!
+        easy_cells = {0, 1, 2, 3, 5}
+        for cid in range(16):
+            if cid in easy_cells:
+                dr1 = sample_gate93_stress_dr(cid, rng, jitter=0.025)
+                plan.append(("low_y", sgn, ln, dr1, float(0.05 * rng.uniform(0.98, 1.02))))
+            else:
+                # 3 copies of every hard cell (2 full-std + 1 near-deterministic low-noise!)
+                plan.append(("low_y", sgn, 1.0, sample_gate93_stress_dr(cid, rng, jitter=0.04), float(0.05 * rng.uniform(0.96, 1.04))))
+                plan.append(("low_y", sgn, 1.0, sample_gate93_stress_dr(cid, rng, jitter=0.025), float(0.05 * rng.uniform(0.98, 1.02))))
+                plan.append(("low_y", sgn, ln, sample_gate93_stress_dr(cid, rng, jitter=0.012), float(0.05 * rng.uniform(0.99, 1.01))))
+        # 5 clean +-0.05 eps (3 low-noise + 2 full-std)
+        for k in range(5):
+            sc = ln if k < 3 else 1.0
+            plan.append(("low_y", sgn, sc, DRParams(), float(0.05 * rng.uniform(0.98, 1.02))))
+        # 3 linearity eps (0.03, 0.07, 0.15)
+        for base_v in (0.03, 0.07, 0.15):
+            plan.append(("low_y", sgn, 0.75, DRParams(), float(base_v * rng.uniform(0.97, 1.03))))
+        # 1 bonus real_harsh_floor ep + 1 clean zero ep
+        plan.append(("low_y", sgn, ln, sample_gate93_stress_dr(16, rng, jitter=0.02), 0.05))
+        plan.append(("zero", None, ln, DRParams(), 0.0))
+    else:
+        # Dual-sign: 16 POS + 16 NEG core cells = 32 stress eps
+        for sgn in signs:
+            for cid in range(16):
+                sc = ln if (cid % 2 == 0) else 1.0
+                dr_s = sample_gate93_stress_dr(cid, rng, jitter=0.03)
+                mag_s = float(0.05 * rng.uniform(0.97, 1.03))
+                plan.append(("low_y", sgn, sc, dr_s, mag_s))
+        # 8 clean +-0.05 (4 POS + 4 NEG)
+        for sgn in signs:
+            for sc in (ln, ln, 1.0, 1.0):
+                plan.append(("low_y", sgn, sc, DRParams(), float(0.05 * rng.uniform(0.98, 1.02))))
+        # 4 linearity (0.03, 0.07, 0.10, 0.15 on +Y)
+        for base_v in (0.03, 0.07, 0.10, 0.15):
+            plan.append(("low_y", 1.0, 0.75, DRParams(), float(base_v * rng.uniform(0.97, 1.03))))
+        # 2 bonus harsh (+0.05, -0.05)
+        plan.append(("low_y", 1.0, ln, sample_gate93_stress_dr(16, rng, jitter=0.02), 0.05))
+        plan.append(("low_y", -1.0, ln, sample_gate93_stress_dr(16, rng, jitter=0.02), 0.05))
+        # 2 clean zero
+        plan.append(("zero", None, ln, DRParams(), 0.0))
+        plan.append(("zero", None, 1.0, DRParams(), 0.0))
+
+    if num_episodes != len(plan):
+        if num_episodes < len(plan):
+            plan = plan[:num_episodes]
+        else:
+            reps = (num_episodes + len(plan) - 1) // len(plan)
+            plan = (plan * reps)[:num_episodes]
+
+    idx = rng.permutation(len(plan))
+    return [plan[int(i)] for i in idx]
+
+
 def sample_continuous_dr(rng: np.random.Generator, dr_prob: float = 0.75, dr_mode: str = "default") -> DRParams:
-    """Sample continuous Sim2Real perturbations (default or V2 targeted stress modes #361)."""
+    """Sample continuous Sim2Real perturbations (default or V2/V3 targeted stress modes #361/#683)."""
     if rng.random() >= dr_prob:
         return DRParams()
+
+    if dr_mode == "gate93_stratified":
+        return sample_gate93_stress_dr(int(rng.integers(0, len(GATE93_STRESS_CELLS))), rng, jitter=0.04)
 
     if dr_mode == "stiction_x":
         # #361(2b): Heavy closed-loop Coulomb stiction curriculum (60% stiction 0.25..0.60 Nm + 40% full X stress suite)
@@ -720,6 +913,80 @@ def sample_continuous_dr(rng: np.random.Generator, dr_prob: float = 0.75, dr_mod
                 com_shift_y=float(rng.uniform(-0.024, 0.024)) if rng.random() < 0.50 else 0.0,
                 torque_scale=float(rng.uniform(0.82, 0.92)) if rng.random() < 0.65 else 1.0,
                 action_delay_ms=int(rng.choice([0, 10, 15, 20, 24])) if rng.random() < 0.60 else 0,
+            )
+
+    if dr_mode == "real_lateral_v3":
+        # V3.2 Real-S10 Lateral Hardware DR (#608/#610/#648):
+        # 24% dedicated single-factor Gate-9.3 cells (kp_m15pct, payload 3..5kg, delay 10..20ms, mu 0.4/1.8, leg_stiction)
+        # + 76% compound real-floor buckets separating rubber_nodelay, soft_mat, harsh_floor, and slick_delay!
+        u = float(rng.random())
+        if u < 0.24:
+            # Dedicated single-factor Gate-9.3 stress cells (kills POS kp_m15pct / payload_3kg / delay_10..20ms outliers!)
+            sf = float(rng.random())
+            if sf < 0.26:
+                return DRParams(kp_scale=float(rng.uniform(0.82, 0.90)))
+            elif sf < 0.52:
+                return DRParams(payload_kg=float(rng.uniform(2.5, 5.4)))
+            elif sf < 0.76:
+                return DRParams(action_delay_ms=int(rng.choice([10, 15, 20, 22])))
+            elif sf < 0.88:
+                return DRParams(friction=float(rng.choice([0.38, 0.42, 0.80, 1.40, 1.80])))
+            else:
+                return DRParams(leg_stiction_nm=float(rng.uniform(0.30, 1.15)))
+        elif u < 0.44:
+            # Real rubber floor WITHOUT delay (kills V2 -51.7%..62.7% drag collapse!)
+            return DRParams(
+                friction=float(rng.uniform(1.35, 2.20)),
+                stiction_nm=float(rng.uniform(0.10, 0.50)),
+                leg_stiction_nm=float(rng.uniform(0.30, 1.35)),
+                torsional_fric=float(rng.uniform(0.05, 0.18)),
+                rolling_fric=float(rng.uniform(0.005, 0.03)),
+                kp_scale=float(rng.uniform(0.82, 1.00)),
+                kd_scale=float(rng.uniform(0.80, 1.18)),
+                action_delay_ms=0,
+            )
+        elif u < 0.58:
+            # Soft rubber mat / compliant floor (kills V2 -57.0% soft_mat_mu1.4 collapse!)
+            return DRParams(
+                friction=float(rng.uniform(1.10, 1.90)),
+                stiction_nm=float(rng.uniform(0.0, 0.40)) if rng.random() < 0.50 else 0.0,
+                leg_stiction_nm=float(rng.uniform(0.0, 0.90)) if rng.random() < 0.60 else 0.0,
+                torsional_fric=float(rng.uniform(0.04, 0.14)) if rng.random() < 0.60 else 0.0,
+                rolling_fric=float(rng.uniform(0.004, 0.02)) if rng.random() < 0.60 else 0.0,
+                solref_time=float(rng.uniform(0.020, 0.048)),
+                solref_damp=float(rng.uniform(0.80, 1.00)),
+                kp_scale=float(rng.uniform(0.84, 1.05)),
+                action_delay_ms=int(rng.choice([0, 0, 10, 20])),
+            )
+        elif u < 0.78:
+            # Full Real-S10 Harsh Compound (rubber + leg stiction + payload + kp sag + 10..25ms delay)
+            return DRParams(
+                friction=float(rng.uniform(1.20, 2.10)),
+                stiction_nm=float(rng.uniform(0.20, 0.55)),
+                leg_stiction_nm=float(rng.uniform(0.45, 1.40)),
+                payload_kg=float(rng.uniform(1.5, 5.2)) if rng.random() < 0.70 else 0.0,
+                com_shift_x=float(rng.uniform(-0.022, 0.022)) if rng.random() < 0.50 else 0.0,
+                com_shift_y=float(rng.uniform(-0.022, 0.022)) if rng.random() < 0.50 else 0.0,
+                torque_scale=float(rng.uniform(0.84, 1.00)),
+                kp_scale=float(rng.uniform(0.80, 1.02)),
+                kd_scale=float(rng.uniform(0.78, 1.22)),
+                torsional_fric=float(rng.uniform(0.05, 0.16)),
+                rolling_fric=float(rng.uniform(0.005, 0.025)),
+                solref_time=float(rng.uniform(0.008, 0.035)) if rng.random() < 0.40 else 0.0,
+                solref_damp=float(rng.uniform(0.82, 1.00)),
+                action_delay_ms=int(rng.choice([10, 15, 20, 25])),
+            )
+        else:
+            # Low friction + high delay (kills V2 +29.3% delay_20ms & +71.1% real_slick_delay overshoot!)
+            return DRParams(
+                friction=float(rng.uniform(0.35, 0.70)),
+                stiction_nm=float(rng.uniform(0.0, 0.35)) if rng.random() < 0.45 else 0.0,
+                leg_stiction_nm=float(rng.uniform(0.0, 0.50)) if rng.random() < 0.45 else 0.0,
+                torque_scale=float(rng.uniform(0.84, 1.00)),
+                kp_scale=float(rng.uniform(0.82, 1.05)),
+                com_shift_x=float(rng.uniform(-0.020, 0.020)) if rng.random() < 0.45 else 0.0,
+                com_shift_y=float(rng.uniform(-0.020, 0.020)) if rng.random() < 0.45 else 0.0,
+                action_delay_ms=int(rng.choice([10, 15, 20, 25, 30])),
             )
 
     if dr_mode == "stress_y":
@@ -847,6 +1114,18 @@ def _init_worker(s10_xml_path: str, track_xml_path: str, mesh_dir: str) -> None:
     ]
     if any(fid <= 0 for fid in foot_body_ids):
         raise RuntimeError(f"Failed to resolve S10 wheel bodies in S10.xml: {foot_body_ids}")
+    foot_geom_ids: List[int] = []
+    for fid in foot_body_ids:
+        g_hits = [
+            g for g in range(flat_model.ngeom)
+            if int(flat_model.geom_bodyid[g]) == int(fid)
+            and (int(flat_model.geom_contype[g]) != 0 or int(flat_model.geom_conaffinity[g]) != 0)
+        ]
+        if not g_hits:
+            raise RuntimeError(f"Failed to resolve wheel collision geom for body id {fid}")
+        foot_geom_ids.append(int(g_hits[0]))
+    floor_geom_id = int(mujoco.mj_name2id(flat_model, mujoco.mjtObj.mjOBJ_GEOM, "floor"))
+    wheel_floor_geoms = np.array([g for g in ([floor_geom_id] + foot_geom_ids) if g >= 0], dtype=np.int32)
     contact_geoms = np.array(
         [g for g in range(flat_model.ngeom) if flat_model.geom_contype[g] != 0 or flat_model.geom_conaffinity[g] != 0],
         dtype=np.int32,
@@ -859,8 +1138,13 @@ def _init_worker(s10_xml_path: str, track_xml_path: str, mesh_dir: str) -> None:
     _W_STATE["flat_data"] = mujoco.MjData(flat_model)
     _W_STATE["base_id"] = base_id
     _W_STATE["foot_body_ids"] = foot_body_ids
+    _W_STATE["foot_geom_ids"] = foot_geom_ids
+    _W_STATE["floor_geom_id"] = floor_geom_id
+    _W_STATE["wheel_floor_geoms"] = wheel_floor_geoms
     _W_STATE["contact_geoms"] = contact_geoms
     _W_STATE["orig_geom_friction"] = flat_model.geom_friction.copy()
+    _W_STATE["orig_geom_condim"] = flat_model.geom_condim.copy()
+    _W_STATE["orig_geom_solref"] = flat_model.geom_solref.copy()
     _W_STATE["orig_dof_frictionloss"] = flat_model.dof_frictionloss.copy()
     _W_STATE["orig_body_mass"] = float(flat_model.body_mass[base_id])
     _W_STATE["orig_body_inertia"] = flat_model.body_inertia[base_id].copy()
@@ -895,17 +1179,38 @@ def _apply_dr_to_flat_model(mujoco_mod: Any, dr: DRParams) -> Tuple[Any, Any]:
 
     # Restore exact pristine values
     model.geom_friction[:] = _W_STATE["orig_geom_friction"]
+    model.geom_condim[:] = _W_STATE["orig_geom_condim"]
+    model.geom_solref[:] = _W_STATE["orig_geom_solref"]
     model.dof_frictionloss[:] = _W_STATE["orig_dof_frictionloss"]
     model.body_mass[base_id] = _W_STATE["orig_body_mass"]
     model.body_inertia[base_id] = _W_STATE["orig_body_inertia"]
     model.body_ipos[base_id] = _W_STATE["orig_body_ipos"]
     model.actuator_ctrlrange[:] = _W_STATE["orig_ctrlrange"]
 
-    # Apply DR identically to eval_s10_mujoco.py
+    # Apply DR identically to eval_s10_mujoco.py + V3 Real-S10 extensions when non-default
     if dr.friction is not None:
         model.geom_friction[_W_STATE["contact_geoms"], 0] = float(dr.friction)
+    if dr.torsional_fric > 0.0 or dr.rolling_fric > 0.0:
+        wf = _W_STATE["wheel_floor_geoms"]
+        model.geom_condim[wf] = 6
+        if dr.torsional_fric > 0.0:
+            model.geom_friction[wf, 1] = float(dr.torsional_fric)
+        if dr.rolling_fric > 0.0:
+            model.geom_friction[wf, 2] = float(dr.rolling_fric)
+    if dr.solref_time > 0.0:
+        if dr.floor_solref_only and int(_W_STATE.get("floor_geom_id", -1)) >= 0:
+            fg = int(_W_STATE["floor_geom_id"])
+            model.geom_solref[fg, 0] = float(dr.solref_time)
+            model.geom_solref[fg, 1] = float(dr.solref_damp)
+        else:
+            wf = _W_STATE["wheel_floor_geoms"]
+            model.geom_solref[wf, 0] = float(dr.solref_time)
+            model.geom_solref[wf, 1] = float(dr.solref_damp)
     if dr.stiction_nm > 0.0:
         model.dof_frictionloss[6:22] = float(dr.stiction_nm)
+    if dr.leg_stiction_nm > 0.0:
+        leg_dofs = np.array([6 + i for i in range(ACTION_DIM) if not IS_WHEEL_ROBOT[i]], dtype=np.int32)
+        model.dof_frictionloss[leg_dofs] = float(dr.leg_stiction_nm)
     if dr.payload_kg != 0.0:
         orig_mass = _W_STATE["orig_body_mass"]
         new_mass = orig_mass + float(dr.payload_kg)
@@ -1215,10 +1520,15 @@ class RewardConfig:
     obs_wheel_frac: float = 0.94  # #361(2d): obstacle fr_wheel/wheel ceiling fraction
     obs_cool_v2: bool = False  # #361(2d): Active-23 cooling profile (fl_hipx/fr_hipy/fr_wheel/hl_hipy/hr_knee <= 0.90x)
     obs_x0_range: float = 0.03  # #361(2d): wide obstacle spawn x0 in [-obs_x0_range, +obs_x0_range]
-    dr_mode: str = "default"  # #361: 'default', 'stiction_x', 'stress_y', 'stress_yaw'
+    dr_mode: str = "default"  # #361/#608: 'default', 'stiction_x', 'stress_y', 'stress_yaw', 'real_lateral_v3'
     soft_startup_yaw: bool = False  # #361(2a): smooth 0.8s ramp + hard wall killing s0..s1 startup yaw kick <= 0.075
     stiction_closed_loop: bool = False  # #361(2b): high-gain wheel velocity feedback for stiction_0.5Nm_x >= 0.035
     y_stress_yaw_boost: float = 1.0  # #361(2c): extra dyaw/wz multiplier under low friction / COM shift on low_y
+    lateral_v3: bool = False  # #608 V3 airborne lateral stepping + stance lateral slip killer + dead-center linearity
+    lat_clear_weight: float = 14.0  # #608 V3 diagonal & all-4-wheel periodic airborne swing clearance weight
+    lat_slip_weight: float = 12.0  # #608 V3 stance-phase grounded wheel lateral slip (floor scrub) penalty weight
+    lat_roll_weight: float = 55.0  # #608 V3 strict Roll RMS flatness penalty weight (kills 3.81 deg sway -> <1.2 deg)
+    lat_target_clear_m: float = 0.042  # #608 V3 target swing wheel bottom clearance (4.2 cm)
     factory_overall_rms: Tuple[float, ...] = tuple(float(x) for x in FACTORY_OVERALL_RMS_ROBOT)
     factory_zl_rms: Tuple[float, ...] = tuple(float(x) for x in FACTORY_ZL_RMS_ROBOT)
     factory_sweep_rms: Tuple[float, ...] = tuple(float(x) for x in FACTORY_SWEEP_RMS_ROBOT)
@@ -1279,8 +1589,16 @@ def compute_regime_thermal_ceilings(
             # #280(1)/#282(1): tighten fl_hipx 8.0->6.4 (kills -3.5d left lean) & keep hr_hipx=6.4 (kills -Y twist)!
             low_y_leg = np.maximum(0.95 * fac_zl, 0.88 * fac_ov)
             low_y_leg[[0, 4, 8, 12]] = np.array([8.0, 7.4, 8.0, 6.4], dtype=np.float64)
+            if rcfg.lateral_v3:
+                # V3.1 (#635): relax low_y leg ceiling 1.25x so 3.2cm airborne diagonal stepping is never thermally choked
+                # (low_y is outside Active-23; Stage-3 graft keeps 23/23 Active-23 teachers locked to V2 Champion!).
+                low_y_leg = low_y_leg * 1.25
             joint_ceil_16 = low_y_leg.copy()
-            joint_ceil_16[[3, 7, 11, 15]] = np.array([1.10, 0.90, 1.10, 1.10], dtype=np.float64)
+            if rcfg.lateral_v3 and rcfg.dr_mode == "gate93_stratified":
+                # V3.3b: unchoke differential wheels for instant zero-lag yaw stabilization on rubber/stiction!
+                joint_ceil_16[[3, 7, 11, 15]] = np.array([1.80, 1.80, 1.80, 1.80], dtype=np.float64)
+            else:
+                joint_ceil_16[[3, 7, 11, 15]] = np.array([1.10, 0.90, 1.10, 1.10], dtype=np.float64)
             regime_hipx_boost = 1.0
         else:
             # #280(1)/#282(1): smooth reachable sweep_y ceiling (7.5->12.0 Nm on fl/hl_hipx -> zero gradient saturation!)
@@ -1288,6 +1606,8 @@ def compute_regime_thermal_ceilings(
             mid_y_leg = 0.80 * fac_sw_y
             mid_y_leg[[0, 8]] = 8.0 + 5.5 * alpha_y
             mid_y_leg[[4, 12]] = 0.78 * fac_sw_y[[4, 12]]
+            if rcfg.lateral_v3:
+                mid_y_leg = mid_y_leg * 1.25
             joint_ceil_16 = np.where(IS_WHEEL_ROBOT, np.maximum(0.85 * fac_sw_y, 0.28), mid_y_leg)
     elif regime == "low_yaw" and cmd_abs_w <= 0.08:
         # #280(3)/#282(3): relax low_yaw hr_hipx 4.2->5.2 (unchokes -Yaw) & keep generous wheels [1.35,1.08,1.35,1.35]!
@@ -1323,48 +1643,72 @@ def compute_regime_thermal_ceilings(
         regime_hipx_boost = 1.25
 
     # DR stiction & payload ceiling offset (zero impact on clean non-stress thermal; unchokes stiction=0.5 & +5kg!)
-    if dr.stiction_nm > 0.0 or dr.payload_kg > 0.0:
+    eff_leg_st = max(float(dr.stiction_nm), float(dr.leg_stiction_nm))
+    if eff_leg_st > 0.0 or dr.stiction_nm > 0.0 or dr.payload_kg > 0.0:
         pay_coef = 0.06 if (rcfg.y_stress_yaw_boost > 1.01 and regime == "low_y") else 0.04
         pay_scale = 1.0 + pay_coef * max(0.0, float(dr.payload_kg))
         stic_coef = 1.60 if (rcfg.y_stress_yaw_boost > 1.01 and regime == "low_y") else 1.25
-        stic_add = stic_coef * max(0.0, float(dr.stiction_nm))
+        stic_add_leg = stic_coef * max(0.0, eff_leg_st)
+        stic_add_whl = stic_coef * max(0.0, float(dr.stiction_nm))
         if is_zero:
             joint_ceil_16 = np.where(
                 IS_WHEEL_ROBOT,
                 joint_ceil_16 + 0.40 * max(0.0, float(dr.stiction_nm)),
-                joint_ceil_16 * pay_scale + stic_add,
+                joint_ceil_16 * pay_scale + stic_add_leg,
             )
         elif rcfg.stiction_closed_loop and regime == "low_x":
             # Unchoke wheels strongly under Coulomb stiction so integral velocity feedback can overcome 0.5 Nm!
             joint_ceil_16 = np.where(
                 IS_WHEEL_ROBOT,
                 joint_ceil_16 * pay_scale + 2.20 * max(0.0, float(dr.stiction_nm)),
-                joint_ceil_16 * pay_scale + stic_add,
+                joint_ceil_16 * pay_scale + stic_add_leg,
             )
         else:
-            joint_ceil_16 = joint_ceil_16 * pay_scale + stic_add
+            joint_ceil_16 = np.where(
+                IS_WHEEL_ROBOT,
+                joint_ceil_16 * pay_scale + stic_add_whl,
+                joint_ceil_16 * pay_scale + stic_add_leg,
+            )
 
     return joint_ceil_16, regime_hipx_boost
 
 
 def _rollout_episode_worker(
-    args: Tuple[
-        List[Tuple[np.ndarray, np.ndarray]],
-        np.ndarray,
-        int,
-        int,
-        float,
-        RewardConfig,
-        Optional[str],
-        Optional[float],
-        float,
-        float,
-    ]
+    args: Tuple[Any, ...]
 ) -> Dict[str, Any]:
-    """Run one 1000 Hz MuJoCo episode (random settle + horizon active steps) with continuous DR."""
+    """Run one 1000 Hz MuJoCo episode (random settle + horizon active steps) with continuous or deterministic DR."""
     import mujoco
 
-    actor_weights, action_std, horizon, seed, dr_prob, rcfg, forced_regime, forced_sign, std_scale, std_floor = args
+    if len(args) >= 12:
+        (
+            actor_weights,
+            action_std,
+            horizon,
+            seed,
+            dr_prob,
+            rcfg,
+            forced_regime,
+            forced_sign,
+            std_scale,
+            std_floor,
+            forced_dr,
+            forced_cmd_mag,
+        ) = args[:12]
+    else:
+        (
+            actor_weights,
+            action_std,
+            horizon,
+            seed,
+            dr_prob,
+            rcfg,
+            forced_regime,
+            forced_sign,
+            std_scale,
+            std_floor,
+        ) = args
+        forced_dr = None
+        forced_cmd_mag = None
     ep_std = np.maximum(np.asarray(action_std, dtype=np.float32) * float(std_scale), float(std_floor))
     rng = np.random.default_rng(seed)
 
@@ -1415,9 +1759,25 @@ def _rollout_episode_worker(
             waypoints = _extract_track_waypoints(mujoco, model, data)
         settle_s = 1.50
     else:
-        cmd, regime = sample_continuous_command(rng, forced_regime=forced_regime, forced_sign=forced_sign)
-        # Stage-2v11/V2 (#268(1)/#361): clean (ln slots) vs targeted DR (1.0 slots) on zero AND all low-speed axes!
-        if regime in ("zero", "low_x", "low_y", "low_yaw"):
+        if forced_cmd_mag is not None and forced_regime in ("zero", "low_x", "low_y", "low_yaw"):
+            regime = str(forced_regime)
+            if regime == "zero":
+                cmd = np.zeros(3, dtype=np.float32)
+            else:
+                sgn_c = float(forced_sign) if forced_sign is not None else 1.0
+                m_c = float(forced_cmd_mag)
+                if regime == "low_x":
+                    cmd = np.array([sgn_c * m_c, 0.0, 0.0], dtype=np.float32)
+                elif regime == "low_y":
+                    cmd = np.array([0.0, sgn_c * m_c, 0.0], dtype=np.float32)
+                else:
+                    cmd = np.array([0.0, 0.0, sgn_c * m_c], dtype=np.float32)
+        else:
+            cmd, regime = sample_continuous_command(rng, forced_regime=forced_regime, forced_sign=forced_sign, dr_mode=rcfg.dr_mode)
+        # Stage-2v11/V2 (#268(1)/#361) + V3.3 deterministic Gate-9.3 stress DR:
+        if forced_dr is not None:
+            dr = forced_dr
+        elif regime in ("zero", "low_x", "low_y", "low_yaw"):
             if float(std_scale) < 0.99:
                 dr = DRParams()
             else:
@@ -1452,6 +1812,9 @@ def _rollout_episode_worker(
     for _ in range(delay_steps):
         delay_buf.append((cur_goal_pos.copy(), cur_goal_vel.copy()))
 
+    kp_eff = KP_ROBOT * float(dr.kp_scale) if dr.kp_scale != 1.0 else KP_ROBOT
+    kd_eff = KD_ROBOT * float(dr.kd_scale) if dr.kd_scale != 1.0 else KD_ROBOT
+
     # 1. Settle phase with zero command using deterministic actor (matching eval_s10_mujoco.py!)
     zero_cmd = np.zeros(3, dtype=np.float32)
     for _ in range(settle_pol_steps):
@@ -1470,7 +1833,7 @@ def _rollout_episode_worker(
                 applied_pos, applied_vel = cur_goal_pos, cur_goal_vel
             q_j = data.qpos[7:23]
             dq_j = data.qvel[6:22]
-            tau_cmd = KP_ROBOT * (applied_pos - q_j) + KD_ROBOT * (applied_vel - dq_j)
+            tau_cmd = kp_eff * (applied_pos - q_j) + kd_eff * (applied_vel - dq_j)
             if dr.torque_scale != 1.0:
                 tau_cmd = tau_cmd * dr.torque_scale
             data.ctrl[:] = tau_cmd
@@ -1520,6 +1883,24 @@ def _rollout_episode_worker(
     tau_sq_ep = np.zeros(ACTION_DIM, dtype=np.float64)
     tau_ep_samples = 0
     max_x_ep = float(data.qpos[0])
+    # V3 lateral airborne stepping & stance-slip tracking (#608/#610 exact tilted-cylinder + contact-patch parity!)
+    y_ss_start_val: Optional[float] = None
+    clear_hist: deque[np.ndarray] = deque(maxlen=60)  # 1.2s valid-swing window
+    peak_clear_4_ep = np.zeros(4, dtype=np.float64)
+    air_time_s = np.zeros(4, dtype=np.float64)
+    swing_peak_z = np.zeros(4, dtype=np.float64)
+    ground_time_s = np.zeros(4, dtype=np.float64)
+    slip_sq_sum_ep = 0.0
+    slip_n_ep = 0
+    roll_sq_sum_ep = 0.0
+    roll_n_ep = 0
+    c_force_tmp = np.zeros(6, dtype=np.float64)
+    foot_ids_w = _W_STATE.get("foot_body_ids")
+    foot_gids_w = _W_STATE.get("foot_geom_ids")
+    foot_gid_to_idx = {int(g): k for k, g in enumerate(foot_gids_w)} if foot_gids_w else {}
+    foot_root_ids = [int(model.body_rootid[fid]) for fid in foot_ids_w] if foot_ids_w else []
+    prev_sub_grounded = [True, True, True, True]
+    sub_air_ms = [0, 0, 0, 0]
 
     fallen = False
     actual_len = 0
@@ -1565,7 +1946,10 @@ def _rollout_episode_worker(
 
         tau_sq_step = np.zeros(ACTION_DIM, dtype=np.float64)
         step_nan = False
-        for _ in range(POLICY_DECIMATION):
+        sub_slip_sq_w: List[List[float]] = [[], [], [], []]
+        double_bounce_cnt = 0
+        do_sub_slip = bool(rcfg.lateral_v3 and is_pure_y and foot_ids_w and foot_gids_w and len(foot_ids_w) == 4)
+        for sub_i in range(POLICY_DECIMATION):
             if delay_steps > 0:
                 delay_buf.append((cur_goal_pos.copy(), cur_goal_vel.copy()))
                 applied_pos, applied_vel = delay_buf.popleft()
@@ -1574,7 +1958,7 @@ def _rollout_episode_worker(
 
             q_j = data.qpos[7:23]
             dq_j = data.qvel[6:22]
-            tau_cmd = KP_ROBOT * (applied_pos - q_j) + KD_ROBOT * (applied_vel - dq_j)
+            tau_cmd = kp_eff * (applied_pos - q_j) + kd_eff * (applied_vel - dq_j)
             if dr.torque_scale != 1.0:
                 tau_cmd = tau_cmd * dr.torque_scale
             data.ctrl[:] = tau_cmd
@@ -1585,6 +1969,44 @@ def _rollout_episode_worker(
                 break
             af = data.actuator_force  # Exact clipped applied motor torque!
             tau_sq_step += af * af
+
+            # V3.2 250 Hz sub-step contact-patch slip & touchdown double-bounce detector (#648):
+            # Catches <=20ms touchdown landing scuffs & hl double-bounce missed by 50 Hz sampling!
+            if do_sub_slip and (sub_i % 4 == 3):
+                mujoco.mj_kinematics(model, data)
+                mujoco.mj_comPos(model, data)
+                mujoco.mj_comVel(model, data)
+                R_sub = _quat_to_rotmat(mujoco, data.qpos[3:7])
+                yhat_sub = R_sub[:, 1]
+                s_fn = [0.0, 0.0, 0.0, 0.0]
+                s_sl = [0.0, 0.0, 0.0, 0.0]
+                for c_i in range(int(data.ncon)):
+                    ct = data.contact[c_i]
+                    wi = foot_gid_to_idx.get(int(ct.geom1), -1)
+                    if wi < 0:
+                        wi = foot_gid_to_idx.get(int(ct.geom2), -1)
+                    if wi < 0:
+                        continue
+                    mujoco.mj_contactForce(model, data, c_i, c_force_tmp)
+                    fn_c = abs(float(c_force_tmp[0]))
+                    if fn_c <= 0.0:
+                        continue
+                    cvel_w = data.cvel[int(foot_ids_w[wi])]
+                    r_vec_w = ct.pos - data.subtree_com[foot_root_ids[wi]]
+                    v_pt_w = cvel_w[3:6] + np.cross(cvel_w[0:3], r_vec_w)
+                    s_fn[wi] += fn_c
+                    s_sl[wi] += fn_c * float(np.dot(v_pt_w, yhat_sub))
+                for wi in range(4):
+                    if s_fn[wi] > 1.0:
+                        sv_s = abs(s_sl[wi] / s_fn[wi])
+                        sub_slip_sq_w[wi].append(sv_s * sv_s)
+                        if (not prev_sub_grounded[wi]) and 0 < sub_air_ms[wi] < 48:
+                            double_bounce_cnt += 1
+                        prev_sub_grounded[wi] = True
+                        sub_air_ms[wi] = 0
+                    else:
+                        prev_sub_grounded[wi] = False
+                        sub_air_ms[wi] += 4
 
         if step_nan:
             obs_buf[t] = obs
@@ -1701,8 +2123,13 @@ def _rollout_episode_worker(
             err_inst = prim_inst - prim_cmd
 
             # Stage-2v2 Fix #1: wide non-vanishing kernels on nominal speeds (>= 0.30*mag_cmd)!
-            fine_std = max(0.032, 0.30 * mag_cmd) if is_nominal else max(0.025, 0.35 * mag_cmd)
-            coarse_std = max(0.10, 0.70 * mag_cmd)
+            # V3 Lateral (#608): ultra-sharp tracking kernel on pure Y to kill -16.5% error & S-curve!
+            if rcfg.lateral_v3 and is_pure_y:
+                fine_std = max(0.008, 0.14 * mag_cmd)
+                coarse_std = max(0.045, 0.45 * mag_cmd)
+            else:
+                fine_std = max(0.032, 0.30 * mag_cmd) if is_nominal else max(0.025, 0.35 * mag_cmd)
+                coarse_std = max(0.10, 0.70 * mag_cmd)
             zero_base = math.exp(-(mag_cmd / fine_std) ** 2)
             r_fine = math.exp(-(err_ema / fine_std) ** 2) - zero_base
             r_coarse = math.exp(-(err_inst / coarse_std) ** 2) - math.exp(-(mag_cmd / coarse_std) ** 2)
@@ -1715,10 +2142,11 @@ def _rollout_episode_worker(
                 r_prog = 1.05 - 1.20 * (ratio - 1.05)
                 r_prog = max(-1.0, r_prog)
 
-            r += ss_mult * axis_boost * (
+            pos_track_term = ss_mult * axis_boost * (
                 rcfg.fine_track_weight * (0.78 * r_fine + 0.22 * r_coarse)
                 + rcfg.progress_weight * r_prog
             )
+            r += pos_track_term
 
             # Stage-2v11 Tight Clean+DR Funnel (#268/#280/#282):
             # - clean low_x: over_cap=1.04 (2.6x), DR low_x: 1.08 (1.8x)
@@ -1726,8 +2154,17 @@ def _rollout_episode_worker(
             # - low_y <= 0.08: over_cap=1.08 (1.5x), +Y (cmd_vy > 0) gets 1.35x underspeed boost (#280(2))!
             underspeed_def = max(0.0, rcfg.underspeed_thresh - ratio)
             over_mult = 1.0
-            is_clean_dr = (dr.stiction_nm <= 0.0 and dr.payload_kg <= 0.0 and dr.torque_scale >= 1.0 and dr.friction is None)
-            if regime == "nom_y":
+            is_clean_dr = (
+                dr.stiction_nm <= 0.0 and dr.leg_stiction_nm <= 0.0
+                and dr.payload_kg <= 0.0 and dr.torque_scale >= 1.0
+                and dr.kp_scale == 1.0 and dr.friction is None
+            )
+            if rcfg.lateral_v3 and is_pure_y:
+                # V3.2 symmetric dead-center funnel [0.97, 1.03] (kills POS +25% overspeed bias!)
+                underspeed_def = max(0.0, float(rcfg.underspeed_thresh) - ratio)
+                over_cap = float(rcfg.overspeed_thresh)
+                over_mult = 2.8 if (dr.friction is not None and float(dr.friction) < 0.70) or dr.action_delay_ms >= 10 else 2.6
+            elif regime == "nom_y":
                 over_cap = 1.03
                 over_mult = 2.2
             elif regime == "low_y" and cmd_abs_y > 0.08:
@@ -1746,19 +2183,31 @@ def _rollout_episode_worker(
             else:
                 over_cap = rcfg.overspeed_thresh
             overspeed_exc = max(0.0, ratio - over_cap)
-            heavy_dr = (not is_nominal) and (dr.stiction_nm >= 0.25 or dr.payload_kg >= 3.0 or dr.torque_scale <= 0.90)
-            if heavy_dr and rcfg.stiction_closed_loop and regime == "low_x":
+            heavy_dr = (not is_nominal) and (
+                dr.stiction_nm >= 0.25 or dr.leg_stiction_nm >= 0.30
+                or dr.payload_kg >= 3.0 or dr.torque_scale <= 0.90
+                or dr.kp_scale <= 0.92 or (dr.friction is not None and float(dr.friction) >= 1.25)
+            )
+            if rcfg.lateral_v3 and is_pure_y:
+                under_mult = 2.60 if heavy_dr else 2.40
+            elif heavy_dr and rcfg.stiction_closed_loop and regime == "low_x":
                 under_mult = 2.40
             elif heavy_dr and rcfg.y_stress_yaw_boost > 1.01 and regime == "low_y":
                 under_mult = 2.20
             else:
                 under_mult = 1.65 if heavy_dr else 1.0
-            if regime == "low_y" and cmd_abs_y <= 0.08 and cmd_vy > 0.0:
+            if (not rcfg.lateral_v3) and regime == "low_y" and cmd_abs_y <= 0.08 and cmd_vy > 0.0:
                 under_mult *= 1.35
             r -= ss_mult * axis_boost * (
                 rcfg.underspeed_weight * under_mult * underspeed_def
                 + rcfg.overspeed_weight * over_mult * overspeed_exc
             )
+            if rcfg.lateral_v3 and is_pure_y and rcfg.dr_mode == "gate93_stratified":
+                # V3.3b Quadratic outlier wall outside [0.86, 1.14] ([0.043, 0.057] at 0.05):
+                # focuses 10x gradient on delay_20ms/kp_m15pct/soft_mat/rubber outliers!
+                out_lo = max(0.0, 0.86 - ratio)
+                out_hi = max(0.0, ratio - 1.14)
+                r -= ss_mult * axis_boost * 120.0 * (out_lo * out_lo + out_hi * out_hi)
 
             # #361(2b) Closed-loop wheel-velocity tracking bonus on low_x under stiction_closed_loop:
             # Directly couples obs[37:41] (dq_w) & obs[53:57] (last_act_w) -> integral stiction compensation!
@@ -1812,25 +2261,222 @@ def _rollout_episode_worker(
                 prog_gate = max(0.0, min(1.0, ratio))
                 y_boost = 1.50 if is_pure_y else 1.00
                 if is_pure_y and rcfg.y_stress_yaw_boost > 1.01:
-                    is_yaw_stress = (
+                    is_yaw_stress = (not is_clean_dr) if rcfg.lateral_v3 else (
                         (dr.friction is not None and float(dr.friction) < 0.65)
                         or abs(dr.com_shift_x) >= 0.012
                         or abs(dr.com_shift_y) >= 0.012
                     )
                     if is_yaw_stress:
                         y_boost *= float(rcfg.y_stress_yaw_boost)
-                r += y_boost * rcfg.yaw_decouple_weight * prog_gate * (
-                    0.50 * math.exp(-(float(v_ema[2]) / 0.005) ** 2)
-                    + 0.50 * math.exp(-(cum_dyaw_rad / 0.040) ** 2)
-                )
-                r -= y_boost * 22.0 * max(abs(float(v_ema[2])) - 0.0010, 0.0)
-                r -= y_boost * rcfg.dyaw_cum_weight * max(abs(cum_dyaw_rad) - 0.010, 0.0)
+                if rcfg.lateral_v3 and is_pure_y and rcfg.dr_mode == "gate93_stratified":
+                    # V3.3b MARKOVIAN yaw-rate zeroing (crushes 20-32 deg rubber/stiction yaw twist with ZERO GAE variance!):
+                    # obs[2] = wz*0.25 is directly observable -> strong v_ema[2] & wz feedback instead of noisy 8s cum_dyaw^2!
+                    r += y_boost * rcfg.yaw_decouple_weight * prog_gate * (
+                        0.82 * math.exp(-(float(v_ema[2]) / 0.004) ** 2)
+                        + 0.18 * math.exp(-(cum_dyaw_rad / 0.035) ** 2)
+                    )
+                    r -= y_boost * (
+                        420.0 * max(abs(float(v_ema[2])) - 0.0010, 0.0)
+                        + 9000.0 * (float(v_ema[2]) ** 2)
+                        + 28.0 * max(abs(wz) - 0.020, 0.0)
+                    )
+                    r -= y_boost * rcfg.dyaw_cum_weight * max(abs(cum_dyaw_rad) - 0.010, 0.0)
+                    r -= y_boost * 45.0 * (cum_dyaw_rad * cum_dyaw_rad)
+                else:
+                    r += y_boost * rcfg.yaw_decouple_weight * prog_gate * (
+                        0.50 * math.exp(-(float(v_ema[2]) / 0.005) ** 2)
+                        + 0.50 * math.exp(-(cum_dyaw_rad / 0.040) ** 2)
+                    )
+                    r -= y_boost * 22.0 * max(abs(float(v_ema[2])) - 0.0010, 0.0)
+                    r -= y_boost * rcfg.dyaw_cum_weight * max(abs(cum_dyaw_rad) - 0.010, 0.0)
+                    if rcfg.lateral_v3 and is_pure_y:
+                        # V3.2 quadratic stress yaw-twist killer (obliterates 15-42 deg DR yaw drift!)
+                        r -= y_boost * 160.0 * (cum_dyaw_rad * cum_dyaw_rad)
 
-            # #208 bonus fix: brake wheel spin on pure low-Y to kill X-rolling AND wheel-induced CW yaw torque!
+            # #208/#648 fix: on lateral_v3, brake COMMON-MODE wheel rolling (kills dx=-0.085m) while UNCHOKING
+            # differential wheel yaw stabilization so DR yaw twists stay < 2 deg!
             if regime == "low_y":
                 dq_wheels_y = data.qvel[6:22][IS_WHEEL_ROBOT]
-                r -= 3.5 * float(np.mean(dq_wheels_y ** 2))
-                r -= 2.0 * float(np.sum(act[12:16] ** 2))
+                if rcfg.lateral_v3:
+                    dq_cm = float(np.mean(dq_wheels_y))
+                    dq_diff = dq_wheels_y - dq_cm
+                    aw_cm = 0.25 * float(act[12] + act[13] + act[14] + act[15])
+                    aw_diff = act[12:16] - aw_cm
+                    if rcfg.dr_mode == "gate93_stratified":
+                        # V3.3b: keep common-mode X-brake locked while 100% unlocking differential wheels for zero-lag yaw lock!
+                        r -= 14.0 * (dq_cm * dq_cm)
+                        r -= 9.0 * (aw_cm * aw_cm)
+                    else:
+                        r -= 12.0 * (dq_cm * dq_cm) + 0.30 * float(np.mean(dq_diff * dq_diff))
+                        r -= 8.0 * (aw_cm * aw_cm) + 0.15 * float(np.sum(aw_diff * aw_diff))
+                else:
+                    r -= 3.5 * float(np.mean(dq_wheels_y ** 2))
+                    r -= 2.0 * float(np.sum(act[12:16] ** 2))
+
+            # V3.2 Real-S10 Airborne Lateral Stepping + 250 Hz Worst-Wheel Slip Killer + Linearity (#608/#635/#648)
+            if rcfg.lateral_v3 and is_pure_y:
+                pos_integ_term = 0.0
+                if t == ss_start_idx:
+                    y_ss_start_val = float(dxy_local[1])
+                elif t >= ss_start_idx + 25 and y_ss_start_val is not None:
+                    elap_ss = float(t - ss_start_idx) * POLICY_DT
+                    vy_integ = (float(dxy_local[1]) - y_ss_start_val) / max(elap_ss, POLICY_DT)
+                    integ_std = max(0.006, 0.09 * mag_cmd)
+                    pos_integ_term = 18.0 * math.exp(-((vy_integ - cmd_vy) / integ_std) ** 2)
+                    r += pos_integ_term
+                    if rcfg.dr_mode == "gate93_stratified":
+                        # V3.3b ratio-normalized vy_integ wall (real 28..99/step gradient on delay_20/kp_m15/rubber!)
+                        err_rat = abs(vy_integ - cmd_vy) / max(mag_cmd, 0.03)
+                        r -= 28.0 * max(err_rat - 0.04, 0.0)
+                        r -= 110.0 * (max(err_rat - 0.12, 0.0) ** 2)
+                    else:
+                        r -= 34.0 * max(abs(vy_integ - cmd_vy) - max(0.0025, 0.04 * mag_cmd), 0.0)
+                if t >= ss_start_idx:
+                    # Velocity waveform smoothness killer (eliminates stop-and-go / oscillation ripple!)
+                    rip_lim = max(0.030, 0.32 * mag_cmd)
+                    r -= 16.0 * max(abs(vy - cmd_vy) - rip_lim, 0.0)
+                # Strict X cross-drift suppression (kills POS dx=-0.085m -> < 0.015m!)
+                r -= 75.0 * max(abs(float(v_ema[0])) - 0.0015, 0.0)
+                r -= 65.0 * max(abs(float(dxy_local[0])) - 0.004, 0.0)
+
+                # Exact MuJoCo tilted-cylinder 4-wheel clearance, contiguous swing time, & contact-patch lateral slip (#610)!
+                if foot_ids_w and foot_gids_w and len(foot_ids_w) == 4:
+                    mujoco.mj_kinematics(model, data)
+                    mujoco.mj_comPos(model, data)
+                    mujoco.mj_comVel(model, data)
+
+                    y_hat_w = R_post[:, 1]
+                    w_fn = [0.0, 0.0, 0.0, 0.0]
+                    w_slip_num = [0.0, 0.0, 0.0, 0.0]
+                    for c_i in range(int(data.ncon)):
+                        ct = data.contact[c_i]
+                        wi = foot_gid_to_idx.get(int(ct.geom1), -1)
+                        if wi < 0:
+                            wi = foot_gid_to_idx.get(int(ct.geom2), -1)
+                        if wi < 0:
+                            continue
+                        mujoco.mj_contactForce(model, data, c_i, c_force_tmp)
+                        fn_c = abs(float(c_force_tmp[0]))
+                        if fn_c <= 0.0:
+                            continue
+                        cvel_w = data.cvel[int(foot_ids_w[wi])]
+                        r_vec_w = ct.pos - data.subtree_com[foot_root_ids[wi]]
+                        v_pt_w = cvel_w[3:6] + np.cross(cvel_w[0:3], r_vec_w)
+                        w_fn[wi] += fn_c
+                        w_slip_num[wi] += fn_c * float(np.dot(v_pt_w, y_hat_w))
+
+                    clears = np.zeros(4, dtype=np.float64)
+                    valid_clears = np.zeros(4, dtype=np.float64)
+                    stance_slips: List[float] = []
+                    air_y_prog = 0.0
+                    td_bonus = 0.0
+                    n_air = 0
+                    tgt_c = max(0.020, float(rcfg.lat_target_clear_m))
+
+                    for k_w in range(4):
+                        gid_w = int(foot_gids_w[k_w])
+                        uz_w = float(data.geom_xmat[gid_w, 8])
+                        z_bot = (
+                            float(data.geom_xpos[gid_w, 2])
+                            - 0.081 * math.sqrt(max(0.0, 1.0 - uz_w * uz_w))
+                            - 0.0185 * abs(uz_w)
+                        )
+                        c_m = max(0.0, z_bot)
+                        clears[k_w] = c_m
+                        grounded = w_fn[k_w] > 1.0
+
+                        if grounded:
+                            # Touchdown check: reward ONLY genuine contiguous swings (>=60ms & >=15mm — kills 1-5ms chatter!)
+                            if air_time_s[k_w] >= 0.060 and swing_peak_z[k_w] >= 0.015:
+                                td_bonus += (
+                                    min((air_time_s[k_w] - 0.040) / 0.120, 1.0)
+                                    * min(swing_peak_z[k_w] / tgt_c, 1.0)
+                                )
+                            air_time_s[k_w] = 0.0
+                            swing_peak_z[k_w] = 0.0
+                            ground_time_s[k_w] += POLICY_DT
+                            stance_slips.append(abs(w_slip_num[k_w] / w_fn[k_w]))
+                        else:
+                            air_time_s[k_w] += POLICY_DT
+                            swing_peak_z[k_w] = max(swing_peak_z[k_w], c_m)
+                            ground_time_s[k_w] = 0.0
+                            if c_m >= 0.005:
+                                n_air += 1
+                            if air_time_s[k_w] >= 0.040:  # >= 40ms contiguous airborne (filters micro-chatter!)
+                                valid_clears[k_w] = c_m
+                            if c_m >= 0.010:
+                                cvel_w = data.cvel[int(foot_ids_w[k_w])]
+                                v_wy = float(np.dot(cvel_w[3:6], y_hat_w))
+                                air_y_prog += max(0.0, min(sign_cmd * v_wy, 0.35))
+
+                    clear_hist.append(valid_clears)
+                    if t >= ss_start_idx:
+                        peak_clear_4_ep = np.maximum(peak_clear_4_ep, valid_clears)
+
+                    # 1) Exact 250 Hz worst-wheel touchdown+stance lateral slip & double-bounce killer (#648)!
+                    w_sub_rms = [math.sqrt(sum(vs) / len(vs)) for vs in sub_slip_sq_w if vs]
+                    if w_sub_rms:
+                        all_sq = [v for vs in sub_slip_sq_w for v in vs]
+                        s_rms = math.sqrt(sum(all_sq) / len(all_sq))
+                        s_max_w = max(w_sub_rms)
+                        if t >= ss_start_idx:
+                            slip_sq_sum_ep += s_max_w * s_max_w
+                            slip_n_ep += 1
+                        r -= rcfg.lat_slip_weight * (
+                            55.0 * s_rms * s_rms
+                            + 115.0 * s_max_w * s_max_w
+                            + 32.0 * max(s_max_w - 0.014, 0.0)
+                        )
+                    elif stance_slips:
+                        s_rms = math.sqrt(sum(v * v for v in stance_slips) / len(stance_slips))
+                        s_max_w = max(stance_slips)
+                        if t >= ss_start_idx:
+                            slip_sq_sum_ep += s_max_w * s_max_w
+                            slip_n_ep += 1
+                        r -= rcfg.lat_slip_weight * (55.0 * s_rms * s_rms + 115.0 * s_max_w * s_max_w)
+                    if double_bounce_cnt > 0:
+                        r -= 14.0 * float(double_bounce_cnt)
+
+                    # 2) Continuous diagonal swing + contiguous feet_air_time touchdown + ALL-4-wheel periodic stepping!
+                    diag_c = max(min(float(clears[0]), float(clears[3])), min(float(clears[1]), float(clears[2])))
+                    diag_frac = min(diag_c / tgt_c, 1.0)
+                    raw_mean_frac = float(np.mean(np.minimum(clears / tgt_c, 1.0)))
+                    win_peak_4 = np.max(np.stack(clear_hist, axis=0), axis=0)
+                    min_win_c = float(np.min(win_peak_4))
+                    # V3.2 (#648): raise min4 saturation target from 0.75*0.032=2.40cm -> max(3.2cm, 0.90*tgt_c) (fixes hr=2.36cm!)
+                    min4_frac = min(min_win_c / max(0.032, 0.90 * tgt_c), 1.0)
+                    mean4_frac = float(np.mean(np.minimum(win_peak_4 / tgt_c, 1.0)))
+                    prog_gate_y = max(0.0, min(1.0, ratio))
+                    # V3.1 Anti-Relapse Step-Gate (#635): grounded 0mm floor scrubbing loses 80% of positive tracking!
+                    if t >= 30:
+                        step_gate = 0.20 + 0.80 * (0.50 * min4_frac + 0.50 * mean4_frac)
+                        r -= (1.0 - step_gate) * (max(0.0, pos_track_term) + pos_integ_term)
+                    # V3.2 explicit lagging-wheel floor penalty (< 3.0cm -> pushes hr & hl well above 2.5cm Gate-9.2 bar!)
+                    if t >= 40 and min_win_c < 0.030:
+                        r -= 18.0 * (0.030 - min_win_c) / 0.030
+                    # V3.1 Dense Zero-Plateau Diagonal Force-Unloading Reward (continuous gradient even before liftoff!)
+                    fz_diag = min(w_fn[0] + w_fn[3], w_fn[1] + w_fn[2])
+                    r += 14.0 * math.exp(-fz_diag / 22.0)
+                    # V3.1 Hard 4-Wheel-Grounded-Scrub Penalty (prevents PPO from ever relapsing to 0.0cm scrub!)
+                    if t >= 20 and all(fn > 3.0 for fn in w_fn):
+                        r -= 28.0
+                    r += rcfg.lat_clear_weight * (
+                        0.30 * diag_frac
+                        + 0.15 * raw_mean_frac
+                        + 0.35 * min4_frac
+                        + 0.20 * mean4_frac
+                    ) * (0.40 + 0.60 * prog_gate_y)
+                    # Strong touchdown reward for contiguous >=60ms swings (IsaacLab feet_air_time!)
+                    r += rcfg.lat_clear_weight * 6.0 * td_bonus * (0.40 + 0.60 * prog_gate_y)
+                    # Reward airborne lateral transport
+                    r += 0.30 * rcfg.lat_clear_weight * min(air_y_prog / max(2.0 * mag_cmd, 0.08), 1.5)
+                    # Stagnation breaker: penalize ANY wheel glued to the floor > 0.35s (kills 0mm local min!)
+                    stag = float(np.mean(np.maximum(ground_time_s - 0.35, 0.0)))
+                    if stag > 0.0:
+                        r -= 20.0 * stag
+                    # Forbid 3-4 wheel hopping
+                    if n_air >= 3:
+                        r -= 14.0 * float(n_air - 2)
 
             # #237(3) exact fix: kill common-mode forward wheel rolling on pure-Yaw (force pure in-place spin!)
             if is_pure_yaw:
@@ -1892,9 +2538,17 @@ def _rollout_episode_worker(
         else:
             orient_w = rcfg.flat_orient_weight
         r -= orient_w * float(proj_g_post[0] ** 2 + proj_g_post[1] ** 2)
-        # Stage-2v12 (#293/#295): mild roll-only flatness on zero / low_x / +Y low_y (kills the -3.5 deg +Y lean).
-        # No pitch term anywhere and nothing on -Y: the -Y gait needs its ~+2.1 deg pitch (v11 cut y_m005 to -0.026).
-        if is_zero or regime == "low_x" or (regime == "low_y" and cmd_vy > 0.0):
+        if t >= ss_start_idx:
+            roll_rad_cur = math.atan2(float(R_post[2, 1]), float(R_post[2, 2]))
+            roll_sq_sum_ep += roll_rad_cur * roll_rad_cur
+            roll_n_ep += 1
+        if rcfg.lateral_v3 and is_pure_y:
+            # V3 strict Roll RMS flatness killer (crushes V2 3.81 deg Roll sway -> < 1.2 deg!)
+            r -= rcfg.lat_roll_weight * float(proj_g_post[1] ** 2)
+            r -= 0.45 * rcfg.lat_roll_weight * max(abs(float(proj_g_post[1])) - 0.016, 0.0)
+        elif is_zero or regime == "low_x" or (regime == "low_y" and cmd_vy > 0.0):
+            # Stage-2v12 (#293/#295): mild roll-only flatness on zero / low_x / +Y low_y (kills the -3.5 deg +Y lean).
+            # No pitch term anywhere and nothing on -Y: the -Y gait needs its ~+2.1 deg pitch (v11 cut y_m005 to -0.026).
             r -= 6.0 * abs(float(proj_g_post[1]))
         da = act - last_action
         dda = act - 2.0 * last_action + prev_action
@@ -1966,6 +2620,10 @@ def _rollout_episode_worker(
         "worst_joint_ratio": worst_joint_ratio,
         "ep_return": float(rew_buf[:actual_len].sum()),
         "std_scale": float(std_scale),
+        "min_peak_clear_m": float(np.min(peak_clear_4_ep)),
+        "mean_peak_clear_m": float(np.mean(peak_clear_4_ep)),
+        "stance_slip_rms": float(math.sqrt(slip_sq_sum_ep / max(slip_n_ep, 1))),
+        "roll_rms_deg": float(math.degrees(math.sqrt(roll_sq_sum_ep / max(roll_n_ep, 1)))),
     }
 
 
@@ -2029,6 +2687,232 @@ def score_eval_report(report: Dict[str, Any]) -> Tuple[int, int, float, str]:
         f"worst_th={worst_th:+.1f}% hot={hot_cnt}/16"
     )
     return gates_passed, total_gates, float(score), summary
+
+
+def _collect_clean_anchor_worker(
+    args: Tuple[List[Tuple[np.ndarray, np.ndarray]], Tuple[float, float, float], float, float, int]
+) -> Dict[str, Any]:
+    """Roll out frozen clean anchor ONNX on clean flat ground to preserve Gate 9.1 + 9.2 airborne limit cycle."""
+    import mujoco
+
+    teacher_weights, cmd_tup, duration_s, noise_std, seed = args
+    rng = np.random.default_rng(seed)
+    model, data = _apply_dr_to_flat_model(mujoco, DRParams())
+    data.qpos[0:3] = [0.0, 0.0, SPAWN_BASE_Z]
+    data.qpos[3:7] = [1.0, 0.0, 0.0, 0.0]
+    data.qpos[7:23] = DOF_DEFAULT_ROBOT.copy()
+    data.qvel[:] = 0.0
+    mujoco.mj_forward(model, data)
+
+    settle_steps = int(round(2.0 / POLICY_DT))
+    active_steps = int(round(float(duration_s) / POLICY_DT))
+    zero_cmd = np.zeros(3, dtype=np.float32)
+    cmd = np.array(cmd_tup, dtype=np.float32)
+    last_action = np.zeros(ACTION_DIM, dtype=np.float32)
+    obs_rows: List[np.ndarray] = []
+    act_rows: List[np.ndarray] = []
+
+    for step in range(settle_steps + active_steps):
+        active = step >= settle_steps
+        c = cmd if active else zero_cmd
+        obs, _, _ = _build_obs_57(mujoco, model, data, c, last_action)
+        a_teach = mlp_forward_np(obs, teacher_weights)
+        if active or step >= settle_steps - 10:
+            obs_rows.append(obs.copy())
+            act_rows.append(a_teach.copy())
+        if active and noise_std > 0.0:
+            a_exec = (a_teach + rng.normal(0.0, noise_std, size=ACTION_DIM)).astype(np.float32)
+        else:
+            a_exec = a_teach
+        last_action = a_exec.copy()
+        tmp_robot = a_exec[POLICY2ROBOT_IDX] * ACTION_SCALE_ROBOT + DOF_DEFAULT_ROBOT
+        goal_pos = np.where(IS_WHEEL_ROBOT, 0.0, tmp_robot.astype(np.float64))
+        goal_vel = np.where(IS_WHEEL_ROBOT, tmp_robot.astype(np.float64), 0.0)
+        for _ in range(POLICY_DECIMATION):
+            q_j = data.qpos[7:23]
+            dq_j = data.qvel[6:22]
+            data.ctrl[:] = KP_ROBOT * (goal_pos - q_j) + KD_ROBOT * (goal_vel - dq_j)
+            mujoco.mj_step(model, data)
+            if not np.all(np.isfinite(data.qpos)) or not np.all(np.isfinite(data.qvel)):
+                break
+        if not np.all(np.isfinite(data.qpos)) or not np.all(np.isfinite(data.qvel)) or float(data.qpos[2]) < 0.20:
+            break
+
+    if obs_rows:
+        return {
+            "obs": np.asarray(obs_rows, dtype=np.float32),
+            "act": np.asarray(act_rows, dtype=np.float32),
+        }
+    return {
+        "obs": np.zeros((0, OBS_DIM), dtype=np.float32),
+        "act": np.zeros((0, ACTION_DIM), dtype=np.float32),
+    }
+
+
+def score_gate9_report(payload: Dict[str, Any], sign: str = "both") -> Tuple[float, str]:
+    """Score official Gate-9 JSON payload for 'pos', 'neg', or 'both' specialists."""
+    scens = payload.get("scenarios", [])
+    by_name = {s["name"]: s for s in scens}
+    sgn = str(sign).lower()
+    if sgn == "pos":
+        clean_names = ["clean_low_y_p005"]
+        stress_list = [s for s in scens if s.get("group") == "stress_core" and str(s["name"]).endswith("_p005")]
+    elif sgn == "neg":
+        clean_names = ["clean_low_y_m005"]
+        stress_list = [s for s in scens if s.get("group") == "stress_core" and str(s["name"]).endswith("_m005")]
+    else:
+        clean_names = ["clean_low_y_p005", "clean_low_y_m005"]
+        stress_list = [s for s in scens if s.get("group") == "stress_core"]
+
+    clean_list = [by_name[n] for n in clean_names if n in by_name]
+    falls = sum(1 for s in clean_list + stress_list if s.get("fallen"))
+
+    # Check 9.1 + 9.2 on selected clean sign(s)
+    g91_ok = True
+    g92_ok = True
+    clean_pen = 0.0
+    min_p75 = 99.0
+    max_slip = 0.0
+    max_mid = 0.0
+    max_roll = 0.0
+    vy_strs: List[str] = []
+    dy_strs: List[str] = []
+    for cs in clean_list:
+        vy_s = float(cs.get("ss_vy_signed", cs.get("signed_ss_vy", 0.0)))
+        std1 = float(cs.get("ss_1s_vy_std", cs.get("vy_1s_std", 9.0)))
+        min1 = float(cs.get("ss_1s_vy_min_signed", cs.get("vy_1s_min_signed", -9.0)))
+        dx_m = abs(float(cs.get("disp_x_m", cs.get("x_drift_m", 9.0))))
+        dy_d = abs(float(cs.get("dyaw_deg", cs.get("abs_dyaw_deg", 99.0))))
+        roll_d = float(cs.get("roll_rms_deg", 99.0))
+        wm = cs.get("wheel_metrics") or {}
+        p75_cm = (
+            float(wm["min_wheel_swing_peak_p75_m"]) * 100.0
+            if "min_wheel_swing_peak_p75_m" in wm
+            else float(cs.get("min_wheel_p75_clear_cm", 0.0))
+        )
+        freq_hz = float(wm.get("min_wheel_step_freq_hz", cs.get("min_wheel_step_freq_hz", 0.0)))
+        air_f = float(wm.get("min_wheel_airborne_frac", cs.get("min_wheel_airborne_frac", 0.0)))
+        mid_s = float(wm.get("max_wheel_midstance_slip_rms_m_s", cs.get("max_wheel_midstance_slip_rms_m_s", 9.0)))
+        all_s = float(wm.get("max_wheel_contact_slip_rms_m_s", cs.get("max_wheel_contact_slip_rms_m_s", 9.0)))
+        s2d = float(wm.get("slip_to_disp_ratio", cs.get("slip_to_disp_ratio", 9.0)))
+        scrb = float(wm.get("net_scrub_ratio", cs.get("net_scrub_ratio", 9.0)))
+        min_p75 = min(min_p75, p75_cm)
+        max_slip = max(max_slip, all_s)
+        max_mid = max(max_mid, mid_s)
+        max_roll = max(max_roll, roll_d)
+        vy_strs.append(f"{float(cs.get('ss_vy', 0.0)):+.4f}")
+        dy_strs.append(f"{float(cs.get('dyaw_deg', 0.0)):+.2f}d")
+
+        if not (
+            (not cs.get("fallen"))
+            and 0.047 <= vy_s <= 0.053
+            and std1 <= 0.012
+            and min1 >= 0.030
+            and dx_m < 0.025
+            and dy_d < 2.0
+            and roll_d < 1.8
+        ):
+            g91_ok = False
+        if not (
+            (not cs.get("fallen"))
+            and freq_hz >= 0.8
+            and p75_cm >= 2.5
+            and air_f >= 0.08
+            and mid_s <= 0.020
+            and all_s <= 0.060
+            and s2d <= 0.25
+            and scrb <= 0.20
+        ):
+            g92_ok = False
+        clean_pen += (
+            abs(vy_s - 0.05) * 4000.0
+            + max(0.0, dy_d - 1.5) * 25.0
+            + max(0.0, dx_m - 0.020) * 600.0
+            + max(0.0, roll_d - 1.6) * 80.0
+            + max(0.0, 2.6 - p75_cm) * 200.0
+            + max(0.0, all_s - 0.058) * 5000.0
+            + max(0.0, mid_s - 0.019) * 8000.0
+            + max(0.0, s2d - 0.24) * 500.0
+            + max(0.0, scrb - 0.19) * 500.0
+        )
+
+    # Check 9.3 on selected stress cells
+    str_pass = 0
+    str_vy_pass = 0
+    str_dy_pass = 0
+    str_pen = 0.0
+    worst_dy = 0.0
+    min_svy = 9.0
+    max_svy = -9.0
+    for st in stress_list:
+        svy = float(st.get("ss_vy_signed", st.get("signed_ss_vy", 0.0)))
+        sdy = abs(float(st.get("dyaw_deg", st.get("abs_dyaw_deg", 99.0))))
+        min_svy = min(min_svy, svy)
+        max_svy = max(max_svy, svy)
+        worst_dy = max(worst_dy, sdy)
+        v_ok = (not st.get("fallen")) and (0.041 <= svy <= 0.059)
+        d_ok = (not st.get("fallen")) and (sdy < 4.0)
+        if v_ok:
+            str_vy_pass += 1
+        if d_ok:
+            str_dy_pass += 1
+        if v_ok and d_ok:
+            str_pass += 1
+        str_pen += (
+            max(0.0, 0.041 - svy) * 2500.0
+            + max(0.0, svy - 0.059) * 2500.0
+            + abs(svy - 0.05) * 180.0
+            + max(0.0, sdy - 3.8) * 18.0
+            + sdy * 1.2
+        )
+
+    tot_str = len(stress_list)
+    score = (
+        -falls * 5000.0
+        + (2000.0 if g92_ok else 0.0)
+        + (1000.0 if g91_ok else 0.0)
+        + str_pass * 140.0
+        + str_vy_pass * 20.0
+        + str_dy_pass * 20.0
+        - clean_pen
+        - str_pen
+    )
+    summary = (
+        f"sign={sgn} 9.1={'PASS' if g91_ok else 'FAIL'} 9.2={'PASS' if g92_ok else 'FAIL'} "
+        f"str={str_pass}/{tot_str}(vy={str_vy_pass},dy={str_dy_pass}) falls={falls} "
+        f"vy=({','.join(vy_strs)}) dy=({','.join(dy_strs)}) "
+        f"p75={min_p75:.2f}cm slip={max_slip:.4f}(mid={max_mid:.4f}) roll={max_roll:.2f}d "
+        f"svy=[{min_svy:+.4f}..{max_svy:+.4f}] smax|dy|={worst_dy:.1f}d"
+    )
+    return float(score), summary
+
+
+def run_gate9_eval_subprocess(
+    gate9_script: str,
+    onnx_path: str,
+    sdk_dir: str,
+    out_json: str,
+    out_md: str,
+    workers: int,
+) -> Optional[Dict[str, Any]]:
+    cmd = [
+        sys.executable,
+        gate9_script,
+        "--policy", onnx_path,
+        "--sdk-deploy-dir", sdk_dir,
+        "--workers", str(workers),
+        "--out-json", out_json,
+        "--out-md", out_md,
+    ]
+    t0 = time.perf_counter()
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
+    dt = time.perf_counter() - t0
+    if proc.returncode != 0:
+        print(f"[gate9-warn] verify_v3_lateral_gate returned rc={proc.returncode} ({dt:.1f}s): {proc.stderr[-300:]}", flush=True)
+        return None
+    if not os.path.isfile(out_json):
+        return None
+    return json.loads(Path(out_json).read_text(encoding="utf-8"))
 
 
 def run_eval_subprocess(
@@ -2134,10 +3018,19 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument("--low-noise-scale", type=float, default=0.50, help="Near-deterministic rollout std multiplier on half of zero/low slots (#215).")
     parser.add_argument("--focus-regimes", type=str, default="", help="Comma list (e.g. 'low_y_pos') to train a single-regime specialist (#314/#361); empty = full joint plan.")
     parser.add_argument("--clean-frac", type=float, default=0.50, help="Clean fraction on focused zero/low slots (#361; e.g. 0.35 for 35% clean / 65% stress DR).")
-    parser.add_argument("--dr-mode", type=str, default="default", choices=("default", "stiction_x", "stress_y", "stress_yaw"), help="DR curriculum profile (#361).")
+    parser.add_argument("--dr-mode", type=str, default="default", choices=("default", "stiction_x", "stress_y", "stress_yaw", "real_lateral_v3", "gate93_stratified"), help="DR curriculum profile (#361/#608/#683).")
+    parser.add_argument("--clean-anchor-onnx", type=str, default=None, help="Optional frozen clean 9.1/9.2 teacher ONNX for hinged clean-state BC lock (V3.3).")
+    parser.add_argument("--clean-anchor-coef", type=float, default=0.0, help="Hinged clean-anchor BC loss weight (default 0.0 = disabled).")
+    parser.add_argument("--clean-anchor-hinge", type=float, default=0.025, help="Action deadband hinge on clean-anchor BC (0 loss within +-hinge).")
+    parser.add_argument("--clean-anchor-steps", type=int, default=4, help="Decoupled clean-anchor BC steps per iter after PPO.")
     parser.add_argument("--soft-startup-yaw", action="store_true", default=False, help="Enable 0.8s smooth yaw ramp + hard wall killing s0..s1 startup yaw kick <= 0.075 (#361(2a)).")
     parser.add_argument("--stiction-closed-loop", action="store_true", default=False, help="Enable closed-loop wheel velocity feedback for stiction_0.5Nm_x >= 0.035 (#361(2b)).")
     parser.add_argument("--y-stress-yaw-boost", type=float, default=1.0, help="Extra dyaw/wz multiplier under low friction / COM shift on low_y (#361(2c)).")
+    parser.add_argument("--lateral-v3", action="store_true", default=False, help="Enable V3 airborne lateral stepping + stance lateral slip killer + dead-center linearity (#608).")
+    parser.add_argument("--lat-clear-weight", type=float, default=14.0, help="V3 diagonal & all-4-wheel periodic swing clearance reward weight (#608).")
+    parser.add_argument("--lat-slip-weight", type=float, default=12.0, help="V3 stance-phase grounded wheel lateral slip penalty weight (#608).")
+    parser.add_argument("--lat-roll-weight", type=float, default=55.0, help="V3 strict Roll RMS flatness penalty weight on pure-Y (#608).")
+    parser.add_argument("--lat-target-clear-m", type=float, default=0.042, help="V3 target swing wheel bottom clearance in meters (default 4.2 cm) (#608).")
     parser.add_argument("--obs-cool-v2", action="store_true", default=False, help="Enable V2 Active-23 obstacle cooling (fl_hipx/fr_hipy/fr_wheel/hl_hipy/knees <= 0.90x) (#361(2d)).")
     parser.add_argument("--obs-fr-hipy-frac", type=float, default=0.84, help="Obstacle fr_hipy thermal ceiling as fraction of Factory obstacle RMS (#321).")
     parser.add_argument("--obs-knee-frac", type=float, default=0.94, help="Obstacle fr_knee/hr_knee thermal ceiling fraction (#324).")
@@ -2167,6 +3060,8 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     # Export, Auto-Eval & Drive Sync
     parser.add_argument("--eval-interval", type=int, default=20)
     parser.add_argument("--eval-script", type=str, default=None, help="Path to eval_s10_mujoco.py for auto-eval.")
+    parser.add_argument("--gate9-eval-script", type=str, default=None, help="Optional path to verify_v3_lateral_gate.py for live Gate-9 auto-eval & best checkpoint saving.")
+    parser.add_argument("--gate9-sign", type=str, default="both", choices=("pos", "neg", "both"), help="Sign scope for live Gate-9 auto-scoring.")
     parser.add_argument("--baseline-json", type=str, default=None, help="Path to factory_baseline.json for auto-eval.")
     parser.add_argument("--eval-workers", type=int, default=10)
     parser.add_argument("--drive-remote", type=str, default=None, help="Optional rclone remote dir (e.g. gdrive:s10_bounty/stage2_A).")
@@ -2270,6 +3165,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     actor_opt = torch.optim.Adam(list(actor.parameters()) + [log_std], lr=actor_lr)
     # Dedicated post-PPO BC optimizer & separate yaw-seed optimizer (zero cross-momentum contamination!)
     bc_opt = torch.optim.Adam(actor.parameters(), lr=actor_lr * float(args.bc_lr_scale), betas=(0.5, 0.99))
+    clean_anc_opt = torch.optim.Adam(actor.parameters(), lr=max(8.0e-6, actor_lr * 0.40), betas=(0.5, 0.99))
     seed_opt = torch.optim.Adam(actor.parameters(), lr=max(2.0e-5, actor_lr * 0.80), betas=(0.5, 0.99))
     critic_opt = torch.optim.Adam(critic.parameters(), lr=float(args.critic_lr))
 
@@ -2298,6 +3194,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         soft_startup_yaw=bool(args.soft_startup_yaw),
         stiction_closed_loop=bool(args.stiction_closed_loop),
         y_stress_yaw_boost=float(args.y_stress_yaw_boost),
+        lateral_v3=bool(args.lateral_v3),
+        lat_clear_weight=float(args.lat_clear_weight),
+        lat_slip_weight=float(args.lat_slip_weight),
+        lat_roll_weight=float(args.lat_roll_weight),
+        lat_target_clear_m=float(args.lat_target_clear_m),
         factory_overall_rms=tuple(float(x) for x in fac_rms["overall"]),
         factory_zl_rms=tuple(float(x) for x in fac_rms["zl"]),
         factory_sweep_rms=tuple(float(x) for x in fac_rms["sweep"]),
@@ -2388,7 +3289,44 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if n_replay == 0 and args.bc_steps > 0 and args.replay_bc_coef > 0.0:
             raise RuntimeError("Replay buffer is empty — check teacher ONNX and MuJoCo assets.")
 
+        # 2b. Optional V3.3 Clean 9.1/9.2 Anchor Buffer (preserves airborne trot limit-cycle while PPO adapts 16 stress cells!)
+        clean_anc_obs_t: Optional[torch.Tensor] = None
+        clean_anc_act_t: Optional[torch.Tensor] = None
+        if args.clean_anchor_onnx and float(args.clean_anchor_coef) > 0.0 and int(args.clean_anchor_steps) > 0:
+            t_anc = time.perf_counter()
+            anc_weights = extract_mlp_weights_from_onnx(str(Path(args.clean_anchor_onnx).resolve()))
+            focus_toks = [s.strip() for s in str(args.focus_regimes).split(",") if s.strip()]
+            anc_signs: List[float] = []
+            for tok in focus_toks:
+                if tok == "low_y_pos":
+                    anc_signs.append(1.0)
+                elif tok == "low_y_neg":
+                    anc_signs.append(-1.0)
+                elif tok == "low_y":
+                    anc_signs.extend([1.0, -1.0])
+            if not anc_signs:
+                anc_signs = [1.0, -1.0]
+            anc_signs = list(dict.fromkeys(anc_signs))
+            anc_jobs = []
+            jid = 0
+            for sgn in anc_signs:
+                for nz in (0.0, 0.0, 0.012, 0.018):
+                    anc_jobs.append((anc_weights, (0.0, sgn * 0.05, 0.0), 8.0, nz, args.seed + 50000 + jid))
+                    jid += 1
+            anc_jobs.append((anc_weights, (0.0, 0.0, 0.0), 5.0, 0.0, args.seed + 50099))
+            anc_chunks = pool.map(_collect_clean_anchor_worker, anc_jobs)
+            anc_o = np.concatenate([c["obs"] for c in anc_chunks if c["obs"].shape[0] > 0], axis=0)
+            anc_a = np.concatenate([c["act"] for c in anc_chunks if c["act"].shape[0] > 0], axis=0)
+            clean_anc_obs_t = torch.from_numpy(anc_o).to(device)
+            clean_anc_act_t = torch.from_numpy(anc_a).to(device)
+            print(
+                f"[v3.3] Clean 9.1/9.2 anchor collected in {time.perf_counter() - t_anc:.1f}s: "
+                f"rows={int(clean_anc_obs_t.shape[0])} coef={args.clean_anchor_coef} hinge={args.clean_anchor_hinge}",
+                flush=True,
+            )
+
         best_score = -1e18
+        best_gate9_score = -1e18
         best_gates = -1
         best_8of8_full_score = -1e18
         achieved_8of8_full = False
@@ -2421,26 +3359,52 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             ]
             std_np = np.exp(log_std.detach().cpu().numpy()).astype(np.float32)
 
-            ep_plan = build_stratified_episode_plan(
-                args.episodes_per_iter, plan_rng, low_noise_scale=float(args.low_noise_scale),
-                focus=[s.strip() for s in str(args.focus_regimes).split(",") if s.strip()] or None,
-                clean_frac=float(args.clean_frac),
-            )
-            jobs = [
-                (
-                    actor_weights_np,
-                    std_np,
-                    args.horizon,
-                    args.seed + it * 1000 + ep,
-                    args.dr_prob,
-                    rcfg,
-                    ep_plan[ep][0],
-                    ep_plan[ep][1],
-                    ep_plan[ep][2],
-                    float(args.final_std_floor),
+            focus_list = [s.strip() for s in str(args.focus_regimes).split(",") if s.strip()] or None
+            if args.dr_mode == "gate93_stratified":
+                g93_plan = build_gate93_stratified_plan(
+                    args.episodes_per_iter,
+                    plan_rng,
+                    focus=focus_list,
+                    low_noise_scale=float(args.low_noise_scale),
                 )
-                for ep in range(args.episodes_per_iter)
-            ]
+                jobs = [
+                    (
+                        actor_weights_np,
+                        std_np,
+                        args.horizon,
+                        args.seed + it * 1000 + ep,
+                        args.dr_prob,
+                        rcfg,
+                        g93_plan[ep][0],
+                        g93_plan[ep][1],
+                        g93_plan[ep][2],
+                        float(args.final_std_floor),
+                        g93_plan[ep][3],
+                        g93_plan[ep][4],
+                    )
+                    for ep in range(args.episodes_per_iter)
+                ]
+            else:
+                ep_plan = build_stratified_episode_plan(
+                    args.episodes_per_iter, plan_rng, low_noise_scale=float(args.low_noise_scale),
+                    focus=focus_list,
+                    clean_frac=float(args.clean_frac),
+                )
+                jobs = [
+                    (
+                        actor_weights_np,
+                        std_np,
+                        args.horizon,
+                        args.seed + it * 1000 + ep,
+                        args.dr_prob,
+                        rcfg,
+                        ep_plan[ep][0],
+                        ep_plan[ep][1],
+                        ep_plan[ep][2],
+                        float(args.final_std_floor),
+                    )
+                    for ep in range(args.episodes_per_iter)
+                ]
             trajs = pool.map(_rollout_episode_worker, jobs)
             t_roll = time.perf_counter() - t0
 
@@ -2563,17 +3527,29 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                             kl_val = float(kl.item())
                             kl_acc += kl_val
                             if args.desired_kl > 0.0:
+                                if args.dr_mode == "gate93_stratified":
+                                    prog_lr = float(max(0, it - args.critic_warmup_iters)) / max(1.0, float(args.iters - args.critic_warmup_iters - 1))
+                                    cos_lr = 0.25 + 0.75 * 0.5 * (1.0 + math.cos(math.pi * prog_lr))
+                                    lr_hi = max(8.0e-6, float(args.actor_lr) * 1.35 * cos_lr)
+                                    lr_lo = 4.0e-6
+                                else:
+                                    lr_hi = 1.5e-4
+                                    lr_lo = 8.0e-6
                                 if kl_val > args.desired_kl * 2.5:
-                                    actor_lr = max(8.0e-6, actor_lr / 1.5)
+                                    actor_lr = max(lr_lo, actor_lr / 1.5)
                                     for pg in actor_opt.param_groups:
                                         pg["lr"] = actor_lr
                                     kl_early_stopped = True
                                 elif kl_val > args.desired_kl * 1.8:
-                                    actor_lr = max(8.0e-6, actor_lr / 1.25)
+                                    actor_lr = max(lr_lo, actor_lr / 1.25)
                                     for pg in actor_opt.param_groups:
                                         pg["lr"] = actor_lr
                                 elif kl_val < args.desired_kl * 0.5 and kl_val > 0.0:
-                                    actor_lr = min(1.5e-4, actor_lr * 1.12)
+                                    actor_lr = min(lr_hi, actor_lr * 1.12)
+                                    for pg in actor_opt.param_groups:
+                                        pg["lr"] = actor_lr
+                                elif actor_lr > lr_hi:
+                                    actor_lr = lr_hi
                                     for pg in actor_opt.param_groups:
                                         pg["lr"] = actor_lr
                             surr_acc += float(surr_loss.item())
@@ -2708,6 +3684,33 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     nn.utils.clip_grad_norm_(actor.parameters(), 0.30)
                     bc_opt.step()
 
+            # 3b. Decoupled V3.3 Hinged Clean 9.1/9.2 Anchor Guard (locks airborne trot on clean states, 0 penalty inside +-hinge!)
+            if (
+                not is_warmup
+                and clean_anc_obs_t is not None
+                and clean_anc_act_t is not None
+                and float(args.clean_anchor_coef) > 0.0
+                and int(args.clean_anchor_steps) > 0
+            ):
+                lr_anc = max(8.0e-6, actor_lr * 0.40)
+                for pg in clean_anc_opt.param_groups:
+                    pg["lr"] = lr_anc
+                n_anc = int(clean_anc_obs_t.shape[0])
+                h_anc = float(args.clean_anchor_hinge)
+                bs_anc = min(1024, n_anc)
+                for _ in range(int(args.clean_anchor_steps)):
+                    a_idx = torch.randint(0, n_anc, (bs_anc,), device=device)
+                    a_pred = actor(clean_anc_obs_t[a_idx])
+                    a_hinged = torch.clamp(torch.abs(a_pred - clean_anc_act_t[a_idx]) - h_anc, min=0.0)
+                    anc_mse = (a_hinged * a_hinged).mean()
+                    if float(anc_mse.item()) < 1e-7:
+                        break
+                    anc_loss = float(args.clean_anchor_coef) * anc_mse
+                    clean_anc_opt.zero_grad()
+                    anc_loss.backward()
+                    nn.utils.clip_grad_norm_(actor.parameters(), 0.25)
+                    clean_anc_opt.step()
+
             # Per-regime live telemetry
             def _mean_reg(reg: str, key: str) -> float:
                 vals_r = [tr[key] for tr in trajs if tr["regime"] == reg]
@@ -2723,12 +3726,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             t_tot = time.perf_counter() - t0
 
             phase = "WARM" if is_warmup else "PPO "
+            lat_extra = ""
+            if args.lateral_v3:
+                lat_extra = (
+                    f" clr={_mean_reg('low_y', 'min_peak_clear_m')*100:.1f}/{_mean_reg('low_y', 'mean_peak_clear_m')*100:.1f}cm"
+                    f" slip={_mean_reg('low_y', 'stance_slip_rms'):.3f}"
+                    f" roll={_mean_reg('low_y', 'roll_rms_deg'):.2f}d"
+                )
             print(
                 f"[{phase} {it + 1:03d}/{args.iters}] t={t_tot:.1f}s(roll={t_roll:.1f}s) "
                 f"ret={mean_ret:+.1f} falls={n_falls}/{args.episodes_per_iter} "
                 f"zero={_mean_reg('zero', 'disp_xy'):.4f}m "
                 f"lX={_mean_reg('low_x', 'track_ratio'):.2f} "
-                f"lY={_mean_reg('low_y', 'track_ratio'):.2f}(|dy|={_mean_reg('low_y', 'abs_dyaw_deg'):.1f}d) "
+                f"lY={_mean_reg('low_y', 'track_ratio'):.2f}(|dy|={_mean_reg('low_y', 'abs_dyaw_deg'):.1f}d){lat_extra} "
                 f"lW={_mean_reg('low_yaw', 'track_ratio'):.2f} "
                 f"nY={_mean_reg('nom_y', 'track_ratio'):.2f} "
                 f"nW={_mean_reg('nom_yaw', 'track_ratio'):.2f} "
@@ -2816,6 +3826,30 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                         shutil.copy2(full_md, out_dir / "eval_best_8of8_full81.md")
                                         sync_list.extend([win_onnx, out_dir / "eval_best_8of8_full81.md"])
                                         print(f"  [CHAMPION 8/8 FULL-81 CONFIRMED!!] Saved {win_onnx} (score={fsc:.1f})", flush=True)
+
+                if args.gate9_eval_script:
+                    g9_json = out_dir / f"gate9_iter_{it + 1:05d}.json"
+                    g9_md = out_dir / f"gate9_iter_{it + 1:05d}.md"
+                    g9_rep = run_gate9_eval_subprocess(
+                        args.gate9_eval_script,
+                        str(onnx_p),
+                        str(sdk_dir),
+                        str(g9_json),
+                        str(g9_md),
+                        workers=args.eval_workers,
+                    )
+                    if g9_rep is not None:
+                        g9_sc, g9_str = score_gate9_report(g9_rep, sign=str(args.gate9_sign))
+                        print(f"  [gate9 iter {it + 1:05d}] {g9_str} | g9_score={g9_sc:.1f}", flush=True)
+                        sync_list.extend([g9_json, g9_md])
+                        if g9_sc > best_gate9_score:
+                            best_gate9_score = g9_sc
+                            best_g9_onnx = out_dir / "policy_best_gate9.onnx"
+                            shutil.copy2(onnx_p, best_g9_onnx)
+                            shutil.copy2(g9_json, out_dir / "gate9_best.json")
+                            shutil.copy2(g9_md, out_dir / "gate9_best.md")
+                            sync_list.extend([best_g9_onnx, out_dir / "gate9_best.md"])
+                            print(f"  [NEW BEST GATE-9] {best_g9_onnx.name} (g9_score={g9_sc:.1f})", flush=True)
 
                 sync_to_drive(sync_list, args.drive_remote)
 

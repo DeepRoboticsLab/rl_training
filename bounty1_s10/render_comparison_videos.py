@@ -62,7 +62,12 @@ class ClipPreset:
     map_half_extent_m: float = 0.65
     # Optional Sim2Real perturbations
     friction: float = 1.0
+    condim6: bool = False
+    fric_torsional: Optional[float] = None
+    fric_rolling: Optional[float] = None
     dof_frictionloss: float = 0.0
+    leg_frictionloss: float = 0.0
+    kp_scale: float = 1.0
     payload_kg: float = 0.0
     com_shift: Tuple[float, float, float] = (0.0, 0.0, 0.0)
     torque_scale: float = 1.0
@@ -73,7 +78,7 @@ def build_clip_presets() -> Dict[str, ClipPreset]:
     return {
         "low_y_p005": ClipPreset(
             name="low_y_p005",
-            title="Low-Speed Lateral: cmd = (0.00, +0.05, 0.00)",
+            title="Low-Speed Lateral +0.05: cmd = (0.00, +0.05, 0.00)",
             terrain="flat",
             segments=[ClipSegment("Y +0.05 m/s", (0.0, 0.05, 0.0), 10.0)],
             primary_axis="y",
@@ -84,6 +89,55 @@ def build_clip_presets() -> Dict[str, ClipPreset]:
             cam_azimuth=160.0,
             cam_elevation=-24.0,
             map_half_extent_m=0.65,
+        ),
+        "low_y_m005": ClipPreset(
+            name="low_y_m005",
+            title="Low-Speed Lateral -0.05: cmd = (0.00, -0.05, 0.00)",
+            terrain="flat",
+            segments=[ClipSegment("Y -0.05 m/s", (0.0, -0.05, 0.0), 10.0)],
+            primary_axis="y",
+            settle_s=1.5,
+            track_camera=False,
+            cam_lookat=(0.0, -0.22, 0.30),
+            cam_distance=1.65,
+            cam_azimuth=200.0,
+            cam_elevation=-24.0,
+            map_half_extent_m=0.65,
+        ),
+        "real_rubber_nodelay": ClipPreset(
+            name="real_rubber_nodelay",
+            title="Real-S10 Rubber Floor (mu=1.6, Torsional, LegFric 0.6Nm, Kp-10%): cmd = (0, +0.05, 0)",
+            terrain="flat",
+            segments=[ClipSegment("Y +0.05 Rubber Floor", (0.0, 0.05, 0.0), 10.0)],
+            primary_axis="y",
+            settle_s=1.5,
+            track_camera=False,
+            cam_lookat=(0.0, 0.22, 0.30),
+            cam_distance=1.65,
+            cam_azimuth=160.0,
+            cam_elevation=-24.0,
+            map_half_extent_m=0.65,
+            friction=1.6,
+            condim6=True,
+            fric_torsional=0.06,
+            fric_rolling=0.008,
+            leg_frictionloss=0.6,
+            kp_scale=0.90,
+        ),
+        "high_fric_y_p005": ClipPreset(
+            name="high_fric_y_p005",
+            title="High-Friction Floor Stress (mu=1.8): cmd = (0.00, +0.05, 0.00)",
+            terrain="flat",
+            segments=[ClipSegment("Y +0.05 (mu=1.8)", (0.0, 0.05, 0.0), 10.0)],
+            primary_axis="y",
+            settle_s=1.5,
+            track_camera=False,
+            cam_lookat=(0.0, 0.22, 0.30),
+            cam_distance=1.65,
+            cam_azimuth=160.0,
+            cam_elevation=-24.0,
+            map_half_extent_m=0.65,
+            friction=1.8,
         ),
         "low_yaw_p005": ClipPreset(
             name="low_yaw_p005",
@@ -262,8 +316,21 @@ class PolicySimRunner:
             for g in range(self.model.ngeom):
                 if self.model.geom_contype[g] != 0 or self.model.geom_conaffinity[g] != 0:
                     self.model.geom_friction[g, 0] = float(clip.friction)
+        if clip.condim6 or clip.fric_torsional is not None or clip.fric_rolling is not None:
+            for g in range(self.model.ngeom):
+                if self.model.geom_contype[g] != 0 or self.model.geom_conaffinity[g] != 0:
+                    if clip.condim6:
+                        self.model.geom_condim[g] = 6
+                    if clip.fric_torsional is not None:
+                        self.model.geom_friction[g, 1] = float(clip.fric_torsional)
+                    if clip.fric_rolling is not None:
+                        self.model.geom_friction[g, 2] = float(clip.fric_rolling)
         if clip.dof_frictionloss > 0.0:
             self.model.dof_frictionloss[6:22] = float(clip.dof_frictionloss)
+        if clip.leg_frictionloss > 0.0:
+            for d in [6, 7, 8, 10, 11, 12, 14, 15, 16, 18, 19, 20]:
+                self.model.dof_frictionloss[d] = float(clip.leg_frictionloss)
+        self.kp_vec = ev.KP_ROBOT * float(clip.kp_scale)
         if abs(clip.payload_kg) > 1e-6:
             bid = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_BODY, "base_link")
             orig_m = float(self.model.body_mass[bid])
@@ -371,7 +438,7 @@ class PolicySimRunner:
             self.goal_pos = np.where(ev.IS_WHEEL_ROBOT, 0.0, tmp.astype(np.float64))
             self.goal_vel = np.where(ev.IS_WHEEL_ROBOT, tmp.astype(np.float64), 0.0)
 
-        tau_cmd = ev.KP_ROBOT * (self.goal_pos - self.data.qpos[7:23]) + ev.KD_ROBOT * (self.goal_vel - self.data.qvel[6:22])
+        tau_cmd = self.kp_vec * (self.goal_pos - self.data.qpos[7:23]) + ev.KD_ROBOT * (self.goal_vel - self.data.qvel[6:22])
         self.data.ctrl[:] = tau_cmd
         mujoco.mj_step(self.model, self.data)
         self._step_counter += 1
@@ -453,14 +520,16 @@ PALETTE = [
 ]
 
 
-def _pick_accent(label: str, idx: int) -> Tuple[int, int, int]:
+def _pick_accent(label: str, idx: int, total: int = 3) -> Tuple[int, int, int]:
     low = label.lower()
     if "factory" in low or "base" in low:
-        return (245, 158, 11)
-    if "v2" in low or "champ" in low:
-        return (34, 197, 94)
+        return (245, 158, 11)   # Amber
+    if "v3" in low or "champ" in low:
+        return (34, 197, 94)    # Emerald
+    if "v2" in low:
+        return (56, 189, 248) if idx < total - 1 else (34, 197, 94)
     if "v1" in low:
-        return (56, 189, 248)
+        return (56, 189, 248)   # Sky Blue
     return PALETTE[idx % len(PALETTE)]
 
 
@@ -674,7 +743,7 @@ def render_clip(
     eval_steps = cur
 
     runners = [
-        PolicySimRunner(lbl, path, assets, clip, panel_w, panel_h, _pick_accent(lbl, i))
+        PolicySimRunner(lbl, path, assets, clip, panel_w, panel_h, _pick_accent(lbl, i, len(policies)))
         for i, (lbl, path) in enumerate(policies)
     ]
     fonts = FontPack(scale=max(0.85, panel_w / 540.0))

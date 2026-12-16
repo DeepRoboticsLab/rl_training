@@ -1,0 +1,1268 @@
+{
+  "schema_version": "1.0-dynamic",
+  "elapsed_s": 0.88,
+  "env": {
+    "platform": "Linux x86_64",
+    "mujoco_version": "4.1.0"
+  },
+  "contract": {
+    "policy_path": "/content/work/v3/v3_champion_cand/policy.onnx",
+    "file_size_bytes": 784850,
+    "input_name": "obs",
+    "input_shape": [
+      1,
+      57
+    ],
+    "input_type": "tensor(float)",
+    "output_name": "actions",
+    "output_shape": [
+      1,
+      16
+    ],
+    "output_type": "tensor(float)",
+    "cpu_latency_ms": 0.0125,
+    "contract_ok": true,
+    "errors": []
+  },
+  "summary": {
+    "total_scenarios": 11,
+    "total_falls": 0,
+    "total_nans": 0,
+    "startup_all6_smooth_pass": true,
+    "max_yaw_s01_abs_rad_s": 0.0515,
+    "max_yaw_peak_250ms_rad_s": 0.0835,
+    "yaw_startup_kick_pass": true,
+    "estop_100_to_0": {
+      "settle_time_s": 0.66,
+      "braking_dist_m": 0.1051,
+      "post_hold_drift_m": 0.0032
+    },
+    "jog_min_signed_speed": 0.0051,
+    "yaw_stop1_rebound_deg": -7.704,
+    "circle_slow": {
+      "ss_vx": 0.21541,
+      "ss_wz": 0.08953,
+      "dyaw_deg": 21.487
+    },
+    "startup_axes": {
+      "startup_x_p005": {
+        "s0_mean": 0.0585,
+        "s1_mean": 0.0578,
+        "ss_mean": 0.0507,
+        "max_s01_abs": 0.0585,
+        "peak_250ms_0_15s": 0.0693,
+        "ss_signed_mag": 0.0507,
+        "dyaw_deg": 3.22,
+        "no_kick": true,
+        "smooth_pass": true
+      },
+      "startup_x_m005": {
+        "s0_mean": -0.0662,
+        "s1_mean": -0.0684,
+        "ss_mean": -0.05908,
+        "max_s01_abs": 0.0684,
+        "peak_250ms_0_15s": 0.085,
+        "ss_signed_mag": 0.05908,
+        "dyaw_deg": 2.024,
+        "no_kick": true,
+        "smooth_pass": true
+      },
+      "startup_y_p005": {
+        "s0_mean": 0.0324,
+        "s1_mean": 0.0623,
+        "ss_mean": 0.05191,
+        "max_s01_abs": 0.0623,
+        "peak_250ms_0_15s": 0.092,
+        "ss_signed_mag": 0.05191,
+        "dyaw_deg": -4.379,
+        "no_kick": true,
+        "smooth_pass": true
+      },
+      "startup_y_m005": {
+        "s0_mean": -0.0079,
+        "s1_mean": -0.0543,
+        "ss_mean": -0.05048,
+        "max_s01_abs": 0.0543,
+        "peak_250ms_0_15s": 0.097,
+        "ss_signed_mag": 0.05048,
+        "dyaw_deg": -6.36,
+        "no_kick": true,
+        "smooth_pass": true
+      },
+      "startup_yaw_p005": {
+        "s0_mean": 0.0515,
+        "s1_mean": 0.0359,
+        "ss_mean": 0.06255,
+        "max_s01_abs": 0.0515,
+        "peak_250ms_0_15s": 0.0835,
+        "ss_signed_mag": 0.06255,
+        "dyaw_deg": 26.491,
+        "no_kick": true,
+        "smooth_pass": true
+      },
+      "startup_yaw_m005": {
+        "s0_mean": -0.0458,
+        "s1_mean": -0.0395,
+        "ss_mean": -0.04868,
+        "max_s01_abs": 0.0458,
+        "peak_250ms_0_15s": 0.0734,
+        "ss_signed_mag": 0.04868,
+        "dyaw_deg": -21.609,
+        "no_kick": true,
+        "smooth_pass": true
+      }
+    },
+    "overall_dynamic_pass": true
+  },
+  "scenarios": [
+    {
+      "name": "startup_x_p005",
+      "category": "startup",
+      "total_duration_s": 8.0,
+      "fallen": false,
+      "nan_detected": false,
+      "roll_rms_deg": 0.44,
+      "pitch_rms_deg": 1.436,
+      "roll_max_deg": 1.06,
+      "pitch_max_deg": 1.61,
+      "action_rate_rms": 0.157,
+      "action_jerk_rms": 2.4,
+      "total_sum_tau2": 601.8,
+      "segments": [
+        {
+          "label": "startup_x_p005",
+          "cmd": [
+            0.05,
+            0.0,
+            0.0
+          ],
+          "duration_s": 8.0,
+          "primary_axis": "x",
+          "ss_vx": 0.0507,
+          "ss_vy": -0.00113,
+          "ss_wz": 0.00275,
+          "dyaw_deg": 3.22,
+          "disp_xy_m": 0.4203,
+          "roll_max_deg": 1.06,
+          "pitch_max_deg": 1.61,
+          "sum_tau2": 601.8,
+          "per_sec_mean": [
+            0.0585,
+            0.0578,
+            0.0524,
+            0.0517,
+            0.0455,
+            0.0493,
+            0.052,
+            0.0533
+          ],
+          "s0_mean": 0.0585,
+          "s1_mean": 0.0578,
+          "ss_mean": 0.0507,
+          "max_s01_abs": 0.0585,
+          "peak_250ms_0_15s": 0.0693,
+          "peak_raw_0_15s": 0.0729,
+          "ss_signed_mag": 0.0507,
+          "startup_no_kick": true,
+          "startup_smooth_pass": true
+        }
+      ]
+    },
+    {
+      "name": "startup_x_m005",
+      "category": "startup",
+      "total_duration_s": 8.0,
+      "fallen": false,
+      "nan_detected": false,
+      "roll_rms_deg": 0.607,
+      "pitch_rms_deg": 0.634,
+      "roll_max_deg": 1.06,
+      "pitch_max_deg": 0.95,
+      "action_rate_rms": 0.154,
+      "action_jerk_rms": 2.1,
+      "total_sum_tau2": 594.7,
+      "segments": [
+        {
+          "label": "startup_x_m005",
+          "cmd": [
+            -0.05,
+            0.0,
+            0.0
+          ],
+          "duration_s": 8.0,
+          "primary_axis": "x",
+          "ss_vx": -0.05908,
+          "ss_vy": -0.00111,
+          "ss_wz": 0.00011,
+          "dyaw_deg": 2.024,
+          "disp_xy_m": 0.4895,
+          "roll_max_deg": 1.06,
+          "pitch_max_deg": 0.95,
+          "sum_tau2": 594.7,
+          "per_sec_mean": [
+            -0.0662,
+            -0.0684,
+            -0.0636,
+            -0.0651,
+            -0.0669,
+            -0.0648,
+            -0.0489,
+            -0.0451
+          ],
+          "s0_mean": -0.0662,
+          "s1_mean": -0.0684,
+          "ss_mean": -0.05908,
+          "max_s01_abs": 0.0684,
+          "peak_250ms_0_15s": 0.085,
+          "peak_raw_0_15s": 0.0927,
+          "ss_signed_mag": 0.05908,
+          "startup_no_kick": true,
+          "startup_smooth_pass": true
+        }
+      ]
+    },
+    {
+      "name": "startup_y_p005",
+      "category": "startup",
+      "total_duration_s": 8.0,
+      "fallen": false,
+      "nan_detected": false,
+      "roll_rms_deg": 1.275,
+      "pitch_rms_deg": 1.822,
+      "roll_max_deg": 4.48,
+      "pitch_max_deg": 4.33,
+      "action_rate_rms": 9.892,
+      "action_jerk_rms": 255.5,
+      "total_sum_tau2": 1814.4,
+      "segments": [
+        {
+          "label": "startup_y_p005",
+          "cmd": [
+            0.0,
+            0.05,
+            0.0
+          ],
+          "duration_s": 8.0,
+          "primary_axis": "y",
+          "ss_vx": 0.00056,
+          "ss_vy": 0.05191,
+          "ss_wz": -0.00715,
+          "dyaw_deg": -4.379,
+          "disp_xy_m": 0.3916,
+          "roll_max_deg": 4.48,
+          "pitch_max_deg": 4.33,
+          "sum_tau2": 1814.4,
+          "per_sec_mean": [
+            0.0324,
+            0.0623,
+            0.0565,
+            0.0495,
+            0.0517,
+            0.0489,
+            0.0517,
+            0.0531
+          ],
+          "s0_mean": 0.0324,
+          "s1_mean": 0.0623,
+          "ss_mean": 0.05191,
+          "max_s01_abs": 0.0623,
+          "peak_250ms_0_15s": 0.092,
+          "peak_raw_0_15s": 0.2023,
+          "ss_signed_mag": 0.05191,
+          "startup_no_kick": true,
+          "startup_smooth_pass": true
+        }
+      ]
+    },
+    {
+      "name": "startup_y_m005",
+      "category": "startup",
+      "total_duration_s": 8.0,
+      "fallen": false,
+      "nan_detected": false,
+      "roll_rms_deg": 1.131,
+      "pitch_rms_deg": 2.33,
+      "roll_max_deg": 2.88,
+      "pitch_max_deg": 4.18,
+      "action_rate_rms": 9.153,
+      "action_jerk_rms": 231.5,
+      "total_sum_tau2": 1806.5,
+      "segments": [
+        {
+          "label": "startup_y_m005",
+          "cmd": [
+            0.0,
+            -0.05,
+            0.0
+          ],
+          "duration_s": 8.0,
+          "primary_axis": "y",
+          "ss_vx": -0.00378,
+          "ss_vy": -0.05048,
+          "ss_wz": -0.0273,
+          "dyaw_deg": -6.36,
+          "disp_xy_m": 0.3747,
+          "roll_max_deg": 2.88,
+          "pitch_max_deg": 4.18,
+          "sum_tau2": 1806.5,
+          "per_sec_mean": [
+            -0.0079,
+            -0.0543,
+            -0.0488,
+            -0.0384,
+            -0.0583,
+            -0.051,
+            -0.0612,
+            -0.0452
+          ],
+          "s0_mean": -0.0079,
+          "s1_mean": -0.0543,
+          "ss_mean": -0.05048,
+          "max_s01_abs": 0.0543,
+          "peak_250ms_0_15s": 0.097,
+          "peak_raw_0_15s": 0.2961,
+          "ss_signed_mag": 0.05048,
+          "startup_no_kick": true,
+          "startup_smooth_pass": true
+        }
+      ]
+    },
+    {
+      "name": "startup_yaw_p005",
+      "category": "startup",
+      "total_duration_s": 8.0,
+      "fallen": false,
+      "nan_detected": false,
+      "roll_rms_deg": 0.797,
+      "pitch_rms_deg": 0.628,
+      "roll_max_deg": 1.22,
+      "pitch_max_deg": 1.06,
+      "action_rate_rms": 0.49,
+      "action_jerk_rms": 13.4,
+      "total_sum_tau2": 1170.6,
+      "segments": [
+        {
+          "label": "startup_yaw_p005",
+          "cmd": [
+            0.0,
+            0.0,
+            0.05
+          ],
+          "duration_s": 8.0,
+          "primary_axis": "yaw",
+          "ss_vx": -0.00202,
+          "ss_vy": 0.00016,
+          "ss_wz": 0.06255,
+          "dyaw_deg": 26.491,
+          "disp_xy_m": 0.0154,
+          "roll_max_deg": 1.22,
+          "pitch_max_deg": 1.06,
+          "sum_tau2": 1170.6,
+          "per_sec_mean": [
+            0.0515,
+            0.0359,
+            0.073,
+            0.0898,
+            0.0555,
+            0.054,
+            0.055,
+            0.048
+          ],
+          "s0_mean": 0.0515,
+          "s1_mean": 0.0359,
+          "ss_mean": 0.06255,
+          "max_s01_abs": 0.0515,
+          "peak_250ms_0_15s": 0.0835,
+          "peak_raw_0_15s": 0.1428,
+          "ss_signed_mag": 0.06255,
+          "startup_no_kick": true,
+          "startup_smooth_pass": true
+        }
+      ]
+    },
+    {
+      "name": "startup_yaw_m005",
+      "category": "startup",
+      "total_duration_s": 8.0,
+      "fallen": false,
+      "nan_detected": false,
+      "roll_rms_deg": 0.757,
+      "pitch_rms_deg": 0.367,
+      "roll_max_deg": 1.7,
+      "pitch_max_deg": 0.68,
+      "action_rate_rms": 0.215,
+      "action_jerk_rms": 5.9,
+      "total_sum_tau2": 1868.0,
+      "segments": [
+        {
+          "label": "startup_yaw_m005",
+          "cmd": [
+            0.0,
+            0.0,
+            -0.05
+          ],
+          "duration_s": 8.0,
+          "primary_axis": "yaw",
+          "ss_vx": -0.00086,
+          "ss_vy": -0.00077,
+          "ss_wz": -0.04868,
+          "dyaw_deg": -21.609,
+          "disp_xy_m": 0.0207,
+          "roll_max_deg": 1.7,
+          "pitch_max_deg": 0.68,
+          "sum_tau2": 1868.0,
+          "per_sec_mean": [
+            -0.0458,
+            -0.0395,
+            -0.0512,
+            -0.0551,
+            -0.0447,
+            -0.0311,
+            -0.0307,
+            -0.0791
+          ],
+          "s0_mean": -0.0458,
+          "s1_mean": -0.0395,
+          "ss_mean": -0.04868,
+          "max_s01_abs": 0.0458,
+          "peak_250ms_0_15s": 0.0734,
+          "peak_raw_0_15s": 0.1358,
+          "ss_signed_mag": 0.04868,
+          "startup_no_kick": true,
+          "startup_smooth_pass": true
+        }
+      ]
+    },
+    {
+      "name": "dyn_estop_x",
+      "category": "profile",
+      "total_duration_s": 26.0,
+      "fallen": false,
+      "nan_detected": false,
+      "roll_rms_deg": 0.711,
+      "pitch_rms_deg": 0.898,
+      "roll_max_deg": 1.44,
+      "pitch_max_deg": 1.61,
+      "action_rate_rms": 1.761,
+      "action_jerk_rms": 103.8,
+      "total_sum_tau2": 3889.6,
+      "segments": [
+        {
+          "label": "x_p005",
+          "cmd": [
+            0.05,
+            0.0,
+            0.0
+          ],
+          "duration_s": 4.0,
+          "primary_axis": "x",
+          "ss_vx": 0.05204,
+          "ss_vy": -0.00078,
+          "ss_wz": -3e-05,
+          "dyaw_deg": 2.27,
+          "disp_xy_m": 0.2201,
+          "roll_max_deg": 1.06,
+          "pitch_max_deg": 1.61,
+          "sum_tau2": 340.2,
+          "per_sec_mean": [
+            0.0585,
+            0.0578,
+            0.0524,
+            0.0517
+          ],
+          "s0_mean": 0.0585,
+          "s1_mean": 0.0578,
+          "ss_mean": 0.05204,
+          "max_s01_abs": 0.0585,
+          "peak_250ms_0_15s": 0.0693,
+          "peak_raw_0_15s": 0.0729,
+          "ss_signed_mag": 0.05204,
+          "startup_no_kick": true,
+          "startup_smooth_pass": true
+        },
+        {
+          "label": "stop_1",
+          "cmd": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "duration_s": 3.0,
+          "primary_axis": null,
+          "ss_vx": -0.00533,
+          "ss_vy": -0.00532,
+          "ss_wz": -0.00836,
+          "dyaw_deg": -1.327,
+          "disp_xy_m": 0.0289,
+          "roll_max_deg": 1.2,
+          "pitch_max_deg": 1.61,
+          "sum_tau2": 231.6
+        },
+        {
+          "label": "x_p050",
+          "cmd": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "duration_s": 4.0,
+          "primary_axis": "x",
+          "ss_vx": 0.48426,
+          "ss_vy": 0.00022,
+          "ss_wz": -0.00608,
+          "dyaw_deg": -2.613,
+          "disp_xy_m": 1.8925,
+          "roll_max_deg": 0.83,
+          "pitch_max_deg": 1.55,
+          "sum_tau2": 1214.4
+        },
+        {
+          "label": "x_p100",
+          "cmd": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "duration_s": 4.0,
+          "primary_axis": "x",
+          "ss_vx": 0.95603,
+          "ss_vy": -0.00011,
+          "ss_wz": -0.0052,
+          "dyaw_deg": -1.849,
+          "disp_xy_m": 3.7958,
+          "roll_max_deg": 0.99,
+          "pitch_max_deg": 0.73,
+          "sum_tau2": 767.9
+        },
+        {
+          "label": "estop_100_to_0",
+          "cmd": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "duration_s": 4.0,
+          "primary_axis": null,
+          "ss_vx": -0.00103,
+          "ss_vy": -0.0016,
+          "ss_wz": -0.0008,
+          "dyaw_deg": 0.259,
+          "disp_xy_m": 0.0859,
+          "roll_max_deg": 1.44,
+          "pitch_max_deg": 0.74,
+          "sum_tau2": 663.5,
+          "estop_settle_time_s": 0.66,
+          "estop_braking_dist_m": 0.1051,
+          "estop_post_hold_drift_m": 0.0032
+        },
+        {
+          "label": "x_m005",
+          "cmd": [
+            -0.05,
+            0.0,
+            0.0
+          ],
+          "duration_s": 4.0,
+          "primary_axis": "x",
+          "ss_vx": -0.06595,
+          "ss_vy": -0.00046,
+          "ss_wz": 0.00462,
+          "dyaw_deg": 1.664,
+          "disp_xy_m": 0.2597,
+          "roll_max_deg": 0.7,
+          "pitch_max_deg": 0.67,
+          "sum_tau2": 395.9,
+          "per_sec_mean": [
+            -0.0608,
+            -0.067,
+            -0.068,
+            -0.0639
+          ],
+          "s0_mean": -0.0608,
+          "s1_mean": -0.067,
+          "ss_mean": -0.06595,
+          "max_s01_abs": 0.067,
+          "peak_250ms_0_15s": 0.0743,
+          "peak_raw_0_15s": 0.081,
+          "ss_signed_mag": 0.06595,
+          "startup_no_kick": true,
+          "startup_smooth_pass": true
+        },
+        {
+          "label": "stop_final",
+          "cmd": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "duration_s": 3.0,
+          "primary_axis": null,
+          "ss_vx": -0.00886,
+          "ss_vy": -0.00377,
+          "ss_wz": -0.0029,
+          "dyaw_deg": -1.542,
+          "disp_xy_m": 0.0281,
+          "roll_max_deg": 0.78,
+          "pitch_max_deg": 1.28,
+          "sum_tau2": 276.2
+        }
+      ]
+    },
+    {
+      "name": "dyn_reversal_y",
+      "category": "profile",
+      "total_duration_s": 23.0,
+      "fallen": false,
+      "nan_detected": false,
+      "roll_rms_deg": 1.298,
+      "pitch_rms_deg": 1.597,
+      "roll_max_deg": 4.48,
+      "pitch_max_deg": 4.33,
+      "action_rate_rms": 8.16,
+      "action_jerk_rms": 247.1,
+      "total_sum_tau2": 7173.0,
+      "segments": [
+        {
+          "label": "y_p005",
+          "cmd": [
+            0.0,
+            0.05,
+            0.0
+          ],
+          "duration_s": 5.0,
+          "primary_axis": "y",
+          "ss_vx": 0.00343,
+          "ss_vy": 0.05257,
+          "ss_wz": 0.03572,
+          "dyaw_deg": 4.37,
+          "disp_xy_m": 0.2431,
+          "roll_max_deg": 4.48,
+          "pitch_max_deg": 4.33,
+          "sum_tau2": 1132.9,
+          "per_sec_mean": [
+            0.0324,
+            0.0623,
+            0.0565,
+            0.0495,
+            0.0517
+          ],
+          "s0_mean": 0.0324,
+          "s1_mean": 0.0623,
+          "ss_mean": 0.05257,
+          "max_s01_abs": 0.0623,
+          "peak_250ms_0_15s": 0.092,
+          "peak_raw_0_15s": 0.2023,
+          "ss_signed_mag": 0.05257,
+          "startup_no_kick": true,
+          "startup_smooth_pass": true
+        },
+        {
+          "label": "stop_1",
+          "cmd": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "duration_s": 3.0,
+          "primary_axis": null,
+          "ss_vx": 0.00041,
+          "ss_vy": 0.0001,
+          "ss_wz": -0.00542,
+          "dyaw_deg": -2.495,
+          "disp_xy_m": 0.0064,
+          "roll_max_deg": 0.79,
+          "pitch_max_deg": 2.46,
+          "sum_tau2": 590.2
+        },
+        {
+          "label": "y_m005",
+          "cmd": [
+            0.0,
+            -0.05,
+            0.0
+          ],
+          "duration_s": 5.0,
+          "primary_axis": "y",
+          "ss_vx": -0.00381,
+          "ss_vy": -0.0485,
+          "ss_wz": -0.00887,
+          "dyaw_deg": 1.157,
+          "disp_xy_m": 0.2143,
+          "roll_max_deg": 2.3,
+          "pitch_max_deg": 3.54,
+          "sum_tau2": 1112.7,
+          "per_sec_mean": [
+            -0.0174,
+            -0.0456,
+            -0.0518,
+            -0.0381,
+            -0.0556
+          ],
+          "s0_mean": -0.0174,
+          "s1_mean": -0.0456,
+          "ss_mean": -0.0485,
+          "max_s01_abs": 0.0456,
+          "peak_250ms_0_15s": 0.114,
+          "peak_raw_0_15s": 0.3011,
+          "ss_signed_mag": 0.0485,
+          "startup_no_kick": false,
+          "startup_smooth_pass": false
+        },
+        {
+          "label": "stop_2",
+          "cmd": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "duration_s": 3.0,
+          "primary_axis": null,
+          "ss_vx": 0.00017,
+          "ss_vy": -0.0007,
+          "ss_wz": -0.00132,
+          "dyaw_deg": 1.002,
+          "disp_xy_m": 0.0438,
+          "roll_max_deg": 1.78,
+          "pitch_max_deg": 2.53,
+          "sum_tau2": 281.3
+        },
+        {
+          "label": "y_p040",
+          "cmd": [
+            0.0,
+            0.4,
+            0.0
+          ],
+          "duration_s": 4.0,
+          "primary_axis": "y",
+          "ss_vx": -0.06539,
+          "ss_vy": 0.37888,
+          "ss_wz": 0.00611,
+          "dyaw_deg": -0.062,
+          "disp_xy_m": 1.3998,
+          "roll_max_deg": 3.3,
+          "pitch_max_deg": 2.46,
+          "sum_tau2": 2968.9
+        },
+        {
+          "label": "stop_final",
+          "cmd": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "duration_s": 3.0,
+          "primary_axis": null,
+          "ss_vx": -0.03034,
+          "ss_vy": 0.00377,
+          "ss_wz": -0.01067,
+          "dyaw_deg": 3.079,
+          "disp_xy_m": 0.1395,
+          "roll_max_deg": 2.19,
+          "pitch_max_deg": 2.87,
+          "sum_tau2": 1086.9,
+          "estop_settle_time_s": 3.0,
+          "estop_braking_dist_m": 0.1395,
+          "estop_post_hold_drift_m": 0.0458
+        }
+      ]
+    },
+    {
+      "name": "dyn_reversal_yaw",
+      "category": "profile",
+      "total_duration_s": 23.0,
+      "fallen": false,
+      "nan_detected": false,
+      "roll_rms_deg": 0.602,
+      "pitch_rms_deg": 0.507,
+      "roll_max_deg": 2.8,
+      "pitch_max_deg": 1.89,
+      "action_rate_rms": 2.331,
+      "action_jerk_rms": 88.7,
+      "total_sum_tau2": 6596.2,
+      "segments": [
+        {
+          "label": "yaw_p005",
+          "cmd": [
+            0.0,
+            0.0,
+            0.05
+          ],
+          "duration_s": 5.0,
+          "primary_axis": "yaw",
+          "ss_vx": 0.00066,
+          "ss_vy": -0.00035,
+          "ss_wz": 0.07276,
+          "dyaw_deg": 17.503,
+          "disp_xy_m": 0.0057,
+          "roll_max_deg": 1.14,
+          "pitch_max_deg": 1.06,
+          "sum_tau2": 625.3,
+          "per_sec_mean": [
+            0.0515,
+            0.0359,
+            0.073,
+            0.0898,
+            0.0555
+          ],
+          "s0_mean": 0.0515,
+          "s1_mean": 0.0359,
+          "ss_mean": 0.07276,
+          "max_s01_abs": 0.0515,
+          "peak_250ms_0_15s": 0.0835,
+          "peak_raw_0_15s": 0.1428,
+          "ss_signed_mag": 0.07276,
+          "startup_no_kick": true,
+          "startup_smooth_pass": true
+        },
+        {
+          "label": "stop_1",
+          "cmd": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "duration_s": 3.0,
+          "primary_axis": null,
+          "ss_vx": 0.00559,
+          "ss_vy": -0.00157,
+          "ss_wz": -0.07008,
+          "dyaw_deg": -7.704,
+          "disp_xy_m": 0.0158,
+          "roll_max_deg": 1.01,
+          "pitch_max_deg": 0.71,
+          "sum_tau2": 952.1
+        },
+        {
+          "label": "yaw_m005",
+          "cmd": [
+            0.0,
+            0.0,
+            -0.05
+          ],
+          "duration_s": 5.0,
+          "primary_axis": "yaw",
+          "ss_vx": -0.0008,
+          "ss_vy": 7e-05,
+          "ss_wz": -0.0085,
+          "dyaw_deg": -4.966,
+          "disp_xy_m": 0.013,
+          "roll_max_deg": 0.6,
+          "pitch_max_deg": 0.18,
+          "sum_tau2": 1125.5,
+          "per_sec_mean": [
+            -0.0497,
+            -0.0115,
+            -0.0084,
+            -0.0081,
+            -0.009
+          ],
+          "s0_mean": -0.0497,
+          "s1_mean": -0.0115,
+          "ss_mean": -0.0085,
+          "max_s01_abs": 0.0497,
+          "peak_250ms_0_15s": 0.1081,
+          "peak_raw_0_15s": 0.1682,
+          "ss_signed_mag": 0.0085,
+          "startup_no_kick": false,
+          "startup_smooth_pass": false
+        },
+        {
+          "label": "stop_2",
+          "cmd": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "duration_s": 3.0,
+          "primary_axis": null,
+          "ss_vx": 0.00086,
+          "ss_vy": 5e-05,
+          "ss_wz": -0.0054,
+          "dyaw_deg": 0.177,
+          "disp_xy_m": 0.0038,
+          "roll_max_deg": 0.72,
+          "pitch_max_deg": 0.28,
+          "sum_tau2": 570.4
+        },
+        {
+          "label": "yaw_p050",
+          "cmd": [
+            0.0,
+            0.0,
+            0.5
+          ],
+          "duration_s": 4.0,
+          "primary_axis": "yaw",
+          "ss_vx": 0.02237,
+          "ss_vy": 0.03084,
+          "ss_wz": 0.3909,
+          "dyaw_deg": 98.875,
+          "disp_xy_m": 0.1259,
+          "roll_max_deg": 2.8,
+          "pitch_max_deg": 1.89,
+          "sum_tau2": 1289.1
+        },
+        {
+          "label": "stop_final",
+          "cmd": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "duration_s": 3.0,
+          "primary_axis": null,
+          "ss_vx": 0.00731,
+          "ss_vy": 0.0007,
+          "ss_wz": -0.00701,
+          "dyaw_deg": -6.398,
+          "disp_xy_m": 0.0515,
+          "roll_max_deg": 1.06,
+          "pitch_max_deg": 0.92,
+          "sum_tau2": 2033.7,
+          "estop_settle_time_s": 0.66,
+          "estop_braking_dist_m": 0.0352,
+          "estop_post_hold_drift_m": 0.011
+        }
+      ]
+    },
+    {
+      "name": "dyn_axis_switch_low",
+      "category": "profile",
+      "total_duration_s": 27.0,
+      "fallen": false,
+      "nan_detected": false,
+      "roll_rms_deg": 0.917,
+      "pitch_rms_deg": 1.228,
+      "roll_max_deg": 3.67,
+      "pitch_max_deg": 3.95,
+      "action_rate_rms": 5.125,
+      "action_jerk_rms": 145.3,
+      "total_sum_tau2": 3815.7,
+      "segments": [
+        {
+          "label": "jog_x_p005",
+          "cmd": [
+            0.05,
+            0.0,
+            0.0
+          ],
+          "duration_s": 4.0,
+          "primary_axis": "x",
+          "ss_vx": 0.05204,
+          "ss_vy": -0.00078,
+          "ss_wz": -3e-05,
+          "dyaw_deg": 2.27,
+          "disp_xy_m": 0.2201,
+          "roll_max_deg": 1.06,
+          "pitch_max_deg": 1.61,
+          "sum_tau2": 340.2,
+          "per_sec_mean": [
+            0.0585,
+            0.0578,
+            0.0524,
+            0.0517
+          ],
+          "s0_mean": 0.0585,
+          "s1_mean": 0.0578,
+          "ss_mean": 0.05204,
+          "max_s01_abs": 0.0585,
+          "peak_250ms_0_15s": 0.0693,
+          "peak_raw_0_15s": 0.0729,
+          "ss_signed_mag": 0.05204,
+          "startup_no_kick": true,
+          "startup_smooth_pass": true
+        },
+        {
+          "label": "jog_y_p005",
+          "cmd": [
+            0.0,
+            0.05,
+            0.0
+          ],
+          "duration_s": 4.0,
+          "primary_axis": "y",
+          "ss_vx": 0.00182,
+          "ss_vy": 0.0532,
+          "ss_wz": 0.04745,
+          "dyaw_deg": -3.792,
+          "disp_xy_m": 0.1663,
+          "roll_max_deg": 3.67,
+          "pitch_max_deg": 3.95,
+          "sum_tau2": 944.1,
+          "per_sec_mean": [
+            0.0147,
+            0.0533,
+            0.0546,
+            0.0518
+          ],
+          "s0_mean": 0.0147,
+          "s1_mean": 0.0533,
+          "ss_mean": 0.0532,
+          "max_s01_abs": 0.0533,
+          "peak_250ms_0_15s": 0.0797,
+          "peak_raw_0_15s": 0.2061,
+          "ss_signed_mag": 0.0532,
+          "startup_no_kick": true,
+          "startup_smooth_pass": true
+        },
+        {
+          "label": "jog_yaw_p005",
+          "cmd": [
+            0.0,
+            0.0,
+            0.05
+          ],
+          "duration_s": 4.0,
+          "primary_axis": "yaw",
+          "ss_vx": 0.0369,
+          "ss_vy": 0.0003,
+          "ss_wz": 0.00507,
+          "dyaw_deg": 6.058,
+          "disp_xy_m": 0.1489,
+          "roll_max_deg": 2.29,
+          "pitch_max_deg": 2.0,
+          "sum_tau2": 203.2,
+          "per_sec_mean": [
+            0.0872,
+            0.0082,
+            0.0049,
+            0.0053
+          ],
+          "s0_mean": 0.0872,
+          "s1_mean": 0.0082,
+          "ss_mean": 0.00507,
+          "max_s01_abs": 0.0872,
+          "peak_250ms_0_15s": 0.2335,
+          "peak_raw_0_15s": 0.5416,
+          "ss_signed_mag": 0.00507,
+          "startup_no_kick": false,
+          "startup_smooth_pass": false
+        },
+        {
+          "label": "jog_x_m005",
+          "cmd": [
+            -0.05,
+            0.0,
+            0.0
+          ],
+          "duration_s": 4.0,
+          "primary_axis": "x",
+          "ss_vx": -0.03801,
+          "ss_vy": 0.00043,
+          "ss_wz": 0.00245,
+          "dyaw_deg": -1.913,
+          "disp_xy_m": 0.1561,
+          "roll_max_deg": 1.31,
+          "pitch_max_deg": 0.56,
+          "sum_tau2": 188.4,
+          "per_sec_mean": [
+            -0.0411,
+            -0.0389,
+            -0.0379,
+            -0.0381
+          ],
+          "s0_mean": -0.0411,
+          "s1_mean": -0.0389,
+          "ss_mean": -0.03801,
+          "max_s01_abs": 0.0411,
+          "peak_250ms_0_15s": 0.0544,
+          "peak_raw_0_15s": 0.0557,
+          "ss_signed_mag": 0.03801,
+          "startup_no_kick": true,
+          "startup_smooth_pass": true
+        },
+        {
+          "label": "jog_y_m005",
+          "cmd": [
+            0.0,
+            -0.05,
+            0.0
+          ],
+          "duration_s": 4.0,
+          "primary_axis": "y",
+          "ss_vx": 0.00086,
+          "ss_vy": -0.05614,
+          "ss_wz": -0.04611,
+          "dyaw_deg": -0.319,
+          "disp_xy_m": 0.1614,
+          "roll_max_deg": 2.28,
+          "pitch_max_deg": 3.41,
+          "sum_tau2": 911.6,
+          "per_sec_mean": [
+            0.013,
+            -0.0545,
+            -0.0578,
+            -0.0545
+          ],
+          "s0_mean": 0.013,
+          "s1_mean": -0.0545,
+          "ss_mean": -0.05614,
+          "max_s01_abs": 0.0545,
+          "peak_250ms_0_15s": 0.1155,
+          "peak_raw_0_15s": 0.2979,
+          "ss_signed_mag": 0.05614,
+          "startup_no_kick": false,
+          "startup_smooth_pass": false
+        },
+        {
+          "label": "jog_yaw_m005",
+          "cmd": [
+            0.0,
+            0.0,
+            -0.05
+          ],
+          "duration_s": 4.0,
+          "primary_axis": "yaw",
+          "ss_vx": -0.00451,
+          "ss_vy": 0.00047,
+          "ss_wz": -0.00846,
+          "dyaw_deg": -3.942,
+          "disp_xy_m": 0.043,
+          "roll_max_deg": 1.41,
+          "pitch_max_deg": 2.75,
+          "sum_tau2": 664.6,
+          "per_sec_mean": [
+            -0.0476,
+            -0.0044,
+            -0.0091,
+            -0.0078
+          ],
+          "s0_mean": -0.0476,
+          "s1_mean": -0.0044,
+          "ss_mean": -0.00846,
+          "max_s01_abs": 0.0476,
+          "peak_250ms_0_15s": 0.2251,
+          "peak_raw_0_15s": 0.7125,
+          "ss_signed_mag": 0.00846,
+          "startup_no_kick": false,
+          "startup_smooth_pass": false
+        },
+        {
+          "label": "stop_final",
+          "cmd": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "duration_s": 3.0,
+          "primary_axis": null,
+          "ss_vx": 0.00067,
+          "ss_vy": 6e-05,
+          "ss_wz": -0.00536,
+          "dyaw_deg": 0.242,
+          "disp_xy_m": 0.0027,
+          "roll_max_deg": 0.73,
+          "pitch_max_deg": 0.29,
+          "sum_tau2": 563.7
+        }
+      ]
+    },
+    {
+      "name": "dyn_diag_and_circle",
+      "category": "profile",
+      "total_duration_s": 23.0,
+      "fallen": false,
+      "nan_detected": false,
+      "roll_rms_deg": 1.9,
+      "pitch_rms_deg": 0.848,
+      "roll_max_deg": 4.66,
+      "pitch_max_deg": 1.91,
+      "action_rate_rms": 1.771,
+      "action_jerk_rms": 52.3,
+      "total_sum_tau2": 5634.8,
+      "segments": [
+        {
+          "label": "diag_pp",
+          "cmd": [
+            0.05,
+            0.05,
+            0.0
+          ],
+          "duration_s": 5.0,
+          "primary_axis": "xy",
+          "ss_vx": 0.05155,
+          "ss_vy": 0.0376,
+          "ss_wz": 0.02704,
+          "dyaw_deg": 8.233,
+          "disp_xy_m": 0.3259,
+          "roll_max_deg": 4.66,
+          "pitch_max_deg": 1.81,
+          "sum_tau2": 1513.8
+        },
+        {
+          "label": "diag_pm",
+          "cmd": [
+            0.05,
+            -0.05,
+            0.0
+          ],
+          "duration_s": 5.0,
+          "primary_axis": "xy",
+          "ss_vx": 0.11304,
+          "ss_vy": 0.00041,
+          "ss_wz": 0.00827,
+          "dyaw_deg": 15.901,
+          "disp_xy_m": 0.5264,
+          "roll_max_deg": 3.9,
+          "pitch_max_deg": 1.91,
+          "sum_tau2": 1444.8
+        },
+        {
+          "label": "curve_low",
+          "cmd": [
+            0.05,
+            0.0,
+            0.05
+          ],
+          "duration_s": 5.0,
+          "primary_axis": "xz",
+          "ss_vx": 0.07283,
+          "ss_vy": 0.00041,
+          "ss_wz": 0.03161,
+          "dyaw_deg": 6.949,
+          "disp_xy_m": 0.3605,
+          "roll_max_deg": 1.52,
+          "pitch_max_deg": 0.9,
+          "sum_tau2": 734.7
+        },
+        {
+          "label": "circle_slow",
+          "cmd": [
+            0.2,
+            0.0,
+            0.2
+          ],
+          "duration_s": 5.0,
+          "primary_axis": "xz",
+          "ss_vx": 0.21541,
+          "ss_vy": 0.00724,
+          "ss_wz": 0.08953,
+          "dyaw_deg": 21.487,
+          "disp_xy_m": 1.0504,
+          "roll_max_deg": 1.3,
+          "pitch_max_deg": 1.43,
+          "sum_tau2": 935.9
+        },
+        {
+          "label": "stop_final",
+          "cmd": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "duration_s": 3.0,
+          "primary_axis": null,
+          "ss_vx": 0.00775,
+          "ss_vy": 0.0018,
+          "ss_wz": -0.0681,
+          "dyaw_deg": -8.021,
+          "disp_xy_m": 0.0455,
+          "roll_max_deg": 0.8,
+          "pitch_max_deg": 1.03,
+          "sum_tau2": 1005.6
+        }
+      ]
+    }
+  ]
+}

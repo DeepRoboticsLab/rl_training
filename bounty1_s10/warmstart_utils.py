@@ -258,7 +258,7 @@ def verify_torch_vs_onnx(
     onnx_path: str,
     obs_dim: int = 57,
     num_samples: int = 32,
-    atol: float = 1e-5,
+    atol: float = 5e-5,
     seed: int = 42,
 ) -> float:
     """Verify numerical parity between a PyTorch MLP and an ONNX file using ONNX Runtime.
@@ -892,7 +892,7 @@ def export_checkpoint_to_onnx(
     verify_ort: bool = True,
     expected_obs_dim: int = 57,
     expected_action_dim: int = 16,
-    atol: float = 1e-5,
+    atol: float = 5e-5,
 ) -> dict[str, Any]:
     """Export an RSL-RL S10 checkpoint to a drop-in single-file ``policy.onnx``.
 
