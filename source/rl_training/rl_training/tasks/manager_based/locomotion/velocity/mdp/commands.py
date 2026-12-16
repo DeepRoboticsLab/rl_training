@@ -18,12 +18,32 @@ if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedEnv
 
 
+def _sample_signed_low_speed(
+    n: int,
+    full_range: tuple[float, float],
+    focus_prob: float,
+    focus_range: tuple[float, float],
+    device: torch.device | str,
+) -> torch.Tensor:
+    """Sample signed low-speed magnitudes with optional concentration near the 0.05 target band."""
+    mag_full = torch.empty(n, device=device).uniform_(float(full_range[0]), float(full_range[1]))
+    if focus_prob > 0.0:
+        mag_focus = torch.empty(n, device=device).uniform_(float(focus_range[0]), float(focus_range[1]))
+        use_focus = torch.empty(n, device=device).uniform_(0.0, 1.0) < float(focus_prob)
+        mag = torch.where(use_focus, mag_focus, mag_full)
+    else:
+        mag = mag_full
+    signs = torch.where(torch.empty(n, device=device).uniform_(0.0, 1.0) < 0.5, -1.0, 1.0)
+    return mag * signs
+
+
 class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
     """Command generator that generates a velocity command in SE(2) from uniform distribution with threshold.
 
     Supports fixed-proportion special-case samples that always use the original (full)
     velocity ranges, preventing catastrophic forgetting of basic skills as the curriculum
-    narrows the command range.
+    narrows the command range. Also supports optional stratified low-speed single-axis
+    sampling (disabled by default for full backwards compatibility).
     """
 
     cfg: mdp.UniformThresholdVelocityCommandCfg
@@ -95,8 +115,11 @@ class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
 
     def _resample_command(self, env_ids: Sequence[int]):
         super()._resample_command(env_ids)
-        # set small commands to zero
-        self.vel_command_b[env_ids, :2] *= (torch.norm(self.vel_command_b[env_ids, :2], dim=1) > 0.2).unsqueeze(1)
+        # set small commands to zero (configurable threshold; defaults to 0.2 for backwards compatibility)
+        if self.cfg.lin_vel_threshold > 0.0:
+            self.vel_command_b[env_ids, :2] *= (
+                torch.norm(self.vel_command_b[env_ids, :2], dim=1) > self.cfg.lin_vel_threshold
+            ).unsqueeze(1)
 
         # ---- Fixed-proportion special-case samples ----
         # These override the sampled command for a fixed fraction of envs,
@@ -110,10 +133,14 @@ class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
         r = torch.empty(n, device=self.device)
         # Assign each env a slot in [0, 1).  Slots are laid out as:
         #   [0,                          rel_zero_vel          ) -> zero velocity
-        #   [rel_zero_vel,              +rel_only_lin_y        ) -> only lin_y
-        #   [rel_zero_vel+rel_only_lin_y, +rel_only_lin_x      ) -> only lin_x
-        #   [...,                        +rel_only_ang_z        ) -> only ang_z
-        #   [...,                        1.0                    ) -> normal (no override)
+        #   [rel_zero_vel,              +rel_only_lin_y        ) -> only lin_y (full range)
+        #   [...,                       +rel_only_lin_x        ) -> only lin_x (full range)
+        #   [...,                       +rel_only_ang_z        ) -> only ang_z (full range)
+        #   [...,                       +rel_low_lin_x         ) -> stratified pure low-speed lin_x
+        #   [...,                       +rel_low_lin_y         ) -> stratified pure low-speed lin_y
+        #   [...,                       +rel_low_ang_z         ) -> stratified pure low-speed ang_z (direct wz)
+        #   [...,                       +rel_low_combined      ) -> stratified low-speed multi-axis
+        #   [...,                        1.0                   ) -> normal (no override)
         slot = r.uniform_(0.0, 1.0)
         cum = 0.0
 
@@ -137,10 +164,31 @@ class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
         mask_only_ang = (slot >= cum) & (slot < cum + rel_only_ang_z)
         cum += rel_only_ang_z
 
+        # --- Stratified pure low-speed single-axis & combined slots ---
+        rel_low_x = self.cfg.rel_low_lin_x_envs
+        mask_low_x = (slot >= cum) & (slot < cum + rel_low_x)
+        cum += rel_low_x
+
+        rel_low_y = self.cfg.rel_low_lin_y_envs
+        mask_low_y = (slot >= cum) & (slot < cum + rel_low_y)
+        cum += rel_low_y
+
+        rel_low_ang = self.cfg.rel_low_ang_z_envs
+        mask_low_ang = (slot >= cum) & (slot < cum + rel_low_ang)
+        cum += rel_low_ang
+
+        rel_low_comb = self.cfg.rel_low_combined_envs
+        mask_low_comb = (slot >= cum) & (slot < cum + rel_low_comb)
+        cum += rel_low_comb
+
         ids_zero = env_ids[mask_zero]
         ids_only_y = env_ids[mask_only_y]
         ids_only_x = env_ids[mask_only_x]
         ids_only_ang = env_ids[mask_only_ang]
+        ids_low_x = env_ids[mask_low_x]
+        ids_low_y = env_ids[mask_low_y]
+        ids_low_ang = env_ids[mask_low_ang]
+        ids_low_comb = env_ids[mask_low_comb]
 
         # Apply zero velocity
         if len(ids_zero) > 0:
@@ -176,12 +224,72 @@ class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
             if self.cfg.heading_command:
                 self.heading_target[ids_only_ang] = r_h.uniform_(*self.cfg.ranges.heading)
 
+        # Apply stratified pure low-speed lin_x: vx in ±low_lin_x_range, vy=0, wz=0
+        if len(ids_low_x) > 0:
+            self.vel_command_b[ids_low_x, 0] = _sample_signed_low_speed(
+                len(ids_low_x),
+                self.cfg.low_lin_x_range,
+                self.cfg.low_speed_focus_prob,
+                self.cfg.low_speed_focus_range,
+                self.device,
+            )
+            self.vel_command_b[ids_low_x, 1] = 0.0
+            self.vel_command_b[ids_low_x, 2] = 0.0
+            self.is_standing_env[ids_low_x] = False
+            self.is_heading_env[ids_low_x] = False
+
+        # Apply stratified pure low-speed lin_y: vx=0, vy in ±low_lin_y_range, wz=0
+        if len(ids_low_y) > 0:
+            self.vel_command_b[ids_low_y, 0] = 0.0
+            self.vel_command_b[ids_low_y, 1] = _sample_signed_low_speed(
+                len(ids_low_y),
+                self.cfg.low_lin_y_range,
+                self.cfg.low_speed_focus_prob,
+                self.cfg.low_speed_focus_range,
+                self.device,
+            )
+            self.vel_command_b[ids_low_y, 2] = 0.0
+            self.is_standing_env[ids_low_y] = False
+            self.is_heading_env[ids_low_y] = False
+
+        # Apply stratified pure low-speed ang_z: vx=0, vy=0, direct constant wz (is_heading_env=False!)
+        if len(ids_low_ang) > 0:
+            self.vel_command_b[ids_low_ang, 0] = 0.0
+            self.vel_command_b[ids_low_ang, 1] = 0.0
+            self.vel_command_b[ids_low_ang, 2] = _sample_signed_low_speed(
+                len(ids_low_ang),
+                self.cfg.low_ang_z_range,
+                self.cfg.low_speed_focus_prob,
+                self.cfg.low_speed_focus_range,
+                self.device,
+            )
+            self.is_standing_env[ids_low_ang] = False
+            self.is_heading_env[ids_low_ang] = False
+
+        # Apply stratified low-speed multi-axis blend for smooth transitions
+        if len(ids_low_comb) > 0:
+            m = len(ids_low_comb)
+            self.vel_command_b[ids_low_comb, 0] = _sample_signed_low_speed(
+                m, self.cfg.low_lin_x_range, 0.0, self.cfg.low_speed_focus_range, self.device
+            )
+            self.vel_command_b[ids_low_comb, 1] = _sample_signed_low_speed(
+                m, self.cfg.low_lin_y_range, 0.0, self.cfg.low_speed_focus_range, self.device
+            )
+            self.vel_command_b[ids_low_comb, 2] = _sample_signed_low_speed(
+                m, self.cfg.low_ang_z_range, 0.0, self.cfg.low_speed_focus_range, self.device
+            )
+            self.is_standing_env[ids_low_comb] = False
+            self.is_heading_env[ids_low_comb] = False
+
 
 @configclass
 class UniformThresholdVelocityCommandCfg(mdp.UniformVelocityCommandCfg):
     """Configuration for the uniform threshold velocity command generator."""
 
     class_type: type = UniformThresholdVelocityCommand
+
+    lin_vel_threshold: float = 0.2
+    """Norm threshold below which normal linear xy commands are zeroed (default 0.2 for backwards compatibility)."""
 
     rel_zero_vel_envs: float = 0.07
     """Fraction of environments that always receive a zero-velocity command.
@@ -210,6 +318,33 @@ class UniformThresholdVelocityCommandCfg(mdp.UniformVelocityCommandCfg):
     vx and vy are forced to zero; heading is sampled from the full range.
     Not affected by the command-level curriculum.
     """
+
+    rel_low_lin_x_envs: float = 0.0
+    """Fraction of environments receiving pure low-speed linear-x commands (vy=0, wz=0)."""
+
+    rel_low_lin_y_envs: float = 0.0
+    """Fraction of environments receiving pure low-speed linear-y commands (vx=0, wz=0)."""
+
+    rel_low_ang_z_envs: float = 0.0
+    """Fraction of environments receiving direct constant pure low-speed yaw commands (vx=0, vy=0)."""
+
+    rel_low_combined_envs: float = 0.0
+    """Fraction of environments receiving combined low-speed multi-axis commands."""
+
+    low_lin_x_range: tuple[float, float] = (0.025, 0.15)
+    """Unsigned magnitude range [min, max] for stratified low-speed linear-x commands."""
+
+    low_lin_y_range: tuple[float, float] = (0.025, 0.15)
+    """Unsigned magnitude range [min, max] for stratified low-speed linear-y commands."""
+
+    low_ang_z_range: tuple[float, float] = (0.025, 0.15)
+    """Unsigned magnitude range [min, max] for stratified low-speed angular-z commands."""
+
+    low_speed_focus_prob: float = 0.45
+    """Probability that a stratified single-axis low-speed sample focuses inside ``low_speed_focus_range``."""
+
+    low_speed_focus_range: tuple[float, float] = (0.04, 0.065)
+    """Focused magnitude window centered around the 0.05 acceptance benchmark."""
 
 
 class DiscreteCommandController(CommandTerm):

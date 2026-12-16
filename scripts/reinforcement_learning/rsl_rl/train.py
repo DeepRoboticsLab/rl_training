@@ -38,6 +38,49 @@ parser.add_argument("--max_iterations", type=int, default=None, help="RL Policy 
 parser.add_argument(
     "--distributed", action="store_true", default=False, help="Run training with multiple GPUs or nodes."
 )
+# Generic warm-start & frozen-teacher anchoring hooks (no-op unless passed)
+parser.add_argument(
+    "--init_actor_from_onnx",
+    type=str,
+    default=None,
+    help="Optional ONNX policy path to warm-start actor MLP weights directly.",
+)
+parser.add_argument(
+    "--init_actor_std",
+    type=float,
+    default=0.25,
+    help="Initial actor action std when warm-starting from ONNX (default: 0.25).",
+)
+parser.add_argument(
+    "--init_wheel_std",
+    type=float,
+    default=None,
+    help="Optional separate initial std for wheel joints (indices 12..15) during ONNX warm-start.",
+)
+parser.add_argument(
+    "--critic_warmup_iters",
+    type=int,
+    default=None,
+    help="Number of initial PPO iterations to train only the critic while keeping actor frozen.",
+)
+parser.add_argument(
+    "--teacher_onnx_path",
+    type=str,
+    default=None,
+    help="Optional frozen factory teacher ONNX path for command/terrain-gated action anchoring.",
+)
+parser.add_argument(
+    "--teacher_anchor_coef",
+    type=float,
+    default=None,
+    help="Override teacher action-anchor MSE loss coefficient.",
+)
+parser.add_argument(
+    "--init_gait_level",
+    type=float,
+    default=None,
+    help="Optional initial global gait_level in [0, 1] (recommended 1.0 for warm-start fine-tuning).",
+)
 # append RSL-RL cli arguments
 cli_args.add_rsl_rl_args(parser)
 # append AppLauncher cli args
@@ -122,6 +165,30 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
         args_cli.max_iterations if args_cli.max_iterations is not None else agent_cfg.max_iterations
     )
 
+    # Apply optional warm-start / teacher-anchor overrides cleanly on algorithm & env configs
+    if args_cli.critic_warmup_iters is not None and hasattr(agent_cfg.algorithm, "critic_warmup_iters"):
+        agent_cfg.algorithm.critic_warmup_iters = int(args_cli.critic_warmup_iters)
+    effective_teacher_onnx = args_cli.teacher_onnx_path
+    if (
+        effective_teacher_onnx is None
+        and args_cli.init_actor_from_onnx is not None
+        and getattr(agent_cfg.algorithm, "teacher_anchor_coef", 0.0) > 0.0
+    ):
+        effective_teacher_onnx = args_cli.init_actor_from_onnx
+    if effective_teacher_onnx is not None and hasattr(agent_cfg.algorithm, "teacher_onnx_path"):
+        agent_cfg.algorithm.teacher_onnx_path = os.path.abspath(effective_teacher_onnx)
+    if args_cli.teacher_anchor_coef is not None and hasattr(agent_cfg.algorithm, "teacher_anchor_coef"):
+        agent_cfg.algorithm.teacher_anchor_coef = float(args_cli.teacher_anchor_coef)
+    if effective_teacher_onnx is not None and hasattr(env_cfg, "rewards"):
+        anchor_term = getattr(env_cfg.rewards, "factory_action_anchor", None)
+        if anchor_term is not None and isinstance(getattr(anchor_term, "params", None), dict):
+            anchor_term.params["teacher_onnx_path"] = os.path.abspath(effective_teacher_onnx)
+    if args_cli.init_gait_level is not None:
+        from rl_training.tasks.manager_based.locomotion.velocity.mdp import rewards as vel_rewards
+
+        vel_rewards.gait_level = float(max(0.0, min(1.0, args_cli.init_gait_level)))
+        print(f"[INFO] Initialized global gait_level = {vel_rewards.gait_level:.3f}")
+
     runner_class_name = getattr(agent_cfg, "class_name", "OnPolicyRunner")
     is_custom_runner = runner_class_name not in ("OnPolicyRunner", "DistillationRunner")
 
@@ -191,11 +258,36 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
     
     # write git state to logs
     runner.add_git_repo_to_log(__file__)
-    # load the checkpoint
+    # load the checkpoint (supports both full resume and actor-only ONNX warm-start checkpoints)
     if agent_cfg.resume or agent_cfg.algorithm.class_name == "Distillation":
         print(f"[INFO]: Loading model checkpoint from: {resume_path}")
-        # load previously trained model
-        runner.load(resume_path)
+        ckpt_peek = torch.load(resume_path, map_location="cpu", weights_only=False)
+        if isinstance(ckpt_peek, dict) and ckpt_peek.get("infos", {}).get("warmstart_actor_only"):
+            print("[INFO]: Detected actor-only warm-start checkpoint; loading actor weights only.")
+            runner.load(
+                resume_path,
+                load_cfg={"actor": True, "critic": False, "optimizer": False, "iteration": False, "rnd": False},
+            )
+        else:
+            runner.load(resume_path)
+    elif args_cli.init_actor_from_onnx:
+        from rl_training.tasks.manager_based.locomotion.velocity.config.wheeled.deeprobotics_s10.warmstart_utils import (
+            load_onnx_into_rsl_rl_actor,
+        )
+
+        init_std: float | list[float] = float(args_cli.init_actor_std)
+        if args_cli.init_wheel_std is not None:
+            init_std = [float(args_cli.init_actor_std)] * 12 + [float(args_cli.init_wheel_std)] * 4
+        max_diff = load_onnx_into_rsl_rl_actor(
+            runner.alg.actor,
+            args_cli.init_actor_from_onnx,
+            init_std=init_std,
+            verify_ort=True,
+        )
+        print(
+            f"[INFO]: Warm-started actor from ONNX {args_cli.init_actor_from_onnx} "
+            f"(max_abs_diff={max_diff:.3e}, init_std={init_std})"
+        )
 
     # dump the configuration into log-directory
     dump_yaml(os.path.join(log_dir, "params", "env.yaml"), env_cfg)
