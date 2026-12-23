@@ -20,9 +20,12 @@ from rl_training.tasks.manager_based.locomotion.velocity.velocity_env_cfg import
 )
 
 from .rewards import (
+    LowSpeedUnloadingGaitSymmetry,
     joint_pos_penalty_turn_side,
     low_speed_cross_axis_penalty,
     low_speed_directional_progress,
+    low_speed_loaded_lateral_slip_penalty,
+    low_speed_unloading_gait_status,
     track_ang_vel_z_fine_exp,
     track_lin_vel_xy_fine_exp,
     zero_cmd_wheel_vel_l2,
@@ -94,7 +97,50 @@ class DeeproboticsS10RewardsCfg(RewardsCfg):
     low_speed_cross_axis_penalty = RewTerm(
         func=low_speed_cross_axis_penalty,
         weight=0.0,
-        params={"command_name": "base_velocity", "min_cmd": 0.02, "max_cmd": 0.20, "lin_std": 0.035, "ang_std": 0.025},
+        params={"command_name": "base_velocity", "min_cmd": 0.02, "max_cmd": 0.20, "lin_std": 0.020, "ang_std": 0.015},
+    )
+
+    low_speed_loaded_lateral_slip_penalty = RewTerm(
+        func=low_speed_loaded_lateral_slip_penalty,
+        weight=0.0,
+        params={
+            "command_name": "base_velocity",
+            "sensor_cfg": SceneEntityCfg("contact_forces", body_names=""),
+            "asset_cfg": SceneEntityCfg("robot", body_names=""),
+            "min_cmd": 0.02,
+            "max_cmd": 0.25,
+            "normal_force_scale": 80.0,
+        },
+    )
+
+    low_speed_unloading_gait_status = RewTerm(
+        func=low_speed_unloading_gait_status,
+        weight=0.0,
+        params={
+            "command_name": "base_velocity",
+            "sensor_cfg": SceneEntityCfg("contact_forces", body_names=""),
+            "asset_cfg": SceneEntityCfg("robot", body_names=""),
+            "group_a_body_names": ["fl_wheel", "hr_wheel"],
+            "group_b_body_names": ["fr_wheel", "hl_wheel"],
+            "target_height": 0.018,
+            "min_cmd": 0.02,
+            "max_cmd": 0.25,
+        },
+    )
+
+    low_speed_unloading_gait_symmetry = RewTerm(
+        func=LowSpeedUnloadingGaitSymmetry,
+        weight=0.0,
+        params={
+            "command_name": "base_velocity",
+            "sensor_cfg": SceneEntityCfg("contact_forces", body_names=""),
+            "group_a_body_names": ["fl_wheel", "hr_wheel"],
+            "group_b_body_names": ["fr_wheel", "hl_wheel"],
+            "target_duty": 0.5,
+            "std": 0.15,
+            "min_cmd": 0.02,
+            "max_cmd": 0.25,
+        },
     )
 
 
@@ -197,7 +243,7 @@ class DeeproboticsS10RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
             mode="startup",
             params={
                 "asset_cfg": SceneEntityCfg("robot", joint_names=".*"),
-                "friction_distribution_params": (0.0, 0.45),
+                "friction_distribution_params": (0.0, 0.50),
                 "operation": "abs",
                 "distribution": "uniform",
             },
@@ -208,7 +254,7 @@ class DeeproboticsS10RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         sub_terrains = self.scene.terrain.terrain_generator.sub_terrains
 
         # Flat plane terrain for clean low-speed stiction calibration
-        sub_terrains["flat"] = MeshPlaneTerrainCfg(proportion=0.10, size=(8.0, 8.0))
+        sub_terrains["flat"] = MeshPlaneTerrainCfg(proportion=0.15, size=(8.0, 8.0))
 
         # MeshPyramidStairsTerrainCfg
         sub_terrains["pyramid_stairs"].proportion = 0.1
@@ -240,7 +286,7 @@ class DeeproboticsS10RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         sub_terrains["boxes"].holes = False
 
         # HfRandomUniformTerrainCfg
-        sub_terrains["random_rough"].proportion = 0.30
+        sub_terrains["random_rough"].proportion = 0.25
         sub_terrains["random_rough"].size = (8.0, 8.0)
         sub_terrains["random_rough"].flat_patch_sampling = None
         sub_terrains["random_rough"].border_width = 0.25
@@ -275,8 +321,8 @@ class DeeproboticsS10RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         sub_terrains["hf_pyramid_slope_inv"].platform_width = 2.0
         sub_terrains["hf_pyramid_slope_inv"].inverted = True
 
-        self.events.randomize_rigid_body_material.params["static_friction_range"] = [0.2, 1.2]
-        self.events.randomize_rigid_body_material.params["dynamic_friction_range"] = [0.2, 1.2]
+        self.events.randomize_rigid_body_material.params["static_friction_range"] = [0.4, 1.4]
+        self.events.randomize_rigid_body_material.params["dynamic_friction_range"] = [0.4, 1.4]
         self.events.randomize_rigid_body_material.params["restitution_range"] = [0.1, 0.15]
 
         # ------------------------------Rewards------------------------------
@@ -376,16 +422,26 @@ class DeeproboticsS10RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.rewards.track_ang_vel_z_exp.params["std"] = math.sqrt(0.25)
         self.rewards.zero_cmd_wheel_vel_l2.weight = -0.3
         self.rewards.zero_cmd_wheel_vel_l2.params["asset_cfg"].joint_names = self.wheel_joint_names
-        # Mild default suppresses orthogonal yaw/lateral drift without over-damping long runs;
-        # short polish passes can raise via Hydra (e.g. env.rewards.low_speed_cross_axis_penalty.weight=-2.5).
-        self.rewards.low_speed_cross_axis_penalty.weight = -0.5
-        self.rewards.track_lin_vel_xy_fine_exp.weight = 4.0
-        self.rewards.track_lin_vel_xy_fine_exp.params["std"] = 0.045
+        self.rewards.low_speed_cross_axis_penalty.weight = -3.0
+        self.rewards.low_speed_cross_axis_penalty.params["lin_std"] = 0.020
+        self.rewards.low_speed_cross_axis_penalty.params["ang_std"] = 0.015
+        self.rewards.low_speed_loaded_lateral_slip_penalty.weight = -4.0
+        self.rewards.low_speed_loaded_lateral_slip_penalty.params["sensor_cfg"].body_names = [self.foot_link_name]
+        self.rewards.low_speed_loaded_lateral_slip_penalty.params["asset_cfg"].body_names = [self.foot_link_name]
+        self.rewards.low_speed_loaded_lateral_slip_penalty.params["normal_force_scale"] = 80.0
+        self.rewards.low_speed_unloading_gait_status.weight = 1.5
+        self.rewards.low_speed_unloading_gait_status.params["sensor_cfg"].body_names = [self.foot_link_name]
+        self.rewards.low_speed_unloading_gait_status.params["asset_cfg"].body_names = [self.foot_link_name]
+        self.rewards.low_speed_unloading_gait_status.params["target_height"] = 0.018
+        self.rewards.low_speed_unloading_gait_symmetry.weight = 2.0
+        self.rewards.low_speed_unloading_gait_symmetry.params["sensor_cfg"].body_names = [self.foot_link_name]
+        self.rewards.track_lin_vel_xy_fine_exp.weight = 6.0
+        self.rewards.track_lin_vel_xy_fine_exp.params["std"] = 0.030
         self.rewards.track_lin_vel_xy_fine_exp.params["min_cmd"] = 0.02
         self.rewards.track_lin_vel_xy_fine_exp.params["max_cmd"] = 0.25
         self.rewards.track_lin_vel_xy_fine_exp.params["fade_width"] = 0.10
-        self.rewards.track_ang_vel_z_fine_exp.weight = 3.5
-        self.rewards.track_ang_vel_z_fine_exp.params["std"] = 0.045
+        self.rewards.track_ang_vel_z_fine_exp.weight = 5.5
+        self.rewards.track_ang_vel_z_fine_exp.params["std"] = 0.030
         self.rewards.track_ang_vel_z_fine_exp.params["min_cmd"] = 0.02
         self.rewards.track_ang_vel_z_fine_exp.params["max_cmd"] = 0.25
         self.rewards.track_ang_vel_z_fine_exp.params["fade_width"] = 0.10
