@@ -183,11 +183,12 @@ class Dataset_Loader:
 
     def get_full_frame_at_time_batch(self, traj_idxs: torch.Tensor, times: torch.Tensor) -> torch.Tensor:
         """Batch interpolate motion frames at given times across trajectories."""
-        p = times / self.trajectory_lens[traj_idxs]
-        n = self.trajectory_num_frames[traj_idxs]
-
-        idx_low = torch.floor(p * n).long()
-        idx_high = torch.ceil(p * n).long()
+        # N frames span N - 1 intervals. Single-frame clips have zero duration.
+        duration = self.trajectory_lens[traj_idxs]
+        phase = times / duration.masked_fill(duration == 0, 1.0)
+        frame = phase.clamp(0.0, 1.0) * (self.trajectory_num_frames[traj_idxs] - 1)
+        idx_low = torch.floor(frame).long()
+        idx_high = torch.ceil(frame).long()
 
         batch_size = len(traj_idxs)
         all_frame_pos_starts = torch.zeros(batch_size, self.POS_SIZE, device=self.device)
@@ -214,7 +215,7 @@ class Dataset_Loader:
                 :, self.PROJECTED_GRAVITY_START_IDX:self.HAND_AND_FOOT_POS_END_IDX
             ]
 
-        blend = (p * n - idx_low).unsqueeze(-1).to(dtype=torch.float32)
+        blend = (frame - idx_low).unsqueeze(-1).to(dtype=torch.float32)
 
         pos_blend = self.slerp(all_frame_pos_starts, all_frame_pos_ends, blend)
         rot_blend = utils.quaternion_slerp(all_frame_rot_starts, all_frame_rot_ends, blend)

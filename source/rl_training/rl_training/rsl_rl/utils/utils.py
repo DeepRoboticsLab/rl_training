@@ -121,7 +121,8 @@ def quaternion_slerp(q_start, q_end, fraction, spin=0, shortestpath=True):
     final_mask = torch.logical_or(final_mask, angle_mask)
     final_mask = torch.logical_not(final_mask)
 
-    isin = 1.0 / angle
+    sin_angle = torch.sin(angle)
+    isin = 1.0 / sin_angle.masked_fill(sin_angle == 0, 1.0)
     q0 *= torch.sin((1.0 - fraction) * angle) * isin
     q1 *= torch.sin(fraction * angle) * isin
     q0 += q1
