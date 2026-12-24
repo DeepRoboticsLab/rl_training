@@ -17,7 +17,7 @@ _EPS = np.finfo(float).eps * 4.0
 class RunningMeanStd:
     """Running mean and standard deviation with a sliding window."""
 
-    def __init__(self, device="cuda:0", shape: tuple = (), window_size: int = 200):
+    def __init__(self, device="cuda:0", shape: int | tuple = (), window_size: int = 200):
         """Calculate the running mean and std of the last ``window_size`` updates.
 
         Args:
@@ -28,16 +28,20 @@ class RunningMeanStd:
         self.window_size = window_size
         self.mean = torch.zeros(shape, dtype=torch.float64, device=device)
         self.var = torch.ones(shape, dtype=torch.float64, device=device)
-        self.mean_history = torch.zeros((window_size, shape), dtype=torch.float64, device=device)
-        self.var_history = torch.zeros((window_size, shape), dtype=torch.float64, device=device)
+        self.mean_history = self.mean.new_zeros((window_size, *self.mean.shape))
+        self.var_history = self.var.new_zeros((window_size, *self.var.shape))
         self.current_index = 0
         self.total_updates = 0
 
     def update(self, arr: torch.Tensor) -> None:
-        batch_mean = arr.mean(dim=0)
-        batch_var = arr.var(dim=0, unbiased=True)
+        if arr.shape[0] == 0:
+            return
 
-        # Store the current batch's mean, var, and count in the history
+        batch_mean = arr.mean(dim=0)
+        # A singleton has no within-batch spread. Keep sample variance for larger batches.
+        batch_var = arr.var(dim=0, unbiased=arr.shape[0] > 1)
+
+        # Store the current batch's mean and variance in the history
         self.mean_history[self.current_index] = batch_mean
         self.var_history[self.current_index] = batch_var
 
