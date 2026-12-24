@@ -57,6 +57,9 @@ def _load_yaml(path: Path) -> dict:
 # ---------------------------------------------------------------------------
 
 def _flatten(d, prefix="") -> dict:
+    # Keep explicitly empty settings distinct from missing keys.
+    if prefix and isinstance(d, (dict, list, tuple)) and not d:
+        return {prefix: d}
     items = {}
     if isinstance(d, dict):
         for k, v in d.items():
