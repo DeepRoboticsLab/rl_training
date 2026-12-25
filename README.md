@@ -19,7 +19,7 @@
 | [Deeprobotics M20S](https://www.deeprobotics.cn/robot/index/m20.html) | Rough-Deeprobotics-M20S-v0 | <img src="./docs/imgs/deeprobotics_m20.png" alt="deeprobotics_m20s" width="300"> | — |
 | [Deeprobotics DR02](https://www.deeprobotics.cn/robot/index/dr02.html) | Amp-Flat-Deeprobotics-DR02-v0 | <img src="./docs/imgs/deeprobotics_dr02.png" alt="deeprobotics_dr02" width="300"> | **Training** [Bilibili](https://b23.tv/658wI0Q) / [YouTube](https://youtu.be/xmptqd-LDUs?si=APUTRh6i8KmLGrmD)<br>**DR02 Pro deployment** [Bilibili](https://www.bilibili.com/video/BV1q6xD6MEEk/) / [YouTube](https://youtu.be/6G4IpndLDF0) |
 | [Deeprobotics DR02](https://www.deeprobotics.cn/robot/index/dr02.html) | Depth-Rough-Deeprobotics-DR02-v0 | <img src="./docs/imgs/deeprobotics_dr02.png" alt="deeprobotics_dr02" width="300"> | — |
-| [Deeprobotics S10](https://www.deeprobotics.cn/robot/index/lynxs10.html) | Rough-Deeprobotics-S10-v0 | <img src="./docs/imgs/deeprobotics_s10.png" alt="deeprobotics_s10" width="300"> | — |
+| [Deeprobotics S10](https://www.deeprobotics.cn/robot/index/lynxs10.html) | Rough-Deeprobotics-S10-v0 | <img src="./docs/imgs/deeprobotics_s10.png" alt="deeprobotics_s10" width="300"> | [S10 Low-Speed Guide & Weights](./policies/s10_bounty1/README.md) |
 
 ## Installation
 
@@ -125,9 +125,41 @@ Add `--keyboard` to the velocity-task playback command to control one robot.
 | Lateral | Numpad 4 or Right | Numpad 6 or Left |
 | Yaw | Numpad 7 or Z | Numpad 9 or X |
 
-### Lite3 and M20 checkpoint export
+### S10 low-speed locomotion
 
-The standalone ONNX exporter supports Lite3 and M20 checkpoints and runs without Isaac Sim. Set `--robot` to `lite3` or `m20` to match the checkpoint.
+Full Chinese documentation, 7-node 4-layer ELU MLP weights (`785 KB`, `obs [1, 57] -> actions [1, 16]`, drop-in compatible with `sdk_deploy` with zero C++ changes), and 1000 Hz MuJoCo evaluation reports are located in [`policies/s10_bounty1/`](./policies/s10_bounty1/README.md).
+
+```bash
+# 1. Run unit tests & 1000 Hz MuJoCo evaluations (no GPU required)
+pytest tests/test_s10_bounty1.py -v
+python scripts/tools/eval_s10_bounty1_mujoco.py \
+  --onnx policies/s10_bounty1/policy.onnx \
+  --baseline-onnx /path/to/sdk_deploy/src/S10_sdk_deploy/policy/policy.onnx \
+  --xml /path/to/sdk_deploy/src/S10_sdk_deploy/S10_description/s10_mjcf/mjcf/S10.xml \
+  --workers 8
+python scripts/tools/eval_s10_v4_master_gate.py \
+  --onnx policies/s10_bounty1/policy.onnx \
+  --baseline /path/to/sdk_deploy/src/S10_sdk_deploy/policy/policy.onnx \
+  --xml /path/to/sdk_deploy/src/S10_sdk_deploy/S10_description/s10_mjcf/mjcf/S10.xml \
+  --workers 8
+python scripts/tools/eval_s10_v2_comprehensive.py \
+  --onnx policies/s10_bounty1/policy.onnx \
+  --baseline-onnx /path/to/sdk_deploy/src/S10_sdk_deploy/policy/policy.onnx \
+  --xml /path/to/sdk_deploy/src/S10_sdk_deploy/S10_description/s10_mjcf/mjcf/S10.xml \
+  --workers 8
+
+# 2. Stage-1 Isaac Lab airborne/dual-CoM/thermal PPO + Stage-2 1000 Hz MuJoCo ES/DAgger/orthogonal polish
+python scripts/reinforcement_learning/rsl_rl/train.py --task Rough-Deeprobotics-S10-V4Optimal-v0 --headless
+python scripts/reinforcement_learning/rsl_rl/train.py --task Rough-Deeprobotics-S10-ThermalCruise-v0 --headless
+python scripts/reinforcement_learning/rsl_rl/train.py --task Rough-Deeprobotics-S10-Obstacle-v0 --headless
+python scripts/tools/es_s10_v4_optimal_specialist.py --help
+python scripts/tools/train_s10_v4_optimal_consolidate.py --help
+python scripts/tools/es_s10_v4_axis_col_polish.py --help
+```
+
+### Lite3, M20, and S10 checkpoint export
+
+The standalone ONNX exporter supports Lite3, M20, and S10 checkpoints and runs without Isaac Sim. Set `--robot` to `lite3`, `m20`, or `s10` to match the checkpoint.
 
 ```bash
 python scripts/tools/export_onnx_fast.py --robot lite3 \

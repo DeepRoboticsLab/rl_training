@@ -38,6 +38,48 @@ parser.add_argument("--max_iterations", type=int, default=None, help="RL Policy 
 parser.add_argument(
     "--distributed", action="store_true", default=False, help="Run training with multiple GPUs or nodes."
 )
+parser.add_argument(
+    "--init_actor_from_onnx",
+    type=str,
+    default=None,
+    help="Optional path to official S10 policy.onnx to warm-start actor MLP weights without altering 57->16 contract.",
+)
+parser.add_argument(
+    "--critic_warmup_iters",
+    type=int,
+    default=60,
+    help="Initial PPO iterations with frozen actor to calibrate critic value function (active when --init_actor_from_onnx is set).",
+)
+parser.add_argument(
+    "--warmstart_std",
+    type=float,
+    default=0.72,
+    help="Initial Gaussian exploration std when warm-starting from a converged ONNX policy.",
+)
+parser.add_argument(
+    "--finetune_lr",
+    type=float,
+    default=5.5e-4,
+    help="Joint PPO fine-tuning learning rate after critic warmup when --init_actor_from_onnx is set.",
+)
+parser.add_argument(
+    "--finetune_kl",
+    type=float,
+    default=0.01,
+    help="Target adaptive KL threshold during ONNX warm-start fine-tuning.",
+)
+parser.add_argument(
+    "--teacher_anchor_coef",
+    type=float,
+    default=6.0,
+    help="Online high-speed (||cmd||>=0.24) factory ONNX teacher anchor loss weight (0 to disable).",
+)
+parser.add_argument(
+    "--export_onnx_path",
+    type=str,
+    default=None,
+    help="Optional path to automatically export and verify drop-in [1,57]->[1,16] ONNX policy after training.",
+)
 # append RSL-RL cli arguments
 cli_args.add_rsl_rl_args(parser)
 # append AppLauncher cli args
@@ -192,17 +234,84 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
     # write git state to logs
     runner.add_git_repo_to_log(__file__)
     # load the checkpoint
+    teacher_mlp = None
     if agent_cfg.resume or agent_cfg.algorithm.class_name == "Distillation":
         print(f"[INFO]: Loading model checkpoint from: {resume_path}")
         # load previously trained model
         runner.load(resume_path)
+    elif args_cli.init_actor_from_onnx is not None:
+        tools_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "tools"))
+        if tools_dir not in sys.path:
+            sys.path.insert(0, tools_dir)
+        from s10_onnx_warmstart import (
+            attach_online_teacher_anchor,
+            export_actor_mlp_to_onnx,
+            find_rsl_rl_actor_mlp,
+            load_actor_from_onnx_into_runner,
+        )
+
+        print(
+            f"[INFO]: Warm-starting actor from ONNX '{args_cli.init_actor_from_onnx}' "
+            f"(warmstart_std={args_cli.warmstart_std}, anchor_coef={args_cli.teacher_anchor_coef})"
+        )
+        teacher_mlp = load_actor_from_onnx_into_runner(
+            runner,
+            args_cli.init_actor_from_onnx,
+            device=agent_cfg.device,
+            warmstart_std=args_cli.warmstart_std,
+        )
+        if args_cli.teacher_anchor_coef > 0.0:
+            attach_online_teacher_anchor(
+                runner,
+                teacher_mlp,
+                anchor_coef=args_cli.teacher_anchor_coef,
+                cmd_low=0.24,
+                cmd_high=0.36,
+            )
 
     # dump the configuration into log-directory
     dump_yaml(os.path.join(log_dir, "params", "env.yaml"), env_cfg)
     dump_yaml(os.path.join(log_dir, "params", "agent.yaml"), agent_cfg)
-    
+
     # run training
-    runner.learn(num_learning_iterations=agent_cfg.max_iterations, init_at_random_ep_len=True)
+    if args_cli.init_actor_from_onnx is not None and args_cli.critic_warmup_iters > 0:
+        actor_params = list(runner.alg.actor.parameters())
+        for p in actor_params:
+            p.requires_grad_(False)
+        runner.alg.schedule = "fixed"
+        runner.alg.learning_rate = 1.0e-3
+        for pg in runner.alg.optimizer.param_groups:
+            pg["lr"] = 1.0e-3
+        print(f"[INFO]: Stage 1/2 — Critic warmup ({args_cli.critic_warmup_iters} iters, actor frozen, lr=1e-3)")
+        runner.learn(num_learning_iterations=args_cli.critic_warmup_iters, init_at_random_ep_len=True)
+
+        for p in actor_params:
+            p.requires_grad_(True)
+        runner.alg.schedule = "adaptive"
+        runner.alg.learning_rate = args_cli.finetune_lr
+        if hasattr(runner.alg, "desired_kl") and args_cli.finetune_kl > 0.0:
+            runner.alg.desired_kl = args_cli.finetune_kl
+        runner.alg.optimizer = torch.optim.Adam(
+            list(runner.alg.actor.parameters()) + list(runner.alg.critic.parameters()),
+            lr=args_cli.finetune_lr,
+        )
+        print(
+            f"[INFO]: Stage 2/2 — Joint PPO fine-tuning ({agent_cfg.max_iterations} iters, "
+            f"lr={args_cli.finetune_lr}, desired_kl={args_cli.finetune_kl})"
+        )
+        runner.learn(num_learning_iterations=agent_cfg.max_iterations, init_at_random_ep_len=False)
+    else:
+        runner.learn(num_learning_iterations=agent_cfg.max_iterations, init_at_random_ep_len=True)
+
+    # Optional automatic drop-in ONNX export + ORT verification
+    if args_cli.export_onnx_path is not None:
+        tools_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "tools"))
+        if tools_dir not in sys.path:
+            sys.path.insert(0, tools_dir)
+        from s10_onnx_warmstart import export_actor_mlp_to_onnx, find_rsl_rl_actor_mlp
+
+        max_err = export_actor_mlp_to_onnx(find_rsl_rl_actor_mlp(runner), args_cli.export_onnx_path)
+        print(f"[INFO]: Exported drop-in S10 ONNX to '{args_cli.export_onnx_path}' (ORT roundtrip diff={max_err:.3e})")
 
     # close the simulator
     env.close()

@@ -5,14 +5,16 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from isaaclab.utils import configclass
-from isaaclab_rl.rsl_rl import RslRlOnPolicyRunnerCfg, RslRlPpoAlgorithmCfg
+from isaaclab_rl.rsl_rl import RslRlOnPolicyRunnerCfg, RslRlPpoAlgorithmCfg, RslRlSymmetryCfg
+
+from ..symmetry import compute_symmetric_states
 
 
 @configclass
 class DeeproboticsS10RoughPPORunnerCfg(RslRlOnPolicyRunnerCfg):
     num_steps_per_env = 24
     max_iterations = 50000
-    save_interval = 100
+    save_interval = 15
     experiment_name = "deeprobotics_s10_rough"
     empirical_normalization = False
     clip_actions = 100
@@ -59,3 +61,45 @@ class DeeproboticsS10FlatPPORunnerCfg(DeeproboticsS10RoughPPORunnerCfg):
 
         self.max_iterations = 5000
         self.experiment_name = "deeprobotics_s10_flat"
+
+
+@configclass
+class DeeproboticsS10AirborneLowSpeedPPORunnerCfg(DeeproboticsS10RoughPPORunnerCfg):
+    """V3 runner with exact L/R mirror symmetry data augmentation + mirror loss."""
+
+    def __post_init__(self):
+        super().__post_init__()
+
+        self.max_iterations = 900
+        self.save_interval = 50
+        self.experiment_name = "deeprobotics_s10_v3_airborne"
+        self.actor["distribution_cfg"]["init_std"] = 1.0
+        self.algorithm.entropy_coef = 0.004
+        self.algorithm.learning_rate = 1.0e-3
+        self.algorithm.symmetry_cfg = RslRlSymmetryCfg(
+            use_data_augmentation=True,
+            use_mirror_loss=True,
+            mirror_loss_coeff=0.25,
+            data_augmentation_func=compute_symmetric_states,
+        )
+
+
+@configclass
+class DeeproboticsS10V4OptimalPPORunnerCfg(DeeproboticsS10AirborneLowSpeedPPORunnerCfg):
+    """V4 runner with stronger mirror symmetry and lower entropy for tight low-heat convergence."""
+
+    def __post_init__(self):
+        super().__post_init__()
+
+        self.max_iterations = 600
+        self.save_interval = 40
+        self.experiment_name = "deeprobotics_s10_v4_optimal"
+        self.actor["distribution_cfg"]["init_std"] = 0.45
+        self.algorithm.entropy_coef = 0.0025
+        self.algorithm.learning_rate = 5.0e-4
+        self.algorithm.symmetry_cfg = RslRlSymmetryCfg(
+            use_data_augmentation=True,
+            use_mirror_loss=True,
+            mirror_loss_coeff=0.35,
+            data_augmentation_func=compute_symmetric_states,
+        )
