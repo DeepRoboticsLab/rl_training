@@ -95,8 +95,10 @@ class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
 
     def _resample_command(self, env_ids: Sequence[int]):
         super()._resample_command(env_ids)
-        # set small commands to zero
-        self.vel_command_b[env_ids, :2] *= (torch.norm(self.vel_command_b[env_ids, :2], dim=1) > 0.2).unsqueeze(1)
+        # set tiny commands below threshold to zero (lowered for Bounty #1 low-speed responsiveness)
+        self.vel_command_b[env_ids, :2] *= (
+            torch.norm(self.vel_command_b[env_ids, :2], dim=1) > self.cfg.small_cmd_threshold
+        ).unsqueeze(1)
 
         # ---- Fixed-proportion special-case samples ----
         # These override the sampled command for a fixed fraction of envs,
@@ -137,10 +139,26 @@ class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
         mask_only_ang = (slot >= cum) & (slot < cum + rel_only_ang_z)
         cum += rel_only_ang_z
 
+        # --- Stratified low-speed single-axis buckets (e.g. 0.03-0.15 m/s or rad/s) ---
+        rel_low_x = self.cfg.rel_low_speed_x_envs
+        mask_low_x = (slot >= cum) & (slot < cum + rel_low_x)
+        cum += rel_low_x
+
+        rel_low_y = self.cfg.rel_low_speed_y_envs
+        mask_low_y = (slot >= cum) & (slot < cum + rel_low_y)
+        cum += rel_low_y
+
+        rel_low_z = self.cfg.rel_low_speed_z_envs
+        mask_low_z = (slot >= cum) & (slot < cum + rel_low_z)
+        cum += rel_low_z
+
         ids_zero = env_ids[mask_zero]
         ids_only_y = env_ids[mask_only_y]
         ids_only_x = env_ids[mask_only_x]
         ids_only_ang = env_ids[mask_only_ang]
+        ids_low_x = env_ids[mask_low_x]
+        ids_low_y = env_ids[mask_low_y]
+        ids_low_z = env_ids[mask_low_z]
 
         # Apply zero velocity
         if len(ids_zero) > 0:
@@ -176,6 +194,32 @@ class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
             if self.cfg.heading_command:
                 self.heading_target[ids_only_ang] = r_h.uniform_(*self.cfg.ranges.heading)
 
+        # Apply pure low-speed single-axis commands (symmetric +/- [low_min, low_max])
+        lo_min, lo_max = self.cfg.low_speed_mag_range
+        if len(ids_low_x) > 0:
+            mag = torch.empty(len(ids_low_x), device=self.device).uniform_(lo_min, lo_max)
+            sgn = torch.where(torch.rand(len(ids_low_x), device=self.device) < 0.5, -1.0, 1.0)
+            self.vel_command_b[ids_low_x, :] = 0.0
+            self.vel_command_b[ids_low_x, 0] = sgn * mag
+            self.is_standing_env[ids_low_x] = False
+            self.is_heading_env[ids_low_x] = False
+
+        if len(ids_low_y) > 0:
+            mag = torch.empty(len(ids_low_y), device=self.device).uniform_(lo_min, lo_max)
+            sgn = torch.where(torch.rand(len(ids_low_y), device=self.device) < 0.5, -1.0, 1.0)
+            self.vel_command_b[ids_low_y, :] = 0.0
+            self.vel_command_b[ids_low_y, 1] = sgn * mag
+            self.is_standing_env[ids_low_y] = False
+            self.is_heading_env[ids_low_y] = False
+
+        if len(ids_low_z) > 0:
+            mag = torch.empty(len(ids_low_z), device=self.device).uniform_(lo_min, lo_max)
+            sgn = torch.where(torch.rand(len(ids_low_z), device=self.device) < 0.5, -1.0, 1.0)
+            self.vel_command_b[ids_low_z, :] = 0.0
+            self.vel_command_b[ids_low_z, 2] = sgn * mag
+            self.is_standing_env[ids_low_z] = False
+            self.is_heading_env[ids_low_z] = False
+
 
 @configclass
 class UniformThresholdVelocityCommandCfg(mdp.UniformVelocityCommandCfg):
@@ -210,6 +254,16 @@ class UniformThresholdVelocityCommandCfg(mdp.UniformVelocityCommandCfg):
     vx and vy are forced to zero; heading is sampled from the full range.
     Not affected by the command-level curriculum.
     """
+
+    small_cmd_threshold: float = 0.2
+    """Deadzone norm below which random XY commands are snapped to zero."""
+
+    low_speed_mag_range: tuple[float, float] = (0.03, 0.15)
+    """Magnitude range for stratified low-speed single-axis commands."""
+
+    rel_low_speed_x_envs: float = 0.0
+    rel_low_speed_y_envs: float = 0.0
+    rel_low_speed_z_envs: float = 0.0
 
 
 class DiscreteCommandController(CommandTerm):
