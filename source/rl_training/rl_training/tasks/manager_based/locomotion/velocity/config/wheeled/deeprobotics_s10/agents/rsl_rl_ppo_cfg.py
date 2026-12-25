@@ -82,3 +82,24 @@ class DeeproboticsS10AirborneLowSpeedPPORunnerCfg(DeeproboticsS10RoughPPORunnerC
             mirror_loss_coeff=0.25,
             data_augmentation_func=compute_symmetric_states,
         )
+
+
+@configclass
+class DeeproboticsS10V4OptimalPPORunnerCfg(DeeproboticsS10AirborneLowSpeedPPORunnerCfg):
+    """V4 runner with stronger mirror symmetry and lower entropy for tight low-heat convergence."""
+
+    def __post_init__(self):
+        super().__post_init__()
+
+        self.max_iterations = 600
+        self.save_interval = 40
+        self.experiment_name = "deeprobotics_s10_v4_optimal"
+        self.actor["distribution_cfg"]["init_std"] = 0.45
+        self.algorithm.entropy_coef = 0.0025
+        self.algorithm.learning_rate = 5.0e-4
+        self.algorithm.symmetry_cfg = RslRlSymmetryCfg(
+            use_data_augmentation=True,
+            use_mirror_loss=True,
+            mirror_loss_coeff=0.35,
+            data_augmentation_func=compute_symmetric_states,
+        )

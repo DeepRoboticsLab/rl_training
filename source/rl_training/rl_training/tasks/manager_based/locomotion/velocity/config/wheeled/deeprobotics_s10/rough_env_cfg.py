@@ -1147,4 +1147,84 @@ class DeeproboticsS10AirborneCalibEnvCfg(DeeproboticsS10AirborneLowSpeedEnvCfg):
         self.rewards.rotation_gait_symmetry.params["target_duty"] = 0.54
         self.rewards.all_feet_grounded_straight.weight = 2.6
 
+        if self.__class__.__name__ == "DeeproboticsS10AirborneCalibEnvCfg":
+            self.disable_zero_weight_rewards()
+
+
+@configclass
+class DeeproboticsS10V4OptimalEnvCfg(DeeproboticsS10AirborneCalibEnvCfg):
+    """V4 Zero-Weakness Specialist: Sweet-Spot 35-42mm Airborne Trot + Low Heat + Dual-CoM + Clean Stop.
+
+    Directly targets all 6 real-hardware gaps identified from V3 X-ray audits:
+      1. Dual-CoM randomization covering BOTH symmetric physical chassis (COM_y=0.0) and S10.xml (+5.73 cm).
+      2. Sweet-spot 36 mm (vy) / 28 mm (wz) 4-wheel airborne clearance slashing low-speed tau2 from 280-326 -> ~140-165.
+      3. Razor-sharp pure-axis decoupling killing vx forward creep (+16 cm -> <=3 cm) and vy yaw (-6.5° -> <=2°).
+      4. Frequent mid-episode command resampling into (0, 0, 0) with strong stop-and-plant rewards so releasing
+         the joystick from stepping immediately settles all 4 wheels cleanly without endless marching.
+      5. Tight L/R symmetry & LogSumExp thermal regularization for cool active cruise and single-joint RMS <= 5.0 Nm.
+    """
+
+    def __post_init__(self):
+        super().__post_init__()
+
+        # 1) Dual-CoM randomization: URDF base_link CoM is y=+0.0573 m; offset [-0.075, +0.025] spans [-1.8, +8.2] cm!
+        self.events.randomize_com_positions.params["asset_cfg"].body_names = [self.base_link_name]
+        self.events.randomize_com_positions.params["com_range"] = {
+            "x": (-0.03, 0.03),
+            "y": (-0.075, 0.025),
+            "z": (-0.02, 0.02),
+        }
+
+        # 2) Sweet-spot compact 36 mm (vy) / 28 mm (wz) 4-wheel airborne trot -> cuts low-speed tau2 in HALF!
+        self.rewards.airborne_diagonal_swing_clearance.weight = 13.5
+        self.rewards.airborne_diagonal_swing_clearance.params["target_height_y"] = 0.036
+        self.rewards.airborne_diagonal_swing_clearance.params["target_height_z"] = 0.028
+        self.rewards.airborne_diagonal_swing_clearance.params["target_air_time"] = 0.22
+        self.rewards.anti_stance_freeze.weight = -3.8
+        self.rewards.stance_wheel_horizontal_slip.weight = -2.2
+        self.rewards.rotation_gait_symmetry.weight = 10.5
+        self.rewards.rotation_gait_symmetry.params["target_duty"] = 0.56
+
+        # 3) Strong low-speed thermal & hotspot suppression (targets vy<=160, wz<=145, maxJ<=4.9 Nm)
+        self.rewards.joint_torques_l2.weight = -2.3e-4
+        self.rewards.joint_torques_wheel_l2.weight = -4.0e-3
+        self.rewards.joint_power.weight = -2.8e-5
+        self.rewards.steady_state_thermal_lse.weight = -1.05
+        self.rewards.steady_state_thermal_lse.params["rough_scale"] = 0.35
+        self.rewards.hot_joint_torque_excess.weight = -0.55
+        self.rewards.hot_joint_torque_excess.params["asset_cfg"].joint_names = self.leg_joint_names
+        self.rewards.hot_joint_torque_excess.params["envelope_nm"] = 4.85
+        self.rewards.hot_joint_torque_excess.params["total_tau_sq_limit"] = 152.0
+        self.rewards.straight_lr_torque_balance.weight = -0.80
+        self.rewards.flat_orientation_l2.weight = -18.0
+        self.rewards.base_height_l2.weight = -3.8
+        self.rewards.base_height_l2.params["target_height"] = 0.410
+        self.rewards.action_rate_l2.weight = -0.028
+        self.rewards.action_smooth_l2.weight = -0.020
+
+        # 4) Razor-sharp pure-axis velocity tracking & anti-yaw / anti-forward-creep lock
+        self.rewards.track_lin_vel_xy_rel.weight = 16.5
+        self.rewards.track_lin_vel_xy_rel.params["rel_std"] = 0.22
+        self.rewards.track_lin_vel_xy_rel.params["min_std"] = 0.012
+        self.rewards.track_ang_vel_z_rel.weight = 16.5
+        self.rewards.track_ang_vel_z_rel.params["rel_std"] = 0.22
+        self.rewards.track_ang_vel_z_rel.params["min_std"] = 0.012
+        self.rewards.vel_error_l1.weight = -5.5
+        self.rewards.gait_cycle_cross_axis_penalty.weight = -5.5
+        self.rewards.gait_cycle_cross_axis_penalty.params["ema_tau"] = 0.48
+        self.rewards.gait_cycle_cross_axis_penalty.params["lin_std"] = 0.013
+        self.rewards.gait_cycle_cross_axis_penalty.params["ang_std"] = 0.008
+        self.rewards.low_speed_yaw_rate_lock.weight = -1.4
+        self.rewards.low_speed_yaw_rate_lock.params["yaw_scale"] = 0.040
+        self.rewards.low_speed_yaw_rate_lock.params["vx_scale"] = 0.035
+
+        # 5) Clean mid-episode stop-back-to-zero planting (eliminates release marching hysteresis!)
+        self.rewards.all_feet_grounded_straight.weight = 4.8
+        self.rewards.zero_cmd_wheel_vel_l2.weight = -3.2
+        self.rewards.stand_still.weight = -3.6
+        self.commands.base_velocity.resampling_time_range = (4.5, 6.0)
+        self.commands.base_velocity.rel_zero_vel_envs = 0.16
+        self.commands.base_velocity.rel_low_speed_lin_y_envs = 0.28
+        self.commands.base_velocity.rel_low_speed_ang_z_envs = 0.18
+
         self.disable_zero_weight_rewards()

@@ -46,10 +46,15 @@ def test_all_modified_python_files_parse_cleanly() -> None:
         RL_ROOT / "scripts" / "tools" / "eval_s10_bounty1_mujoco.py",
         RL_ROOT / "scripts" / "tools" / "eval_s10_v2_comprehensive.py",
         RL_ROOT / "scripts" / "tools" / "eval_s10_v3_realhw_gate.py",
+        RL_ROOT / "scripts" / "tools" / "eval_s10_v4_master_gate.py",
         RL_ROOT / "scripts" / "tools" / "train_s10_v2_closedloop_dagger.py",
         RL_ROOT / "scripts" / "tools" / "train_s10_v3_realhw_consolidate.py",
+        RL_ROOT / "scripts" / "tools" / "train_s10_v4_optimal_consolidate.py",
         RL_ROOT / "scripts" / "tools" / "es_s10_v3_airborne_specialist.py",
         RL_ROOT / "scripts" / "tools" / "es_s10_v3_vx_zero_interference.py",
+        RL_ROOT / "scripts" / "tools" / "es_s10_v4_optimal_specialist.py",
+        RL_ROOT / "scripts" / "tools" / "es_s10_v4_vx_zero_interference.py",
+        RL_ROOT / "scripts" / "tools" / "es_s10_v4_axis_col_polish.py",
         RL_ROOT / "scripts" / "tools" / "polish_s10_mujoco_ppo.py",
         RL_ROOT / "source" / "rl_training" / "rl_training" / "assets" / "deeprobotics.py",
         RL_ROOT / "source" / "rl_training" / "rl_training" / "tasks" / "manager_based" / "locomotion" / "velocity" / "mdp" / "commands.py",
@@ -408,6 +413,51 @@ def test_v3_orthogonal_layer0_zero_interference_and_gate_specs() -> None:
         assert contract["contract_pass"] is True
         assert contract["nodes"] == 7
         assert contract["ops"] == ["Elu", "Gemm"]
+
+
+def test_v4_single_col_orthogonality_task_registration_and_checksums() -> None:
+    """Verify V4 orthogonal single-column polish (W0[:,6/7/8]), V4Optimal task registration, and SHA256SUMS integrity."""
+    import hashlib
+
+    import es_s10_v4_axis_col_polish as col_v4
+    import train_s10_v2_closedloop_dagger as v2_train
+
+    # 1) Orthogonal single-column perturbations W0[:, 6], W0[:, 7], W0[:, 8] are bit-exact zero on disjoint axes
+    rng = np.random.default_rng(2026)
+    mlp = ws.build_s10_actor_mlp(hidden_dims=(512, 256, 128)).eval()
+    base_w = v2_train.extract_numpy_weights_from_mlp(mlp)
+    for col_idx in (6, 7, 8):
+        param = col_v4.SingleColParam(base_w, col_idx)
+        assert param.dim == 512
+        w_mod = param.apply_delta(rng.normal(0, 0.25, size=(512,)).astype(np.float32))
+        x = rng.normal(0, 1, size=(57,)).astype(np.float32)
+        x[col_idx] = 0.0
+        assert np.array_equal(v2_train.forward_numpy_mlp(base_w, x), v2_train.forward_numpy_mlp(w_mod, x))
+
+    # 2) Verify V4Optimal task registration and guarded base __post_init__
+    s10_dir = (
+        RL_ROOT / "source" / "rl_training" / "rl_training" / "tasks" / "manager_based" / "locomotion" / "velocity" / "config" / "wheeled" / "deeprobotics_s10"
+    )
+    init_src = (s10_dir / "__init__.py").read_text(encoding="utf-8")
+    rough_src = (s10_dir / "rough_env_cfg.py").read_text(encoding="utf-8")
+    ppo_src = (s10_dir / "agents" / "rsl_rl_ppo_cfg.py").read_text(encoding="utf-8")
+    assert "Rough-Deeprobotics-S10-V4Optimal-v0" in init_src
+    assert "class DeeproboticsS10V4OptimalEnvCfg" in rough_src
+    assert "class DeeproboticsS10V4OptimalPPORunnerCfg" in ppo_src
+
+    # 3) Verify SHA256SUMS.txt matches every bundled file in policies/s10_bounty1/
+    pol_dir = RL_ROOT / "policies" / "s10_bounty1"
+    sums_path = pol_dir / "SHA256SUMS.txt"
+    if sums_path.is_file():
+        lines = [ln.strip() for ln in sums_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        assert len(lines) >= 5
+        for ln in lines:
+            expected_hash, rel_name = ln.split(None, 1)
+            target = pol_dir / rel_name.strip()
+            assert target.is_file(), f"Missing file listed in SHA256SUMS.txt: {rel_name}"
+            actual_hash = hashlib.sha256(target.read_bytes()).hexdigest()
+            assert actual_hash == expected_hash.lower(), f"SHA-256 mismatch for {rel_name}"
+
 
 
 
