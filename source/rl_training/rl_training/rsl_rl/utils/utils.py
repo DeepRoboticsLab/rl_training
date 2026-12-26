@@ -96,14 +96,14 @@ def quaternion_slerp(q_start, q_end, fraction, spin=0, shortestpath=True):
 
     out = torch.zeros_like(q0)
 
-    zero_mask = torch.isclose(fraction, torch.zeros_like(fraction)).squeeze()
-    ones_mask = torch.isclose(fraction, torch.ones_like(fraction)).squeeze()
+    zero_mask = torch.isclose(fraction, torch.zeros_like(fraction)).squeeze(-1)
+    ones_mask = torch.isclose(fraction, torch.ones_like(fraction)).squeeze(-1)
     out[zero_mask] = q0[zero_mask]
     out[ones_mask] = q1[ones_mask]
 
     # Clip dot product to [-1, 1] to avoid NaN in acos
     d = torch.clip(torch.sum(q0 * q1, dim=-1, keepdim=True), min=-1.0, max=1.0)
-    dist_mask = (torch.abs(torch.abs(d) - 1.0) < _EPS).squeeze()
+    dist_mask = (torch.abs(torch.abs(d) - 1.0) < _EPS).squeeze(-1)
     out[dist_mask] = q0[dist_mask]
 
     if shortestpath:
@@ -113,7 +113,7 @@ def quaternion_slerp(q_start, q_end, fraction, spin=0, shortestpath=True):
 
     angle = torch.acos(d) + spin * torch.pi
 
-    angle_mask = (torch.abs(angle) < _EPS).squeeze()
+    angle_mask = (torch.abs(angle) < _EPS).squeeze(-1)
     out[angle_mask] = q0[angle_mask]
 
     final_mask = torch.logical_or(zero_mask, ones_mask)
@@ -121,7 +121,8 @@ def quaternion_slerp(q_start, q_end, fraction, spin=0, shortestpath=True):
     final_mask = torch.logical_or(final_mask, angle_mask)
     final_mask = torch.logical_not(final_mask)
 
-    isin = 1.0 / angle
+    sin_angle = torch.sin(angle)
+    isin = 1.0 / sin_angle.masked_fill(sin_angle == 0, 1.0)
     q0 *= torch.sin((1.0 - fraction) * angle) * isin
     q1 *= torch.sin(fraction * angle) * isin
     q0 += q1
