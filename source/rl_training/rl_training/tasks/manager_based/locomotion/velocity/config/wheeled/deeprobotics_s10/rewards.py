@@ -70,3 +70,91 @@ def joint_pos_penalty_turn_side(
         reward = reward * scale
 
     return reward
+
+
+def track_lin_vel_xy_low_speed(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+    max_cmd_norm: float = 0.20,
+    min_cmd_norm: float = 0.01,
+    rel_sigma: float = 0.45,
+) -> torch.Tensor:
+    """Non-vanishing linear + fine Gaussian tracking reward active in the low-speed regime.
+
+    Provides a strong monotonic gradient right at v = 0 (breaking the wheel/leg stiction
+    deadband) and sharp precision locking around exact +-0.05 m/s single-axis commands.
+    """
+    asset = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_command(command_name)
+    lin_vel = asset.data.root_lin_vel_b[:, :2]
+    cmd_xy = cmd[:, :2]
+    cmd_norm = torch.linalg.norm(cmd_xy, dim=1)
+    is_low = (cmd_norm >= min_cmd_norm) & (cmd_norm <= max_cmd_norm)
+
+    mag = torch.clamp(cmd_norm, min=0.02)
+    rel_err = torch.linalg.norm(lin_vel - cmd_xy, dim=1) / mag
+    r_lin = 1.0 - torch.clamp(rel_err, max=2.0)
+    r_gauss = torch.exp(-torch.square(rel_err / rel_sigma))
+    return torch.where(is_low, 0.5 * (r_lin + r_gauss), torch.zeros_like(cmd_norm))
+
+
+def track_ang_vel_z_low_speed(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+    max_cmd_ang: float = 0.20,
+    min_cmd_ang: float = 0.01,
+    rel_sigma: float = 0.45,
+) -> torch.Tensor:
+    """Non-vanishing linear + fine Gaussian yaw-rate tracking for low-speed rotation (+-0.05 rad/s)."""
+    asset = env.scene[asset_cfg.name]
+    cmd_z = env.command_manager.get_command(command_name)[:, 2]
+    ang_z = asset.data.root_ang_vel_b[:, 2]
+    cmd_abs = torch.abs(cmd_z)
+    is_low = (cmd_abs >= min_cmd_ang) & (cmd_abs <= max_cmd_ang)
+
+    mag = torch.clamp(cmd_abs, min=0.02)
+    rel_err = torch.abs(ang_z - cmd_z) / mag
+    r_lin = 1.0 - torch.clamp(rel_err, max=2.0)
+    r_gauss = torch.exp(-torch.square(rel_err / rel_sigma))
+    return torch.where(is_low, 0.5 * (r_lin + r_gauss), torch.zeros_like(cmd_abs))
+
+
+def cross_axis_decoupling_l2(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+    axis_zero_threshold: float = 0.005,
+    yaw_weight: float = 2.0,
+) -> torch.Tensor:
+    """Penalize unintended motion on non-commanded axes during single-axis or zero commands.
+
+    Specifically suppresses parasitic yaw drift during pure lateral (+-0.05 m/s) motion
+    and unintended xy translation during pure yaw (+-0.05 rad/s) rotation.
+    """
+    asset = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_command(command_name)
+    vx = asset.data.root_lin_vel_b[:, 0]
+    vy = asset.data.root_lin_vel_b[:, 1]
+    wz = asset.data.root_ang_vel_b[:, 2]
+
+    zero_x = (torch.abs(cmd[:, 0]) < axis_zero_threshold).float()
+    zero_y = (torch.abs(cmd[:, 1]) < axis_zero_threshold).float()
+    zero_z = (torch.abs(cmd[:, 2]) < axis_zero_threshold).float()
+
+    return zero_x * torch.square(vx) + zero_y * torch.square(vy) + yaw_weight * zero_z * torch.square(wz)
+
+
+def zero_cmd_wheel_brake_l2(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+    command_threshold: float = 0.015,
+) -> torch.Tensor:
+    """Penalize wheel spinning when total velocity command is zero (prevents idle drift)."""
+    asset = env.scene[asset_cfg.name]
+    cmd_norm = torch.linalg.norm(env.command_manager.get_command(command_name), dim=1)
+    is_zero = (cmd_norm < command_threshold).float()
+    wheel_vel = asset.data.joint_vel[:, asset_cfg.joint_ids]
+    return is_zero * torch.sum(torch.square(wheel_vel), dim=1)
