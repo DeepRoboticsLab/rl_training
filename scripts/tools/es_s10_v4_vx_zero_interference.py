@@ -68,11 +68,11 @@ def run_v4_obs_fast(
     mujoco.mj_resetData(model, data)
     if standup_mode == "full_fsm":
         q0, v0 = es3._get_standup_end_state(xml_path)
-        data.qpos[:] = q0
+        data.qpos[: len(q0)] = q0
         if scene != "flat":
             data.qpos[0] = sp[0]
             data.qpos[1] = sp[1]
-        data.qvel[:] = v0
+        data.qvel[: len(v0)] = v0
     else:
         data.qpos[:3] = np.array([sp[0], sp[1], 0.43], dtype=np.float64)
         data.qpos[3:7] = np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float64)

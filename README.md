@@ -148,13 +148,14 @@ python scripts/tools/eval_s10_v2_comprehensive.py \
   --xml /path/to/sdk_deploy/src/S10_sdk_deploy/S10_description/s10_mjcf/mjcf/S10.xml \
   --workers 8
 
-# 2. Stage-1 Isaac Lab airborne/dual-CoM/thermal PPO + Stage-2 1000 Hz MuJoCo ES/DAgger/orthogonal polish
+# 2. Stage-1 Isaac Lab airborne/dual-CoM/thermal PPO + Stage-2/3 1000 Hz MuJoCo ES/DAgger/V5 Layer-0 & orthogonal polish
 python scripts/reinforcement_learning/rsl_rl/train.py --task Rough-Deeprobotics-S10-V4Optimal-v0 --headless
 python scripts/reinforcement_learning/rsl_rl/train.py --task Rough-Deeprobotics-S10-ThermalCruise-v0 --headless
 python scripts/reinforcement_learning/rsl_rl/train.py --task Rough-Deeprobotics-S10-Obstacle-v0 --headless
 python scripts/tools/es_s10_v4_optimal_specialist.py --help
 python scripts/tools/train_s10_v4_optimal_consolidate.py --help
-python scripts/tools/es_s10_v4_axis_col_polish.py --help
+python scripts/tools/es_s10_v5_direct_upgrade.py --help
+python scripts/tools/es_s10_v5_ortho_polish.py --help
 ```
 
 ### Lite3, M20, and S10 checkpoint export

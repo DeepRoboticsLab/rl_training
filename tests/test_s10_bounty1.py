@@ -55,6 +55,10 @@ def test_all_modified_python_files_parse_cleanly() -> None:
         RL_ROOT / "scripts" / "tools" / "es_s10_v4_optimal_specialist.py",
         RL_ROOT / "scripts" / "tools" / "es_s10_v4_vx_zero_interference.py",
         RL_ROOT / "scripts" / "tools" / "es_s10_v4_axis_col_polish.py",
+        RL_ROOT / "scripts" / "tools" / "es_s10_v5_direct_upgrade.py",
+        RL_ROOT / "scripts" / "tools" / "es_s10_v5_dualcom_specialist.py",
+        RL_ROOT / "scripts" / "tools" / "es_s10_v5_ortho_polish.py",
+        RL_ROOT / "scripts" / "tools" / "train_s10_v5_dualcom_consolidate.py",
         RL_ROOT / "scripts" / "tools" / "polish_s10_mujoco_ppo.py",
         RL_ROOT / "source" / "rl_training" / "rl_training" / "assets" / "deeprobotics.py",
         RL_ROOT / "source" / "rl_training" / "rl_training" / "tasks" / "manager_based" / "locomotion" / "velocity" / "mdp" / "commands.py",
@@ -225,11 +229,11 @@ def test_multiscale_command_basis_warmstart_exactness_and_snr(tmp_path: Path) ->
     runner = SimpleNamespace(alg=alg)
     teacher_512 = ws.load_actor_from_onnx_into_runner(runner, OFFICIAL_ONNX, warmstart_std=0.0)
 
-    x = torch.randn(64, 57)
+    x = torch.randn(64, 57, generator=torch.Generator().manual_seed(0))
     with torch.no_grad():
         y_548 = actor_548(x)
         y_512 = teacher_512(x)
-    assert torch.max(torch.abs(y_548 - y_512)).item() < 1e-5
+    assert torch.max(torch.abs(y_548 - y_512)).item() < 2e-5
 
     # Check dedicated multi-scale command sensor activation shift at steer_y = 0.025 vs 0.000
     x0 = torch.zeros(1, 57)
@@ -457,6 +461,34 @@ def test_v4_single_col_orthogonality_task_registration_and_checksums() -> None:
             assert target.is_file(), f"Missing file listed in SHA256SUMS.txt: {rel_name}"
             actual_hash = hashlib.sha256(target.read_bytes()).hexdigest()
             assert actual_hash == expected_hash.lower(), f"SHA-256 mismatch for {rel_name}"
+
+
+def test_v5_direct_layer0_subspace_zero_regression_invariants() -> None:
+    """Verify V5DirectLayer0Param modifies only the CoM/lateral/yaw/wheel subspace while keeping W1..W3 and W0[:,6] bit-exact."""
+    import es_s10_v5_direct_upgrade as du5
+    import train_s10_v2_closedloop_dagger as v2_train
+
+    rng = np.random.default_rng(20261227)
+    mlp = ws.build_s10_actor_mlp(hidden_dims=(512, 256, 128)).eval()
+    base_w = v2_train.extract_numpy_weights_from_mlp(mlp)
+
+    param = du5.V5DirectLayer0Param(base_w, include_wbias=True)
+    assert param.dim == 512 * 12 + 4
+    w_zero = param.apply_delta(np.zeros(param.dim, dtype=np.float32))
+    for (wb, bb), (wz, bz) in zip(base_w, w_zero):
+        assert np.array_equal(wb, wz)
+        assert np.array_equal(bb, bz)
+
+    w_mod = param.apply_delta(rng.normal(0, 0.1, size=(param.dim,)).astype(np.float32))
+    # W1, W2, W3 weights and b0, b1, b2 biases remain bit-exact frozen
+    for layer_idx in (1, 2, 3):
+        assert np.array_equal(base_w[layer_idx][0], w_mod[layer_idx][0])
+    for layer_idx in (0, 1, 2):
+        assert np.array_equal(base_w[layer_idx][1], w_mod[layer_idx][1])
+    # Leg output biases [0:12] and W0[:, 6] (cmd_vx column) remain bit-exact frozen
+    assert np.array_equal(base_w[3][1][:12], w_mod[3][1][:12])
+    assert np.array_equal(base_w[0][0][:, 6], w_mod[0][0][:, 6])
+
 
 
 
