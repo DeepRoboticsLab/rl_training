@@ -17,7 +17,13 @@ from rl_training.tasks.manager_based.locomotion.velocity.velocity_env_cfg import
     RewardsCfg,
 )
 
-from .rewards import joint_pos_penalty_turn_side
+from .rewards import (
+    cross_axis_decoupling_l2,
+    joint_pos_penalty_turn_side,
+    track_ang_vel_z_low_speed,
+    track_lin_vel_xy_low_speed,
+    zero_cmd_wheel_brake_l2,
+)
 
 ##
 # Pre-defined configs
@@ -52,6 +58,34 @@ class DeeproboticsS10RewardsCfg(RewardsCfg):
 
     joint_torques_wheel_l2 = RewTerm(
         func=mdp.joint_torques_l2, weight=0.0, params={"asset_cfg": SceneEntityCfg("robot", joint_names="")}
+    )
+
+    track_lin_vel_xy_low = RewTerm(
+        func=track_lin_vel_xy_low_speed,
+        weight=0.0,
+        params={"command_name": "base_velocity", "max_cmd_norm": 0.20, "min_cmd_norm": 0.01, "rel_sigma": 0.45},
+    )
+
+    track_ang_vel_z_low = RewTerm(
+        func=track_ang_vel_z_low_speed,
+        weight=0.0,
+        params={"command_name": "base_velocity", "max_cmd_ang": 0.20, "min_cmd_ang": 0.01, "rel_sigma": 0.45},
+    )
+
+    cross_axis_decoupling = RewTerm(
+        func=cross_axis_decoupling_l2,
+        weight=0.0,
+        params={"command_name": "base_velocity", "axis_zero_threshold": 0.005, "yaw_weight": 2.0},
+    )
+
+    zero_cmd_wheel_brake = RewTerm(
+        func=zero_cmd_wheel_brake_l2,
+        weight=0.0,
+        params={
+            "command_name": "base_velocity",
+            "command_threshold": 0.015,
+            "asset_cfg": SceneEntityCfg("robot", joint_names=""),
+        },
     )
 
 
@@ -219,9 +253,9 @@ class DeeproboticsS10RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         sub_terrains["hf_pyramid_slope_inv"].platform_width = 2.0
         sub_terrains["hf_pyramid_slope_inv"].inverted = True
 
-        self.events.randomize_rigid_body_material.params["static_friction_range"] = [0.2, 1.2]
-        self.events.randomize_rigid_body_material.params["dynamic_friction_range"] = [0.2, 1.2]
-        self.events.randomize_rigid_body_material.params["restitution_range"] = [0.1, 0.15]
+        self.events.randomize_rigid_body_material.params["static_friction_range"] = [0.25, 1.65]
+        self.events.randomize_rigid_body_material.params["dynamic_friction_range"] = [0.25, 1.65]
+        self.events.randomize_rigid_body_material.params["restitution_range"] = [0.05, 0.15]
 
         # ------------------------------Rewards------------------------------
         # General
@@ -237,10 +271,10 @@ class DeeproboticsS10RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.rewards.body_lin_acc_l2.weight = 0
         self.rewards.body_lin_acc_l2.params["asset_cfg"].body_names = [self.base_link_name]
 
-        # Joint penalties
-        self.rewards.joint_torques_l2.weight = -2.0e-5
+        # Joint penalties (tightened thermal budget for lower sum(tau^2) heating)
+        self.rewards.joint_torques_l2.weight = -3.0e-5
         self.rewards.joint_torques_l2.params["asset_cfg"].joint_names = self.leg_joint_names
-        self.rewards.joint_torques_wheel_l2.weight = 0
+        self.rewards.joint_torques_wheel_l2.weight = -2.0e-5
         self.rewards.joint_torques_wheel_l2.params["asset_cfg"].joint_names = self.wheel_joint_names
         self.rewards.joint_vel_l2.weight = 0
         self.rewards.joint_vel_l2.params["asset_cfg"].joint_names = self.leg_joint_names
@@ -255,29 +289,33 @@ class DeeproboticsS10RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.rewards.joint_pos_limits.params["asset_cfg"].joint_names = self.leg_joint_names
         self.rewards.joint_vel_limits.weight = 0
         self.rewards.joint_vel_limits.params["asset_cfg"].joint_names = self.wheel_joint_names
-        self.rewards.joint_power.weight = -0.0 # -2e-5
+        self.rewards.joint_power.weight = -1.5e-5
         self.rewards.joint_power.params["asset_cfg"].joint_names = self.leg_joint_names
         self.rewards.stand_still.weight = -1.0
+        self.rewards.stand_still.params["command_threshold"] = 0.015
         self.rewards.stand_still.params["asset_cfg"].joint_names = self.leg_joint_names
-        self.rewards.hipx_joint_pos_penalty.weight = -1.5
+        self.rewards.hipx_joint_pos_penalty.weight = -1.2
+        self.rewards.hipx_joint_pos_penalty.params["command_threshold"] = 0.015
         self.rewards.hipx_joint_pos_penalty.params["asset_cfg"].joint_names = self.hipx_joint_names
         self.rewards.hipy_joint_pos_penalty.weight = -0.5
         self.rewards.hipy_joint_pos_penalty.params["asset_cfg"].joint_names = self.hipy_joint_names
         self.rewards.hipy_joint_pos_penalty.func = joint_pos_penalty_turn_side
-        self.rewards.hipy_joint_pos_penalty.params["ang_cmd_threshold"] = 0.1
-        self.rewards.hipy_joint_pos_penalty.params["y_cmd_threshold"] = 0.1
-        self.rewards.hipy_joint_pos_penalty.params["xy_norm_max"] = 0.1
-        self.rewards.hipy_joint_pos_penalty.params["xz_norm_max"] = 0.1
+        self.rewards.hipy_joint_pos_penalty.params["command_threshold"] = 0.015
+        self.rewards.hipy_joint_pos_penalty.params["ang_cmd_threshold"] = 0.015
+        self.rewards.hipy_joint_pos_penalty.params["y_cmd_threshold"] = 0.015
+        self.rewards.hipy_joint_pos_penalty.params["xy_norm_max"] = 0.05
+        self.rewards.hipy_joint_pos_penalty.params["xz_norm_max"] = 0.05
         self.rewards.hipy_joint_pos_penalty.params["sensor_cfg"] = SceneEntityCfg("height_scanner_base")
         self.rewards.hipy_joint_pos_penalty.params["terrain_height_threshold"] = 0.06
         self.rewards.hipy_joint_pos_penalty.params["high_terrain_penalty_scale"] = 0.1
         self.rewards.knee_joint_pos_penalty.weight = -0.3
         self.rewards.knee_joint_pos_penalty.params["asset_cfg"].joint_names = self.knee_joint_names
         self.rewards.knee_joint_pos_penalty.func = joint_pos_penalty_turn_side
-        self.rewards.knee_joint_pos_penalty.params["ang_cmd_threshold"] = 0.1
-        self.rewards.knee_joint_pos_penalty.params["y_cmd_threshold"] = 0.1
-        self.rewards.knee_joint_pos_penalty.params["xy_norm_max"] = 0.1
-        self.rewards.knee_joint_pos_penalty.params["xz_norm_max"] = 0.1
+        self.rewards.knee_joint_pos_penalty.params["command_threshold"] = 0.015
+        self.rewards.knee_joint_pos_penalty.params["ang_cmd_threshold"] = 0.015
+        self.rewards.knee_joint_pos_penalty.params["y_cmd_threshold"] = 0.015
+        self.rewards.knee_joint_pos_penalty.params["xy_norm_max"] = 0.05
+        self.rewards.knee_joint_pos_penalty.params["xz_norm_max"] = 0.05
         self.rewards.knee_joint_pos_penalty.params["sensor_cfg"] = SceneEntityCfg("height_scanner_base")
         self.rewards.knee_joint_pos_penalty.params["terrain_height_threshold"] = 0.06
         self.rewards.knee_joint_pos_penalty.params["high_terrain_penalty_scale"] = 0.1
@@ -300,11 +338,16 @@ class DeeproboticsS10RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.rewards.contact_forces.weight = -1.5e-4
         self.rewards.contact_forces.params["sensor_cfg"].body_names = [self.foot_link_name]
 
-        # Velocity-tracking rewards
+        # Velocity-tracking rewards (coarse + dedicated low-speed fine tracking & cross-axis decoupling)
         self.rewards.track_lin_vel_xy_exp.weight = 5.0
         self.rewards.track_lin_vel_xy_exp.params["std"] = math.sqrt(0.15)
         self.rewards.track_ang_vel_z_exp.weight = 3.0
         self.rewards.track_ang_vel_z_exp.params["std"] = math.sqrt(0.25)
+        self.rewards.track_lin_vel_xy_low.weight = 4.5
+        self.rewards.track_ang_vel_z_low.weight = 4.0
+        self.rewards.cross_axis_decoupling.weight = -12.0
+        self.rewards.zero_cmd_wheel_brake.weight = -0.25
+        self.rewards.zero_cmd_wheel_brake.params["asset_cfg"].joint_names = self.wheel_joint_names
 
         # Others
         self.rewards.feet_air_time.weight = 0
@@ -325,6 +368,7 @@ class DeeproboticsS10RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.rewards.feet_slide.params["sensor_cfg"].body_names = [self.foot_link_name]
         self.rewards.feet_slide.params["asset_cfg"].body_names = [self.foot_link_name]
         self.rewards.feet_slide_ang_z_cmd.weight = -2.0
+        self.rewards.feet_slide_ang_z_cmd.params["cmd_ang_threshold"] = 0.015
         self.rewards.feet_slide_ang_z_cmd.params["sensor_cfg"].body_names = [self.foot_link_name]
         self.rewards.feet_slide_ang_z_cmd.params["asset_cfg"].body_names = [self.foot_link_name]
         self.rewards.feet_height.weight = 0
@@ -337,14 +381,16 @@ class DeeproboticsS10RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.rewards.feet_gait.params["synced_feet_pair_names"] = (("fl_wheel", "hr_wheel"), ("fr_wheel", "hl_wheel"))
         self.rewards.upward.weight = 0.0 # 0.08
 
-        # Rotation gait rewards
+        # Rotation gait rewards (lowered ang_vel_threshold from >0.05 to 0.015 so +-0.05 rad/s activates)
         self.rewards.rotation_gait_status.weight = 2.0
+        self.rewards.rotation_gait_status.params["ang_vel_threshold"] = 0.015
         self.rewards.rotation_gait_status.params["sensor_cfg"].body_names = [self.foot_link_name]
         self.rewards.rotation_gait_status.params["asset_cfg"].body_names = [self.foot_link_name]
         self.rewards.rotation_gait_status.params["group_a_body_names"] = ["fl_wheel", "hr_wheel"]
         self.rewards.rotation_gait_status.params["group_b_body_names"] = ["fr_wheel", "hl_wheel"]
 
         self.rewards.rotation_gait_symmetry.weight = 10.0
+        self.rewards.rotation_gait_symmetry.params["ang_vel_threshold"] = 0.015
         self.rewards.rotation_gait_symmetry.params["sensor_cfg"].body_names = [self.foot_link_name]
         self.rewards.rotation_gait_symmetry.params["group_a_body_names"] = ["fl_wheel", "hr_wheel"]
         self.rewards.rotation_gait_symmetry.params["group_b_body_names"] = ["fr_wheel", "hl_wheel"]
@@ -367,11 +413,17 @@ class DeeproboticsS10RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.commands.base_velocity.ranges.lin_vel_x = (-1.8, 1.8)
         self.commands.base_velocity.ranges.lin_vel_y = (-0.8, 0.8)
         self.commands.base_velocity.ranges.ang_vel_z = (-1.0, 1.0)
+        self.commands.base_velocity.command_deadband = 0.0
 
-        # Fixed-proportion special-case samples (prevent forgetting)
+        # Fixed-proportion special-case samples (prevent forgetting + dense low-speed coverage)
         # These use the original full ranges and are NOT affected by curriculum.
         self.commands.base_velocity.rel_standing_envs = 0.02
-        self.commands.base_velocity.rel_zero_vel_envs = 0.02
-        self.commands.base_velocity.rel_only_lin_y_envs = 0.2
-        self.commands.base_velocity.rel_only_lin_x_envs = 0.1
-        self.commands.base_velocity.rel_only_ang_z_envs = 0.1
+        self.commands.base_velocity.rel_zero_vel_envs = 0.06
+        self.commands.base_velocity.rel_only_lin_y_envs = 0.14
+        self.commands.base_velocity.rel_only_lin_x_envs = 0.08
+        self.commands.base_velocity.rel_only_ang_z_envs = 0.08
+        self.commands.base_velocity.rel_low_speed_lin_x_envs = 0.12
+        self.commands.base_velocity.rel_low_speed_lin_y_envs = 0.18
+        self.commands.base_velocity.rel_low_speed_ang_z_envs = 0.12
+        self.commands.base_velocity.low_speed_range = (0.02, 0.16)
+        self.commands.base_velocity.low_speed_anchor_val = 0.05

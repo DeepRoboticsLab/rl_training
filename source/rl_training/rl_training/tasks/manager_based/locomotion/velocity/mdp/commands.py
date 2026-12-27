@@ -95,8 +95,11 @@ class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
 
     def _resample_command(self, env_ids: Sequence[int]):
         super()._resample_command(env_ids)
-        # set small commands to zero
-        self.vel_command_b[env_ids, :2] *= (torch.norm(self.vel_command_b[env_ids, :2], dim=1) > 0.2).unsqueeze(1)
+        # set small commands to zero (configurable so low-speed tasks can disable deadband)
+        if self.cfg.command_deadband > 0.0:
+            self.vel_command_b[env_ids, :2] *= (
+                torch.norm(self.vel_command_b[env_ids, :2], dim=1) > self.cfg.command_deadband
+            ).unsqueeze(1)
 
         # ---- Fixed-proportion special-case samples ----
         # These override the sampled command for a fixed fraction of envs,
@@ -137,10 +140,26 @@ class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
         mask_only_ang = (slot >= cum) & (slot < cum + rel_only_ang_z)
         cum += rel_only_ang_z
 
+        # --- Dedicated single-axis low-speed slots (e.g. +-0.05 m/s or rad/s) ---
+        rel_low_x = self.cfg.rel_low_speed_lin_x_envs
+        mask_low_x = (slot >= cum) & (slot < cum + rel_low_x)
+        cum += rel_low_x
+
+        rel_low_y = self.cfg.rel_low_speed_lin_y_envs
+        mask_low_y = (slot >= cum) & (slot < cum + rel_low_y)
+        cum += rel_low_y
+
+        rel_low_ang = self.cfg.rel_low_speed_ang_z_envs
+        mask_low_ang = (slot >= cum) & (slot < cum + rel_low_ang)
+        cum += rel_low_ang
+
         ids_zero = env_ids[mask_zero]
         ids_only_y = env_ids[mask_only_y]
         ids_only_x = env_ids[mask_only_x]
         ids_only_ang = env_ids[mask_only_ang]
+        ids_low_x = env_ids[mask_low_x]
+        ids_low_y = env_ids[mask_low_y]
+        ids_low_ang = env_ids[mask_low_ang]
 
         # Apply zero velocity
         if len(ids_zero) > 0:
@@ -176,6 +195,44 @@ class UniformThresholdVelocityCommand(mdp.UniformVelocityCommand):
             if self.cfg.heading_command:
                 self.heading_target[ids_only_ang] = r_h.uniform_(*self.cfg.ranges.heading)
 
+        def _sample_low_speed_mag(count: int) -> torch.Tensor:
+            lo, hi = self.cfg.low_speed_range
+            signs = torch.where(
+                torch.rand(count, device=self.device) < 0.5,
+                torch.ones(count, device=self.device),
+                -torch.ones(count, device=self.device),
+            )
+            mags_uni = torch.empty(count, device=self.device).uniform_(lo, hi)
+            anchor = self.cfg.low_speed_anchor_val
+            jitter = torch.empty(count, device=self.device).uniform_(-0.006, 0.006)
+            mags_anchor = torch.clamp(anchor + jitter, min=lo, max=hi)
+            use_anchor = torch.rand(count, device=self.device) < 0.5
+            return signs * torch.where(use_anchor, mags_anchor, mags_uni)
+
+        # Apply single-axis low-speed x
+        if len(ids_low_x) > 0:
+            self.vel_command_b[ids_low_x, 0] = _sample_low_speed_mag(len(ids_low_x))
+            self.vel_command_b[ids_low_x, 1] = 0.0
+            self.vel_command_b[ids_low_x, 2] = 0.0
+            self.is_standing_env[ids_low_x] = False
+            self.is_heading_env[ids_low_x] = False
+
+        # Apply single-axis low-speed y
+        if len(ids_low_y) > 0:
+            self.vel_command_b[ids_low_y, 0] = 0.0
+            self.vel_command_b[ids_low_y, 1] = _sample_low_speed_mag(len(ids_low_y))
+            self.vel_command_b[ids_low_y, 2] = 0.0
+            self.is_standing_env[ids_low_y] = False
+            self.is_heading_env[ids_low_y] = False
+
+        # Apply single-axis low-speed ang_z (direct wz command, bypassing heading controller)
+        if len(ids_low_ang) > 0:
+            self.vel_command_b[ids_low_ang, 0] = 0.0
+            self.vel_command_b[ids_low_ang, 1] = 0.0
+            self.vel_command_b[ids_low_ang, 2] = _sample_low_speed_mag(len(ids_low_ang))
+            self.is_standing_env[ids_low_ang] = False
+            self.is_heading_env[ids_low_ang] = False
+
 
 @configclass
 class UniformThresholdVelocityCommandCfg(mdp.UniformVelocityCommandCfg):
@@ -210,6 +267,24 @@ class UniformThresholdVelocityCommandCfg(mdp.UniformVelocityCommandCfg):
     vx and vy are forced to zero; heading is sampled from the full range.
     Not affected by the command-level curriculum.
     """
+
+    command_deadband: float = 0.2
+    """Norm threshold below which linear xy commands are zeroed (set 0.0 for low-speed control)."""
+
+    rel_low_speed_lin_x_envs: float = 0.0
+    """Fraction of environments receiving pure single-axis low-speed vx commands."""
+
+    rel_low_speed_lin_y_envs: float = 0.0
+    """Fraction of environments receiving pure single-axis low-speed vy commands."""
+
+    rel_low_speed_ang_z_envs: float = 0.0
+    """Fraction of environments receiving pure single-axis low-speed wz commands."""
+
+    low_speed_range: tuple[float, float] = (0.02, 0.16)
+    """Magnitude range [min, max] for single-axis low-speed sampling."""
+
+    low_speed_anchor_val: float = 0.05
+    """Anchor magnitude around which half of the low-speed samples concentrate."""
 
 
 class DiscreteCommandController(CommandTerm):
