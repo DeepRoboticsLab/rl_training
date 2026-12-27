@@ -32,7 +32,8 @@ def _construct_python_tuple(loader, node):
 
 
 def _construct_python_object_apply(loader, tag_suffix, node):
-    args = loader.construct_sequence(node)
+    # Resolve nested containers before formatting them into an immutable string.
+    args = loader.construct_sequence(node, deep=True)
     return f"{tag_suffix}({', '.join(str(a) for a in args)})"
 
 
