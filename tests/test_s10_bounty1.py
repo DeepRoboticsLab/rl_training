@@ -59,6 +59,11 @@ def test_all_modified_python_files_parse_cleanly() -> None:
         RL_ROOT / "scripts" / "tools" / "es_s10_v5_dualcom_specialist.py",
         RL_ROOT / "scripts" / "tools" / "es_s10_v5_ortho_polish.py",
         RL_ROOT / "scripts" / "tools" / "train_s10_v5_dualcom_consolidate.py",
+        RL_ROOT / "scripts" / "tools" / "es_s10_v6_subspace_polish.py",
+        RL_ROOT / "scripts" / "tools" / "es_s10_v6_vywz_oracle.py",
+        RL_ROOT / "scripts" / "tools" / "es_s10_v6_vywz_finisher.py",
+        RL_ROOT / "scripts" / "tools" / "es_s10_v6_ortho_polish.py",
+        RL_ROOT / "scripts" / "tools" / "train_s10_v6_zero_regression_dagger.py",
         RL_ROOT / "scripts" / "tools" / "polish_s10_mujoco_ppo.py",
         RL_ROOT / "source" / "rl_training" / "rl_training" / "assets" / "deeprobotics.py",
         RL_ROOT / "source" / "rl_training" / "rl_training" / "tasks" / "manager_based" / "locomotion" / "velocity" / "mdp" / "commands.py",
@@ -488,6 +493,47 @@ def test_v5_direct_layer0_subspace_zero_regression_invariants() -> None:
     # Leg output biases [0:12] and W0[:, 6] (cmd_vx column) remain bit-exact frozen
     assert np.array_equal(base_w[3][1][:12], w_mod[3][1][:12])
     assert np.array_equal(base_w[0][0][:, 6], w_mod[0][0][:, 6])
+
+
+def test_v6_generalized_subspace_and_alpha_splice_invariants() -> None:
+    """Verify V6 generalized subspace parameterization and damped W0[:, 7/8] orthogonal splice."""
+    import es_s10_v6_subspace_polish as v6s
+    import train_s10_v2_closedloop_dagger as v2_train
+
+    rng = np.random.default_rng(20261231)
+    mlp = ws.build_s10_actor_mlp(hidden_dims=(512, 256, 128)).eval()
+    base_w = v2_train.extract_numpy_weights_from_mlp(mlp)
+
+    # 1) Generalized basis cleanly separates orthogonal target vs anchor activations
+    H_t = np.zeros((64, 128), dtype=np.float64)
+    H_a = np.zeros((64, 128), dtype=np.float64)
+    H_t[:, :8] = rng.normal(0.0, 1.0, size=(64, 8))
+    H_a[:, 8:32] = rng.normal(0.0, 1.0, size=(64, 24))
+    U, asc, wsc = v6s.compute_generalized_basis(H_t, H_a, rank=4, min_ratio=2.0, reg=1e-4, anchor_blocks=[H_a])
+    assert U.shape == (129, 4)
+    assert float(np.max(wsc)) < 0.05
+
+    param = v6s.LastLayerSubspaceParam(base_w, U, asc, wsc)
+    assert param.dim == 16 * 4
+    w_zero = param.apply_delta(np.zeros(param.dim, dtype=np.float32))
+    for (wb, bb), (wz, bz) in zip(base_w, w_zero):
+        assert np.array_equal(wb, wz)
+        assert np.array_equal(bb, bz)
+
+    # 2) Damped orthogonal splice on W0[:, 7] (alpha=1.0) and W0[:, 8] (alpha=0.80) is bit-exact zero whenever vy=wz=0
+    w_vy = [(wi.copy(), bi.copy()) for wi, bi in base_w]
+    w_wz = [(wi.copy(), bi.copy()) for wi, bi in base_w]
+    w_vy[0][0][:, 7] += rng.normal(0.0, 0.15, size=(512,)).astype(np.float32)
+    w_wz[0][0][:, 8] += rng.normal(0.0, 0.25, size=(512,)).astype(np.float32)
+    w_spliced = [(wi.copy(), bi.copy()) for wi, bi in base_w]
+    w_spliced[0][0][:, 7] = w_vy[0][0][:, 7].copy()
+    w_spliced[0][0][:, 8] = 0.20 * base_w[0][0][:, 8] + 0.80 * w_wz[0][0][:, 8]
+
+    x_zero_vx = rng.normal(0.0, 1.0, size=(57,)).astype(np.float32)
+    x_zero_vx[7] = 0.0
+    x_zero_vx[8] = 0.0
+    assert np.array_equal(v2_train.forward_numpy_mlp(base_w, x_zero_vx), v2_train.forward_numpy_mlp(w_spliced, x_zero_vx))
+
 
 
 
