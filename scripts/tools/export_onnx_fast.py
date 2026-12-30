@@ -101,11 +101,34 @@ M20_CFG = {
     "default_joint_pos": _M20_DEFAULT_POS,
     "action_scale":      _M20_ACTION_SCALE,
 }
+
+# S10: 12 leg joints + 4 wheel joints = 16 total (aligned with sdk_deploy S10PolicyRunner)
+_S10_STIFFNESS = [80.0] * 12 + [0.0] * 4
+_S10_DAMPING   = [2.0] * 12 + [0.8] * 4
+_S10_DEFAULT_POS = [
+    0.05, -0.35,  0.65,   # fl: hipx, hipy, knee
+    -0.05, -0.35, 0.65,   # fr: hipx, hipy, knee
+    0.05,  0.35, -0.65,   # hl: hipx, hipy, knee
+    -0.05, 0.35, -0.65,   # hr: hipx, hipy, knee
+    0.0,   0.0,   0.0,  0.0,  # wheels
+]
+_S10_ACTION_SCALE = [0.125, 0.25, 0.25] * 4 + [5.0] * 4
+
+S10_CFG = {
+    "joint_names":       _M20_JOINT_NAMES,
+    "link_names":        None,
+    "base_link":         "base_link",
+    "stiffness":         _S10_STIFFNESS,
+    "damping":           _S10_DAMPING,
+    "default_joint_pos": _S10_DEFAULT_POS,
+    "action_scale":      _S10_ACTION_SCALE,
+}
 # fmt: on
 
 ROBOT_CONFIGS = {
     "lite3": LITE3_CFG,
     "m20":   M20_CFG,
+    "s10":   S10_CFG,
 }
 
 
@@ -174,7 +197,7 @@ def main() -> None:
         "--robot",
         required=True,
         choices=list(ROBOT_CONFIGS.keys()),
-        help="Robot type: 'lite3' or 'm20'.",
+        help="Robot type: 'lite3', 'm20', or 's10'.",
     )
     parser.add_argument("--output_path", required=True, help="Output .onnx file path.")
     parser.add_argument(
@@ -217,18 +240,31 @@ def main() -> None:
     actor = _build_actor(sd)
     actor.eval()
 
-    # --- export to ONNX ---
-    dummy_obs = torch.zeros(1, obs_dim)
-    torch.onnx.export(
-        actor,
-        dummy_obs,
-        args.output_path,
-        export_params=True,
-        opset_version=11,
-        input_names=["obs"],
-        output_names=["actions"],
-        dynamic_axes={},
-    )
+    # --- export to ONNX (fallback to pure onnx.helper if onnxscript is absent) ---
+    try:
+        import inspect
+
+        dummy_obs = torch.zeros(1, obs_dim)
+        export_kwargs = dict(
+            export_params=True,
+            opset_version=17,
+            input_names=["obs"],
+            output_names=["actions"],
+            dynamic_axes={},
+        )
+        if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+            export_kwargs["dynamo"] = False
+
+        torch.onnx.export(
+            actor,
+            dummy_obs,
+            args.output_path,
+            **export_kwargs,
+        )
+    except ModuleNotFoundError:
+        from s10_onnx_warmstart import export_actor_mlp_to_onnx
+
+        export_actor_mlp_to_onnx(actor, args.output_path, obs_dim=obs_dim, opset_version=17)
     print(f"[INFO] ONNX saved: {args.output_path}")
 
     # --- attach metadata ---

@@ -331,8 +331,8 @@ DEEPROBOTICS_S10_CFG = ArticulationCfg(
     init_state=ArticulationCfg.InitialStateCfg(
         pos=(0.0, 0.0, 0.8),
         joint_pos={
-            "[f,h]l_hipx.*": 0.1,
-            "[f,h]r_hipx.*": -0.1,
+            "[f,h]l_hipx.*": 0.05,
+            "[f,h]r_hipx.*": -0.05,
             "f[l,r]_hipy_joint": -0.35,
             "h[l,r]_hipy_joint": 0.35,
             "f[l,r]_knee_joint": 0.65,
